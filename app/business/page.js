@@ -1,0 +1,132 @@
+'use client';
+import { useCallback, useEffect, useState } from 'react';
+import Link from 'next/link';
+import { supabase } from '@/lib/supabase';
+import { money, timeLeft, formatTime } from '@/lib/util';
+import { BizShell, Loading, useAccount } from '@/components/biz';
+import { Icon } from '@/components/ui';
+
+const STATUS_LABEL = { live: 'Live', pending_review: 'In review', draft: 'Draft', ended: 'Ended', rejected: 'Needs changes' };
+
+export default function Dashboard() {
+  const acct = useAccount();
+  const [data, setData] = useState(null);
+
+  const load = useCallback(async () => {
+    if (!acct.business) return;
+    const since = new Date(Date.now() - 7 * 86400000).toISOString();
+    const [{ data: deals }, { data: claims }, { data: stats }] = await Promise.all([
+      supabase.from('deals').select('*').eq('business_id', acct.business.id).order('created_at', { ascending: false }),
+      supabase.from('claims').select('code,created_at,redeemed_at,deal_id,deals!inner(title,deal_price_cents,business_id)').eq('deals.business_id', acct.business.id).gte('created_at', since).order('created_at', { ascending: false }),
+      supabase.rpc('my_stats', { p_days: 7 }),
+    ]);
+    setData({ deals: deals || [], claims: claims || [], stats: stats || [] });
+  }, [acct.business]);
+
+  useEffect(() => { load(); }, [load]);
+
+  async function endDeal(id) {
+    await supabase.from('deals').update({ status: 'ended' }).eq('id', id);
+    load();
+  }
+
+  if (acct.loading || !data) return <BizShell business={acct.business}><Loading /></BizShell>;
+
+  const redeemed = data.claims.filter((c) => c.redeemed_at);
+  const sales = redeemed.reduce((s, c) => s + (c.deals?.deal_price_cents || 0), 0);
+  const liveDeals = data.deals.filter((d) => d.status === 'live' && new Date(d.ends_at) > new Date());
+  const max = Math.max(1, ...data.stats.map((s) => Number(s.redeemed)));
+  const claimCount = (id) => data.claims.filter((c) => c.deal_id === id).length;
+
+  return (
+    <BizShell business={acct.business}>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 16, alignItems: 'flex-end', justifyContent: 'space-between' }}>
+        <div>
+          <div style={{ fontSize: 14, color: 'var(--muted)' }}>Last 7 days</div>
+          <h1 style={{ marginTop: 4 }}>{acct.business.name}</h1>
+        </div>
+        <Link href="/business/deals/new" className="btn btn-orange btn-sm" style={{ height: 48 }}><Icon name="plus" color="#fff" width={2.4} size={18} />Post a flash deal</Link>
+      </div>
+
+      <div className="kpis">
+        <div className="kpi"><span>Live deals</span><b>{liveDeals.length}</b></div>
+        <div className="kpi"><span>Coupons claimed</span><b>{data.claims.length}</b></div>
+        <div className="kpi"><span>Redeemed at counter</span><b>{redeemed.length}</b></div>
+        <div className="kpi"><span>Sales via Holler</span><b style={{ color: 'var(--green)' }}>{money(sales) || '$0'}</b></div>
+      </div>
+
+      <div className="grid2">
+        <section className="card" style={{ flex: '2 1 420px' }}>
+          <h2>Coupons redeemed per day</h2>
+          <div className="bars" role="img" aria-label={`Redeemed per day: ${data.stats.map((s) => `${new Date(s.day + 'T12:00').toLocaleDateString('en-US', { weekday: 'short' })} ${s.redeemed}`).join(', ')}`}>
+            {data.stats.map((s) => (
+              <div className="bar-col" key={s.day} title={`${s.redeemed} redeemed, ${s.claimed} claimed`}>
+                <span className="bar-val">{Number(s.redeemed) || ''}</span>
+                <div className="bar" style={{ height: `${(Number(s.redeemed) / max) * 150}px` }} />
+              </div>
+            ))}
+          </div>
+          <div className="bar-days">
+            {data.stats.map((s) => <div key={s.day}>{new Date(s.day + 'T12:00').toLocaleDateString('en-US', { weekday: 'short' })}</div>)}
+          </div>
+        </section>
+        <section className="card" style={{ flex: '1 1 280px', background: 'var(--peach)', border: 0 }}>
+          <h2>Quick actions</h2>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+            <Link href="/business/redeem" className="btn btn-green btn-sm" style={{ height: 48 }}><Icon name="scan" color="#fff" size={18} />Redeem a coupon</Link>
+            <Link href="/business/deals/new" className="btn btn-ghost btn-sm" style={{ height: 48 }}>Post a flash deal</Link>
+          </div>
+          <p style={{ fontSize: 13, color: '#3F4943', lineHeight: 1.45, marginBottom: 0 }}>Give front-counter staff your login, or open the Redeem screen on the counter tablet.</p>
+        </section>
+      </div>
+
+      <section className="card">
+        <h2>Your deals</h2>
+        {data.deals.length === 0 ? (
+          <div className="empty" style={{ padding: 20 }}><b>No deals yet</b><Link href="/business/deals/new">Post your first flash deal</Link></div>
+        ) : (
+          <div className="table-wrap">
+            <table>
+              <thead><tr><th>Deal</th><th>Status</th><th>Ends</th><th style={{ textAlign: 'right' }}>Claimed</th><th /></tr></thead>
+              <tbody>
+                {data.deals.map((d) => {
+                  const expired = new Date(d.ends_at) < new Date();
+                  const status = d.status === 'live' && expired ? 'ended' : d.status;
+                  return (
+                    <tr key={d.id}>
+                      <td><b>{d.title}</b>{d.review_note ? <div style={{ fontSize: 12, color: '#9A3412' }}>{d.review_note}</div> : null}</td>
+                      <td><span className={`status s-${status}`}>{STATUS_LABEL[status]}</span></td>
+                      <td style={{ color: 'var(--muted)' }}>{expired ? formatTime(d.ends_at) : timeLeft(d.ends_at)}</td>
+                      <td style={{ textAlign: 'right', fontWeight: 600 }}>{claimCount(d.id)} / {d.coupon_limit}</td>
+                      <td style={{ textAlign: 'right' }}>
+                        {(d.status === 'live' || d.status === 'pending_review') && !expired ? (
+                          <button className="btn btn-ghost btn-sm" onClick={() => endDeal(d.id)}>End</button>
+                        ) : null}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
+
+      <section className="card">
+        <h2>Recent redemptions</h2>
+        {redeemed.length === 0 ? <p className="sub" style={{ margin: 0 }}>None yet this week.</p> : (
+          <div className="table-wrap">
+            <table>
+              <thead><tr><th>When</th><th>Code</th><th>Deal</th><th style={{ textAlign: 'right' }}>Paid</th></tr></thead>
+              <tbody>
+                {redeemed.slice(0, 10).map((c) => (
+                  <tr key={c.code}><td style={{ color: 'var(--muted)' }}>{formatTime(c.redeemed_at)}</td><td style={{ fontWeight: 700, letterSpacing: 1 }}>{c.code}</td><td>{c.deals?.title}</td><td style={{ textAlign: 'right', fontWeight: 600 }}>{money(c.deals?.deal_price_cents)}</td></tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
+    </BizShell>
+  );
+}
