@@ -51,7 +51,7 @@ function Accounts({ me }) {
               <tbody>
                 {filtered.map((r) => (
                   <tr key={r.user_id} className="clickable" onClick={() => setEdit({ ...r })}>
-                    <td><div className="cell-biz"><span className="avatar" style={{ background: r.role === 'admin' ? '#C2410C' : '#1E4D35' }}>{(r.full_name || r.email || '?').slice(0, 1).toUpperCase()}</span><span><b>{r.full_name || '—'}{r.user_id === me ? ' (you)' : ''}</b><small>{r.email}</small></span></div></td>
+                    <td><div className="cell-biz"><span className="avatar" style={{ background: r.role === 'admin' ? '#D81F5C' : '#6D28D9' }}>{(r.full_name || r.email || '?').slice(0, 1).toUpperCase()}</span><span><b>{r.full_name || '—'}{r.user_id === me ? ' (you)' : ''}</b><small>{r.email}</small></span></div></td>
                     <td><span className={`status ${r.role === 'admin' ? 's-new' : 's-active'}`}>{ROLES.find(([k]) => k === r.role)?.[1] || r.role}</span></td>
                     <td>{r.business_name || <span className="muted">Not linked</span>}</td>
                     <td>{r.confirmed ? 'Yes' : <span className="urgent">Not yet</span>}</td>

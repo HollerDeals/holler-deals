@@ -52,8 +52,8 @@ function Overview() {
   return (
     <>
       <div className="kpis">
-        <Kpi icon="bolt" tint="#FBE9DF" color="#C2410C" label="Live deals now" value={live} />
-        <Kpi icon="tag" tint="#E7EFE9" color="#1E4D35" label="Coupons claimed · 30 days" value={claimed} />
+        <Kpi icon="bolt" tint="#FDE6EE" color="#D81F5C" label="Live deals now" value={live} />
+        <Kpi icon="tag" tint="#EFE7FD" color="#6D28D9" label="Coupons claimed · 30 days" value={claimed} />
         <Kpi icon="check" tint="#E6EEF0" color="#2F6F7E" label="Redeemed · 30 days" value={redeemed} sub={claimed ? `${Math.round((redeemed / claimed) * 100)}% of claims` : null} />
         <Kpi icon="pin" tint="#F1E8F5" color="#5B3A8C" label="Cabin QR scans · 30 days" value={scans} />
         <Kpi hero icon="dollar" label="Credit outstanding" value={money(credit) || '$0'} sub={`${data.businesses.length} businesses · ${data.partners.filter((p) => p.is_active).length} partners`} />
@@ -68,7 +68,7 @@ function Overview() {
           <div className="review-list">
             {data.pending.map((d) => (
               <article key={d.id} className="review-item">
-                <div className="review-badge" style={{ '--c': '#C2410C' }}>{d.badge}<small>{d.badge_sub}</small></div>
+                <div className="review-badge" style={{ '--c': '#D81F5C' }}>{d.badge}<small>{d.badge_sub}</small></div>
                 <div className="review-main">
                   <div className="biz">{d.businesses?.name}</div>
                   <b>{d.title}</b>
@@ -92,7 +92,7 @@ function Overview() {
 
       <div className="grid2">
         <section className="card" style={{ flex: '2 1 460px' }}>
-          <div className="card-head"><h2>Last 30 days</h2><div className="legend"><span><i style={{ background: '#C9D8CF' }} />Claimed</span><span><i style={{ background: '#1E4D35' }} />Redeemed</span></div></div>
+          <div className="card-head"><h2>Last 30 days</h2><div className="legend"><span><i style={{ background: '#DDD3F5' }} />Claimed</span><span><i style={{ background: '#6D28D9' }} />Redeemed</span></div></div>
           <div className="bars bars-30" role="img" aria-label={`Claimed ${claimed} and redeemed ${redeemed} coupons over 30 days`}>
             {data.stats.map((s) => (
               <div className="bar-col" key={s.day} title={`${new Date(s.day + 'T12:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}: ${s.claimed} claimed, ${s.redeemed} redeemed, ${s.scans} scans`}>

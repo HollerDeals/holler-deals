@@ -18,8 +18,8 @@ function Welcome() {
   }, [slug]);
 
   const perks = [
-    ['bolt', '#FBE9DF', '#C2410C', 'Flash deals, right now', 'Attractions post deals when they have open spots.'],
-    ['pin', '#E7EFE9', '#1E4D35', 'Sorted by what’s close', 'Pigeon Forge, Gatlinburg and Sevierville.'],
+    ['bolt', '#FDE6EE', '#D81F5C', 'Flash deals, right now', 'Attractions post deals when they have open spots.'],
+    ['pin', '#EFE7FD', '#6D28D9', 'Sorted by what’s close', 'Pigeon Forge, Gatlinburg and Sevierville.'],
     ['check', '#ECEBE5', '#3F4943', 'Free. Nothing to download.', 'Claim a deal and show your phone at the counter.'],
   ];
 

@@ -69,7 +69,7 @@ export default function Partners() {
           </div>
           <div className="features four">
             {BENEFITS.map(([icon, t, d]) => (
-              <div key={t} className="feature"><span className="feature-icon"><Icon name={icon} size={22} color="#1E4D35" width={2.1} /></span><b>{t}</b><p>{d}</p></div>
+              <div key={t} className="feature"><span className="feature-icon"><Icon name={icon} size={22} color="#6D28D9" width={2.1} /></span><b>{t}</b><p>{d}</p></div>
             ))}
           </div>
         </section>
@@ -94,9 +94,9 @@ export default function Partners() {
               <h2>Let’s get Holler into your rentals</h2>
               <p>Tell us a little about your properties and we’ll be in touch within one business day.</p>
               <ul>
-                <li><Icon name="check" size={16} width={2.6} color="#1E4D35" />Free signs and magnets, shipped to you</li>
-                <li><Icon name="check" size={16} width={2.6} color="#1E4D35" />A QR code unique to your company</li>
-                <li><Icon name="check" size={16} width={2.6} color="#1E4D35" />Monthly report of guest scans and savings</li>
+                <li><Icon name="check" size={16} width={2.6} color="#6D28D9" />Free signs and magnets, shipped to you</li>
+                <li><Icon name="check" size={16} width={2.6} color="#6D28D9" />A QR code unique to your company</li>
+                <li><Icon name="check" size={16} width={2.6} color="#6D28D9" />Monthly report of guest scans and savings</li>
               </ul>
             </div>
             {state === 'sent' ? (

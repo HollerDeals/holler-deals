@@ -11,7 +11,7 @@ export const CAT = {
   Outdoors: { label: 'Outdoors', a: '#14B8A6', b: '#2563EB', icon: 'peaks' },
   Shop: { label: 'Shops', a: '#F472B6', b: '#9333EA', icon: 'bag' },
 };
-const FALLBACK = { label: 'Deals', a: '#FF7A3D', b: '#C2410C', icon: 'wheel' };
+const FALLBACK = { label: 'Deals', a: '#FF7A3D', b: '#E0245E', icon: 'wheel' };
 export const catOf = (deal) => CAT[deal?.businesses?.category || deal?.category] || FALLBACK;
 
 export function CatIcon({ name, size = 24, color = 'currentColor', width = 1.8 }) {

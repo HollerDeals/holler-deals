@@ -109,7 +109,7 @@ export default function DealPage() {
           {deal.fine_print ? <div className="fine"><b>Fine print</b>{deal.fine_print}</div> : null}
           {b.address ? (
             <a className="box place-link" href={`https://maps.google.com/?q=${encodeURIComponent(`${b.name}, ${b.address}`)}`} target="_blank" rel="noreferrer">
-              <span className="pin"><Icon name="pin" size={20} color="#1E4D35" /></span>
+              <span className="pin"><Icon name="pin" size={20} color="#6D28D9" /></span>
               <span style={{ flex: 1 }}><b style={{ fontSize: 15 }}>{b.name}</b><small>{b.address}</small></span>
               <span className="link-sm">Directions</span>
             </a>

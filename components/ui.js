@@ -55,7 +55,7 @@ export function Icon({ name, size = 20, color = 'currentColor', width = 2 }) {
 }
 
 export function Badge({ deal, size }) {
-  const bg = CATEGORY_COLORS[deal.businesses?.category || deal.category] || '#C2410C';
+  const bg = CATEGORY_COLORS[deal.businesses?.category || deal.category] || '#D81F5C';
   const style = size ? { width: size, height: size } : undefined;
   return (
     <div className="badge" style={{ '--c': bg, ...style }}>

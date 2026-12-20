@@ -65,7 +65,7 @@ export default function ForBusiness() {
               <div className="dm-chart">{[22, 35, 28, 46, 40, 62, 78].map((h, i) => <i key={i} style={{ height: `${h}%` }} className={i === 6 ? 'today' : ''} />)}</div>
               <div className="dm-deal"><span className="mini-badge big">40%<small>OFF</small></span><div><b>40% off unlimited laps</b><small>Live · ends in 1h 52m · 18 of 25 claimed</small></div><span className="status s-live">Live</span></div>
             </div>
-            <div className="dm-toast"><Icon name="check" size={14} width={2.8} color="#1E4D35" />Coupon 7K2Q redeemed · $27</div>
+            <div className="dm-toast"><Icon name="check" size={14} width={2.8} color="#6D28D9" />Coupon 7K2Q redeemed · $27</div>
           </div>
         </div>
       </header>
@@ -114,7 +114,7 @@ export default function ForBusiness() {
           </div>
           <div className="features">
             {FEATURES.map(([icon, t, d]) => (
-              <div key={t} className="feature"><span className="feature-icon"><Icon name={icon} size={22} color="#1E4D35" width={2.1} /></span><b>{t}</b><p>{d}</p></div>
+              <div key={t} className="feature"><span className="feature-icon"><Icon name={icon} size={22} color="#6D28D9" width={2.1} /></span><b>{t}</b><p>{d}</p></div>
             ))}
           </div>
         </section>
@@ -131,7 +131,7 @@ export default function ForBusiness() {
               <div className="price-tag"><b>$0</b><span>Holler fees during the founding period</span></div>
               <ul>
                 {['Unlimited flash deals', 'Your own dashboard and redeem screen', 'Placement in partner cabins and condos', 'Pay only for redeemed coupons afterwards', 'Founding rate locked in for you', 'No contract, cancel any time'].map((t) => (
-                  <li key={t}><Icon name="check" size={16} width={2.6} color="#1E4D35" />{t}</li>
+                  <li key={t}><Icon name="check" size={16} width={2.6} color="#6D28D9" />{t}</li>
                 ))}
               </ul>
               <Link href="/business/signup" className="btn btn-orange" style={{ width: '100%' }}>Claim a founding spot</Link>
