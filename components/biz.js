@@ -52,7 +52,14 @@ export function BizShell({ children, business, admin = false }) {
   const path = usePathname();
   const router = useRouter();
   const links = admin
-    ? [['/admin', 'grid', 'Overview']]
+    ? [
+        ['/admin', 'grid', 'Overview'],
+        ['/admin/deals', 'bolt', 'Deals'],
+        ['/admin/businesses', 'tag', 'Businesses'],
+        ['/admin/partners', 'pin', 'Rental partners'],
+        ['/admin/coupons', 'scan', 'Coupons'],
+        ['/admin/accounts', 'users', 'Accounts'],
+      ]
     : [
         ['/business', 'grid', 'Dashboard'],
         ['/business/deals/new', 'bolt', 'New flash deal'],
@@ -71,7 +78,7 @@ export function BizShell({ children, business, admin = false }) {
           <LogoMark size={30} />Holler <small>{admin ? 'Admin' : 'Business'}</small>
         </Link>
         {links.map(([href, icon, label]) => (
-          <Link key={href} href={href} className={`nav ${path === href ? 'on' : ''}`}><Icon name={icon} size={18} />{label}</Link>
+          <Link key={href} href={href} className={`nav ${path === href || (href.split('/').length > 2 && path.startsWith(href + '/')) ? 'on' : ''}`}><Icon name={icon} size={18} />{label}</Link>
         ))}
         <button className="nav" onClick={signOut}><Icon name="out" size={18} />Sign out</button>
         <div className="spacer" style={{ flex: 1 }} />

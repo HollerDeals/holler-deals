@@ -1,0 +1,34 @@
+import { SiteFooter, TopNav } from '@/components/site';
+
+export const metadata = { title: 'Privacy · Holler Deals' };
+
+export default function Privacy() {
+  return (
+    <div className="site">
+      <div className="page-hero slim"><TopNav /></div>
+      <main className="wrap legal">
+        <h1>Privacy</h1>
+        <p className="updated">Last updated December 20, 2026</p>
+        <p>Holler Deals (“Holler”, “we”) helps visitors find and use local deals in the Great Smoky Mountains. This page explains what we collect and why, in plain language.</p>
+        <h2>If you’re a visitor</h2>
+        <ul>
+          <li>You don’t need an account to browse or claim deals.</li>
+          <li>When you claim a deal, your phone keeps a random ID so we can show you your saved coupons. It isn’t linked to your name, email or phone number.</li>
+          <li>We record which deals are claimed and redeemed, and, if you arrived by scanning a sign in a rental, which rental company’s sign it was. We use this to run Holler and to report totals to businesses and partners.</li>
+        </ul>
+        <h2>If you run a business or partner with us</h2>
+        <ul>
+          <li>We collect the details you give us, such as your name, email, business name, address and phone number, to run your account.</li>
+          <li>Rental partners who send our interest form share their name and contact details so we can reply.</li>
+        </ul>
+        <h2>Who we share it with</h2>
+        <p>We don’t sell personal information. We use trusted service providers to host the site and store data (currently Vercel and Supabase). Businesses see claim and redemption totals for their own deals, not who you are.</p>
+        <h2>Your choices</h2>
+        <p>You can clear your saved coupons at any time by clearing your browser’s site data. Business and partner contacts can ask us to update or delete their information by emailing hello@hollerdeals.com.</p>
+        <h2>Changes</h2>
+        <p>If we change this policy, we’ll update the date above.</p>
+      </main>
+      <SiteFooter />
+    </div>
+  );
+}

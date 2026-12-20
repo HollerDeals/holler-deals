@@ -1,144 +1,136 @@
 'use client';
 import { useCallback, useEffect, useState } from 'react';
+import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
-import { formatTime } from '@/lib/util';
-import { BizShell, Loading, useAccount } from '@/components/biz';
+import { formatTime, money } from '@/lib/util';
+import { AdminPage, Empty, useToast } from '@/components/admin';
+import { Icon } from '@/components/ui';
 
-export default function Admin() {
-  const acct = useAccount({ requireBusiness: false });
+export default function AdminOverview() {
+  return <AdminPage title="Holler overview" sub={new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}>{() => <Overview />}</AdminPage>;
+}
+
+function Overview() {
+  const toast = useToast();
   const [data, setData] = useState(null);
-  const [partner, setPartner] = useState({ name: '', slug: '', cabins: '' });
-  const [msg, setMsg] = useState('');
-  const isAdmin = acct.profile?.role === 'admin';
+  const [notes, setNotes] = useState({});
 
   const load = useCallback(async () => {
-    if (!isAdmin) return;
-    const [{ data: pending }, { data: businesses }, { data: deals }, { data: claims }, { data: partners }, { data: scans }] = await Promise.all([
-      supabase.from('deals').select('*, businesses(name)').eq('status', 'pending_review').order('created_at'),
-      supabase.from('businesses').select('*').order('created_at'),
-      supabase.from('deals').select('id,business_id,status,ends_at'),
-      supabase.from('claims').select('id,deal_id,partner_id,redeemed_at,created_at'),
-      supabase.from('cabin_partners').select('*').order('created_at'),
-      supabase.from('qr_scans').select('partner_id'),
+    const [pending, businesses, deals, stats, partners, recent, balances] = await Promise.all([
+      supabase.from('deals').select('*, businesses(name,category)').eq('status', 'pending_review').order('created_at'),
+      supabase.from('businesses').select('id,status'),
+      supabase.from('deals').select('id,status,ends_at'),
+      supabase.rpc('admin_daily_stats', { p_days: 30 }),
+      supabase.from('cabin_partners').select('id,is_active'),
+      supabase.from('claims').select('code,created_at,redeemed_at,deals(title,deal_price_cents,businesses(name))').order('created_at', { ascending: false }).limit(8),
+      supabase.rpc('credit_balances'),
     ]);
-    setData({ pending: pending || [], businesses: businesses || [], deals: deals || [], claims: claims || [], partners: partners || [], scans: scans || [] });
-  }, [isAdmin]);
-
+    setData({
+      pending: pending.data || [], businesses: businesses.data || [], deals: deals.data || [], stats: stats.data || [],
+      partners: partners.data || [], recent: recent.data || [], balances: balances.data || [],
+    });
+  }, []);
   useEffect(() => { load(); }, [load]);
 
-  async function review(id, approve) {
-    const note = approve ? null : window.prompt('What should the business change?') || 'Please update this deal.';
-    await supabase.rpc('review_deal', { p_deal_id: id, p_approve: approve, p_note: note });
+  async function review(d, approve) {
+    const note = approve ? null : (notes[d.id] || '').trim();
+    if (!approve && !note) { toast('Add a note so the business knows what to change', 'error'); return; }
+    const { error } = await supabase.rpc('review_deal', { p_deal_id: d.id, p_approve: approve, p_note: note });
+    if (error) { toast(error.message, 'error'); return; }
+    toast(approve ? `“${d.title}” is live` : 'Sent back with your note');
     load();
   }
 
-  async function addPartner(e) {
-    e.preventDefault();
-    const slug = (partner.slug || partner.name).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-    const { error } = await supabase.from('cabin_partners').insert({ name: partner.name, slug, cabins_count: parseInt(partner.cabins, 10) || 0 });
-    if (error) { setMsg(error.message); return; }
-    setPartner({ name: '', slug: '', cabins: '' });
-    setMsg('');
-    load();
-  }
-
-  if (acct.loading) return <BizShell admin><Loading /></BizShell>;
-  if (!isAdmin) {
-    return (
-      <BizShell admin>
-        <h1>Admins only</h1>
-        <p className="sub">This account isn’t an admin. Ask the Holler owner to grant access.</p>
-      </BizShell>
-    );
-  }
-  if (!data) return <BizShell admin><Loading /></BizShell>;
-
+  if (!data) return <div className="skeleton-block" />;
   const now = new Date();
-  const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
-  const live = data.deals.filter((d) => d.status === 'live' && new Date(d.ends_at) > now);
-  const redeemedMonth = data.claims.filter((c) => c.redeemed_at && new Date(c.redeemed_at) >= monthStart);
-  const dealBiz = Object.fromEntries(data.deals.map((d) => [d.id, d.business_id]));
-  const origin = typeof window !== 'undefined' ? window.location.origin : '';
+  const live = data.deals.filter((d) => d.status === 'live' && new Date(d.ends_at) > now).length;
+  const sum = (k) => data.stats.reduce((s, r) => s + Number(r[k]), 0);
+  const claimed = sum('claimed'); const redeemed = sum('redeemed'); const scans = sum('scans');
+  const credit = data.balances.reduce((s, b) => s + Number(b.balance_cents), 0);
+  const max = Math.max(1, ...data.stats.map((s) => Number(s.claimed)));
 
   return (
-    <BizShell admin>
-      <div>
-        <div style={{ fontSize: 14, color: 'var(--muted)' }}>{now.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}</div>
-        <h1 style={{ marginTop: 4 }}>Holler overview</h1>
-      </div>
+    <>
       <div className="kpis">
-        <div className="kpi"><span>Live deals right now</span><b>{live.length}</b></div>
-        <div className="kpi"><span>Businesses</span><b>{data.businesses.length}</b></div>
-        <div className="kpi"><span>Coupons claimed (all time)</span><b>{data.claims.length}</b></div>
-        <div className="kpi"><span>Redeemed this month</span><b>{redeemedMonth.length}</b></div>
+        <Kpi icon="bolt" tint="#FBE9DF" color="#C2410C" label="Live deals now" value={live} />
+        <Kpi icon="tag" tint="#E7EFE9" color="#1E4D35" label="Coupons claimed · 30 days" value={claimed} />
+        <Kpi icon="check" tint="#E6EEF0" color="#2F6F7E" label="Redeemed · 30 days" value={redeemed} sub={claimed ? `${Math.round((redeemed / claimed) * 100)}% of claims` : null} />
+        <Kpi icon="pin" tint="#F1E8F5" color="#5B3A8C" label="Cabin QR scans · 30 days" value={scans} />
+        <Kpi hero icon="dollar" label="Credit outstanding" value={money(credit) || '$0'} sub={`${data.businesses.length} businesses · ${data.partners.filter((p) => p.is_active).length} partners`} />
       </div>
 
-      <section className="card" style={{ background: 'var(--peach)', border: 0 }}>
-        <h2>Deals to review before they go live</h2>
-        {data.pending.length === 0 ? <p className="sub" style={{ margin: 0 }}>Nothing waiting. Nice.</p> : (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-            {data.pending.map((d) => (
-              <div key={d.id} style={{ background: '#fff', borderRadius: 14, padding: '14px 16px', display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'center' }}>
-                <div style={{ flex: '1 1 260px' }}>
-                  <div style={{ fontWeight: 700 }}>{d.businesses?.name} · “{d.title}”</div>
-                  <div style={{ fontSize: 13, color: 'var(--muted)', marginTop: 3 }}>{d.badge} {d.badge_sub} · ends {formatTime(d.ends_at)} · {d.coupon_limit} coupons{d.fine_print ? ` · ${d.fine_print}` : ''}</div>
-                </div>
-                <div style={{ display: 'flex', gap: 8 }}>
-                  <button className="btn btn-ghost btn-sm" onClick={() => review(d.id, false)}>Ask for changes</button>
-                  <button className="btn btn-green btn-sm" onClick={() => review(d.id, true)}>Approve</button>
+      <div className="grid2">
+        <section className="card" style={{ flex: '2 1 460px' }}>
+          <div className="card-head"><h2>Last 30 days</h2><div className="legend"><span><i style={{ background: '#C9D8CF' }} />Claimed</span><span><i style={{ background: '#1E4D35' }} />Redeemed</span></div></div>
+          <div className="bars bars-30" role="img" aria-label={`Claimed ${claimed} and redeemed ${redeemed} coupons over 30 days`}>
+            {data.stats.map((s) => (
+              <div className="bar-col" key={s.day} title={`${new Date(s.day + 'T12:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}: ${s.claimed} claimed, ${s.redeemed} redeemed, ${s.scans} scans`}>
+                <div className="bar bar-ghost" style={{ height: `${(Number(s.claimed) / max) * 160}px` }}>
+                  <div className="bar-fill" style={{ height: `${Number(s.claimed) ? (Number(s.redeemed) / Number(s.claimed)) * 100 : 0}%` }} />
                 </div>
               </div>
             ))}
           </div>
+          <div className="bar-axis"><span>{new Date(data.stats[0]?.day + 'T12:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</span><span>Today</span></div>
+        </section>
+
+        <section className="card" style={{ flex: '1 1 300px' }}>
+          <div className="card-head"><h2>Latest coupon activity</h2><Link href="/admin/coupons" className="link-sm">All coupons</Link></div>
+          {data.recent.length === 0 ? <Empty title="No coupons yet">Claims show up here as visitors use the app.</Empty> : (
+            <ul className="activity">
+              {data.recent.map((c) => (
+                <li key={c.code}>
+                  <span className={`dot-s ${c.redeemed_at ? 'on' : ''}`} />
+                  <div><b>{c.deals?.businesses?.name}</b><span>{c.redeemed_at ? 'Redeemed' : 'Claimed'} · {c.deals?.title}</span></div>
+                  <time>{formatTime(c.redeemed_at || c.created_at)}</time>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      </div>
+
+      <section className="card review-card">
+        <div className="card-head">
+          <h2>Waiting for your review {data.pending.length ? <span className="count-pill">{data.pending.length}</span> : null}</h2>
+          <Link href="/admin/deals?status=pending_review" className="link-sm">Open in Deals</Link>
+        </div>
+        {data.pending.length === 0 ? <Empty title="All caught up">New deals from businesses land here before visitors see them.</Empty> : (
+          <div className="review-list">
+            {data.pending.map((d) => (
+              <article key={d.id} className="review-item">
+                <div className="review-badge" style={{ '--c': '#C2410C' }}>{d.badge}<small>{d.badge_sub}</small></div>
+                <div className="review-main">
+                  <div className="biz">{d.businesses?.name}</div>
+                  <b>{d.title}</b>
+                  <div className="review-meta">
+                    {d.deal_price_cents !== null ? <span>{money(d.deal_price_cents)}{d.regular_price_cents ? ` (was ${money(d.regular_price_cents)})` : ''}</span> : null}
+                    <span>{d.coupon_limit} coupons</span><span>Ends {formatTime(d.ends_at)}</span>
+                  </div>
+                  {d.fine_print ? <p>{d.fine_print}</p> : null}
+                  <input className="note-input" placeholder="Note for the business if it needs changes" value={notes[d.id] || ''} onChange={(e) => setNotes({ ...notes, [d.id]: e.target.value })} />
+                </div>
+                <div className="review-actions">
+                  <button className="btn btn-green btn-sm" onClick={() => review(d, true)}><Icon name="check" size={16} color="#fff" width={2.6} />Approve</button>
+                  <button className="btn btn-ghost btn-sm" onClick={() => review(d, false)}>Ask for changes</button>
+                  <Link className="link-sm" href={`/admin/deals?edit=${d.id}`}>Edit first</Link>
+                </div>
+              </article>
+            ))}
+          </div>
         )}
       </section>
+    </>
+  );
+}
 
-      <section className="card">
-        <h2>Businesses</h2>
-        <div className="table-wrap">
-          <table>
-            <thead><tr><th>Business</th><th>Category</th><th>Plan</th><th style={{ textAlign: 'right' }}>Live deals</th><th style={{ textAlign: 'right' }}>Redeemed (month)</th><th style={{ textAlign: 'right' }}>Status</th></tr></thead>
-            <tbody>
-              {data.businesses.map((b) => (
-                <tr key={b.id}>
-                  <td style={{ fontWeight: 600 }}>{b.name}</td>
-                  <td>{b.category}</td>
-                  <td style={{ textTransform: 'capitalize' }}>{b.plan}</td>
-                  <td style={{ textAlign: 'right' }}>{live.filter((d) => d.business_id === b.id).length}</td>
-                  <td style={{ textAlign: 'right', fontWeight: 600 }}>{redeemedMonth.filter((c) => dealBiz[c.deal_id] === b.id).length}</td>
-                  <td style={{ textAlign: 'right' }}><span className={`status s-${b.status}`}>{b.status}</span></td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </section>
-
-      <section className="card">
-        <h2>Cabin partners</h2>
-        <div className="table-wrap">
-          <table>
-            <thead><tr><th>Partner</th><th style={{ textAlign: 'right' }}>Cabins</th><th style={{ textAlign: 'right' }}>QR scans</th><th style={{ textAlign: 'right' }}>Coupons claimed</th><th>QR link</th></tr></thead>
-            <tbody>
-              {data.partners.map((p) => (
-                <tr key={p.id}>
-                  <td style={{ fontWeight: 600 }}>{p.name}</td>
-                  <td style={{ textAlign: 'right' }}>{p.cabins_count}</td>
-                  <td style={{ textAlign: 'right' }}>{data.scans.filter((s) => s.partner_id === p.id).length}</td>
-                  <td style={{ textAlign: 'right' }}>{data.claims.filter((c) => c.partner_id === p.id).length}</td>
-                  <td style={{ fontSize: 13 }}><code>{`${origin}/welcome?p=${p.slug}`}</code></td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        <form onSubmit={addPartner} className="fields" style={{ marginTop: 16, alignItems: 'end' }}>
-          <label className="field">Partner name<input required value={partner.name} onChange={(e) => setPartner({ ...partner, name: e.target.value })} placeholder="Ridgetop Cabin Rentals" /></label>
-          <label className="field">Cabins<input inputMode="numeric" value={partner.cabins} onChange={(e) => setPartner({ ...partner, cabins: e.target.value })} /></label>
-          <button className="btn btn-green btn-sm" style={{ height: 48 }}>Add partner</button>
-        </form>
-        {msg ? <div className="error" style={{ marginTop: 10 }}>{msg}</div> : null}
-      </section>
-    </BizShell>
+function Kpi({ icon, tint, color, label, value, sub, hero }) {
+  return (
+    <div className={`kpi ${hero ? 'hero-kpi' : ''}`}>
+      <span className="kpi-icon" style={{ background: hero ? 'rgba(255,255,255,.12)' : tint }}><Icon name={icon} size={18} color={hero ? '#F59E6B' : color} /></span>
+      <span>{label}</span>
+      <b>{value}</b>
+      {sub ? <small className="kpi-sub">{sub}</small> : null}
+    </div>
   );
 }

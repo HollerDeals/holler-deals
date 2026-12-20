@@ -1,0 +1,93 @@
+'use client';
+import { useEffect, useState } from 'react';
+import Link from 'next/link';
+import QRCode from 'qrcode';
+import { usePathname } from 'next/navigation';
+import { Icon, LogoMark } from '@/components/ui';
+
+// Top navigation used on the public site. Transparent over the mountain hero.
+export function TopNav({ light = true }) {
+  const path = usePathname();
+  const links = [['/', 'Deals'], ['/saved', 'My coupons'], ['/for-business', 'For businesses'], ['/partners', 'Rental partners']];
+  return (
+    <nav className={`topnav ${light ? 'on-dark' : 'on-light'}`} aria-label="Main">
+      <div className="wrap topnav-inner">
+        <Link href="/" className="logo"><LogoMark size={34} />Holler</Link>
+        <div className="topnav-links">
+          {links.map(([href, label]) => (
+            <Link key={href} href={href} className={path === href ? 'on' : ''}>{label}</Link>
+          ))}
+        </div>
+        <div className="topnav-right">
+          <span className="place"><Icon name="pin" size={14} />Pigeon Forge, TN</span>
+          <Link href="/business/login" className="nav-cta">Business sign in</Link>
+        </div>
+      </div>
+    </nav>
+  );
+}
+
+export function SiteFooter() {
+  return (
+    <footer className="site-footer">
+      <div className="wrap footer-grid">
+        <div className="footer-brand">
+          <Link href="/" className="logo"><LogoMark size={34} />Holler</Link>
+          <p>Live deals from the best attractions, restaurants and shows in the Great Smoky Mountains. No coupon books, no printing, nothing to download.</p>
+        </div>
+        <div>
+          <h3>Visitors</h3>
+          <Link href="/">Today’s deals</Link>
+          <Link href="/saved">My coupons</Link>
+          <Link href="/welcome">How Holler works</Link>
+        </div>
+        <div>
+          <h3>Businesses</h3>
+          <Link href="/for-business">Why Holler</Link>
+          <Link href="/business/signup">Become a founding member</Link>
+          <Link href="/business/login">Business sign in</Link>
+        </div>
+        <div>
+          <h3>Rentals</h3>
+          <Link href="/partners">Rental partner program</Link>
+          <a href="mailto:hello@hollerdeals.com">hello@hollerdeals.com</a>
+        </div>
+      </div>
+      <div className="wrap footer-base">
+        <span>© {new Date().getFullYear()} Holler Deals · Made in the Smokies</span>
+        <span><Link href="/privacy">Privacy</Link><Link href="/terms">Terms</Link></span>
+      </div>
+    </footer>
+  );
+}
+
+// Decorative product shot for the desktop hero: a phone showing a live coupon, with a deal card floating beside it.
+export function HeroPhone() {
+  const [qr, setQr] = useState('');
+  useEffect(() => { QRCode.toDataURL('https://hollerdeals.com', { margin: 0, width: 220, color: { dark: '#15231B', light: '#ffffff' } }).then(setQr); }, []);
+  return (
+    <div className="hero-visual" aria-hidden="true">
+      <div className="hp-phone">
+        <div className="hp-notch" />
+        <div className="hp-screen">
+          <div className="hp-top"><span className="hp-check">✓</span><b>You’re all set!</b><small>Show this screen at the counter</small></div>
+          <div className="hp-ticket">
+            <div className="live-strip hp-strip"><span>● LIVE COUPON</span><span className="clock">7:42:36 PM</span></div>
+            <div className="hp-body">
+              <small>Thunder Hollow Go-Karts</small>
+              <b>40% off unlimited laps</b>
+              <div className="hp-qr">{qr ? <img src={qr} alt="" width={104} height={104} /> : null}</div>
+              <div className="hp-code">7 K 2 Q</div>
+            </div>
+            <div className="hp-foot"><span>Deal price</span><b>$27 <s>$45</s></b></div>
+          </div>
+        </div>
+      </div>
+      <div className="hp-float hp-deal">
+        <span className="mini-badge big" style={{ background: '#5B3A8C' }}>$15<small>OFF</small></span>
+        <div><small>Starlight Barn Dinner Show</small><b>$15 off the 7 PM show</b><span className="urgent">Ends in 2h 10m</span></div>
+      </div>
+      <div className="hp-float hp-chip"><span>✓</span>Redeemed at the counter</div>
+    </div>
+  );
+}

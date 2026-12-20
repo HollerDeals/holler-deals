@@ -1,5 +1,6 @@
 import './globals.css';
 import './theme.css';
+import './site.css';
 
 export const metadata = {
   title: 'Holler Deals: live deals in the Smokies',
