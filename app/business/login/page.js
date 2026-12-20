@@ -36,7 +36,7 @@ export default function Login() {
       </div>
       <form className="form" onSubmit={submit}>
         <label className="field">Email<input type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} /></label>
-        <label className="field">Password<input type="password" required autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} /></label>
+        <label className="field"><span className="field-row">Password<Link href="/business/reset" className="link-sm">Forgot password?</Link></span><input type="password" required autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} /></label>
         {error ? <div className="error">{error}</div> : null}
         <button className="btn btn-orange" disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</button>
       </form>

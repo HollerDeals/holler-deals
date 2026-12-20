@@ -1,0 +1,69 @@
+/* Printable partner signs */
+.print-root { min-height: 100vh; background: #E4E1D8; padding-bottom: 40px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.print-bar { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 24px; background: #fff; border-bottom: 1px solid var(--line); font-size: 14px; color: var(--muted); }
+.print-bar b { color: var(--ink); }
+.sheet { background: #fff; margin: 28px auto; box-shadow: 0 20px 60px rgba(0,0,0,.18); display: flex; overflow: hidden; }
+.print-tent .sheet { width: 8.5in; height: 11in; flex-direction: column; }
+.print-card .sheet { width: 11in; height: 8.5in; flex-direction: row; }
+.print-poster .sheet { width: 8.5in; height: 11in; }
+.fold-line { height: 0; border-top: 1px dashed #BDB8AA; position: relative; z-index: 2; }
+
+.sign { position: relative; flex: 1; display: flex; overflow: hidden; background: #FBF6EC; color: var(--ink); }
+.sign.flipped { transform: rotate(180deg); }
+.sign-top { position: relative; overflow: hidden; color: #fff; background: var(--deep); display: flex; flex-direction: column; }
+.sign-top > :not(.sky) { position: relative; z-index: 1; }
+.sign-top .peek { display: none; }
+.sign-logo { display: flex; align-items: center; gap: 10px; font-family: var(--display); font-weight: 800; font-size: 26px; }
+.sign h1 { font-family: var(--display); font-weight: 800; letter-spacing: -1px; line-height: 1.02; text-shadow: 0 2px 16px rgba(0,0,0,.25); }
+.sign-sub { margin: 0; font-weight: 600; color: rgba(255,255,255,.9); }
+.sign-bear { position: absolute !important; right: 20px; bottom: 10px; }
+.sign-bottom { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 14px; }
+.sign-qr { background: #fff; border-radius: 18px; padding: 12px; box-shadow: 0 6px 24px rgba(21,35,27,.12), inset 0 0 0 1px #E3E1D9; }
+.sign-qr img { display: block; width: 100%; height: 100%; }
+.sign-points { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; text-align: left; font-weight: 600; color: #3F4943; }
+.sign-points i { display: inline-flex; width: 18px; height: 18px; border-radius: 50%; background: var(--mint); color: var(--green); font-style: normal; font-size: 10px; font-weight: 800; align-items: center; justify-content: center; margin-right: 8px; }
+.sign-url { font-family: var(--display); font-weight: 800; color: var(--orange-text); letter-spacing: .3px; }
+
+/* Tent half: wide, side by side */
+.print-tent .sign { flex-direction: row; }
+.print-tent .sign-top { width: 55%; padding: .45in .4in; gap: 10px; justify-content: center; }
+.print-tent .sign h1 { font-size: 40px; }
+.print-tent .sign-sub { font-size: 17px; }
+.print-tent .sign-bottom { width: 45%; padding: .3in; }
+.print-tent .sign-qr { width: 2.6in; height: 2.6in; }
+.print-tent .sign-points { font-size: 12.5px; }
+.print-tent .sign-url { font-size: 18px; }
+
+/* Card: half page, stacked */
+.print-card .sign { flex-direction: column; border-right: 1px dashed #BDB8AA; }
+.print-card .sign:last-child { border-right: 0; }
+.print-card .sign-top { height: 3.3in; padding: .4in .4in 0; gap: 10px; }
+.print-card .sign h1 { font-size: 36px; margin-top: 10px; }
+.print-card .sign-sub { font-size: 16px; }
+.print-card .sign-bottom { flex: 1; padding: .25in .35in .35in; }
+.print-card .sign-qr { width: 2.6in; height: 2.6in; }
+.print-card .sign-points { font-size: 13px; }
+.print-card .sign-url { font-size: 18px; }
+
+/* Poster: full page */
+.print-poster .sign { flex-direction: column; }
+.print-poster .sign-top { height: 4.6in; padding: .6in .6in 0; gap: 14px; }
+.print-poster .sign-logo { font-size: 36px; }
+.print-poster .sign h1 { font-size: 64px; letter-spacing: -2px; margin-top: 18px; }
+.print-poster .sign-sub { font-size: 24px; }
+.print-poster .sign-bottom { flex: 1; padding: .4in .6in .6in; gap: 22px; }
+.print-poster .sign-qr { width: 3.6in; height: 3.6in; border-radius: 26px; padding: 16px; }
+.print-poster .sign-points { font-size: 17px; gap: 10px; }
+.print-poster .sign-points i { width: 24px; height: 24px; font-size: 13px; }
+.print-poster .sign-url { font-size: 28px; }
+
+@page { margin: 0; }
+@media print {
+  .no-print { display: none !important; }
+  .print-root { background: #fff; padding: 0; min-height: 0; }
+  .sheet { margin: 0; box-shadow: none; }
+  .print-card { }
+  .sign .fog, .sign .stars { animation: none; }
+  .bear-wave .bear-paw { animation: none; }
+}
+@media print { @page { size: letter; } }

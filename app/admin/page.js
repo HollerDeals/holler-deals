@@ -59,6 +59,37 @@ function Overview() {
         <Kpi hero icon="dollar" label="Credit outstanding" value={money(credit) || '$0'} sub={`${data.businesses.length} businesses · ${data.partners.filter((p) => p.is_active).length} partners`} />
       </div>
 
+      {data.pending.length ? (<section className="card review-card">
+        <div className="card-head">
+          <h2>Waiting for your review {data.pending.length ? <span className="count-pill">{data.pending.length}</span> : null}</h2>
+          <Link href="/admin/deals?status=pending_review" className="link-sm">Open in Deals</Link>
+        </div>
+        {data.pending.length === 0 ? <Empty title="All caught up">New deals from businesses land here before visitors see them.</Empty> : (
+          <div className="review-list">
+            {data.pending.map((d) => (
+              <article key={d.id} className="review-item">
+                <div className="review-badge" style={{ '--c': '#C2410C' }}>{d.badge}<small>{d.badge_sub}</small></div>
+                <div className="review-main">
+                  <div className="biz">{d.businesses?.name}</div>
+                  <b>{d.title}</b>
+                  <div className="review-meta">
+                    {d.deal_price_cents !== null ? <span>{money(d.deal_price_cents)}{d.regular_price_cents ? ` (was ${money(d.regular_price_cents)})` : ''}</span> : null}
+                    <span>{d.coupon_limit} coupons</span><span>Ends {formatTime(d.ends_at)}</span>
+                  </div>
+                  {d.fine_print ? <p>{d.fine_print}</p> : null}
+                  <input className="note-input" placeholder="Note for the business if it needs changes" value={notes[d.id] || ''} onChange={(e) => setNotes({ ...notes, [d.id]: e.target.value })} />
+                </div>
+                <div className="review-actions">
+                  <button className="btn btn-green btn-sm" onClick={() => review(d, true)}><Icon name="check" size={16} color="#fff" width={2.6} />Approve</button>
+                  <button className="btn btn-ghost btn-sm" onClick={() => review(d, false)}>Ask for changes</button>
+                  <Link className="link-sm" href={`/admin/deals?edit=${d.id}`}>Edit first</Link>
+                </div>
+              </article>
+            ))}
+          </div>
+        )}
+      </section>) : null}
+
       <div className="grid2">
         <section className="card" style={{ flex: '2 1 460px' }}>
           <div className="card-head"><h2>Last 30 days</h2><div className="legend"><span><i style={{ background: '#C9D8CF' }} />Claimed</span><span><i style={{ background: '#1E4D35' }} />Redeemed</span></div></div>
@@ -90,36 +121,6 @@ function Overview() {
         </section>
       </div>
 
-      <section className="card review-card">
-        <div className="card-head">
-          <h2>Waiting for your review {data.pending.length ? <span className="count-pill">{data.pending.length}</span> : null}</h2>
-          <Link href="/admin/deals?status=pending_review" className="link-sm">Open in Deals</Link>
-        </div>
-        {data.pending.length === 0 ? <Empty title="All caught up">New deals from businesses land here before visitors see them.</Empty> : (
-          <div className="review-list">
-            {data.pending.map((d) => (
-              <article key={d.id} className="review-item">
-                <div className="review-badge" style={{ '--c': '#C2410C' }}>{d.badge}<small>{d.badge_sub}</small></div>
-                <div className="review-main">
-                  <div className="biz">{d.businesses?.name}</div>
-                  <b>{d.title}</b>
-                  <div className="review-meta">
-                    {d.deal_price_cents !== null ? <span>{money(d.deal_price_cents)}{d.regular_price_cents ? ` (was ${money(d.regular_price_cents)})` : ''}</span> : null}
-                    <span>{d.coupon_limit} coupons</span><span>Ends {formatTime(d.ends_at)}</span>
-                  </div>
-                  {d.fine_print ? <p>{d.fine_print}</p> : null}
-                  <input className="note-input" placeholder="Note for the business if it needs changes" value={notes[d.id] || ''} onChange={(e) => setNotes({ ...notes, [d.id]: e.target.value })} />
-                </div>
-                <div className="review-actions">
-                  <button className="btn btn-green btn-sm" onClick={() => review(d, true)}><Icon name="check" size={16} color="#fff" width={2.6} />Approve</button>
-                  <button className="btn btn-ghost btn-sm" onClick={() => review(d, false)}>Ask for changes</button>
-                  <Link className="link-sm" href={`/admin/deals?edit=${d.id}`}>Edit first</Link>
-                </div>
-              </article>
-            ))}
-          </div>
-        )}
-      </section>
     </>
   );
 }

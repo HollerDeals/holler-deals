@@ -1,10 +1,21 @@
 import './globals.css';
 import './theme.css';
 import './site.css';
+import './print.css';
+import './admin.css';
 
 export const metadata = {
-  title: 'Holler Deals: live deals in the Smokies',
-  description: 'Today\u2019s best deals from attractions, restaurants and shows in Pigeon Forge, Gatlinburg and Sevierville.',
+  metadataBase: new URL('https://hollerdeals.com'),
+  title: { default: 'Holler Deals: live deals in the Smokies', template: '%s · Holler Deals' },
+  description: 'Live deals from the best attractions, restaurants and shows in Pigeon Forge, Gatlinburg and Sevierville. Claim on your phone, show it at the counter.',
+  applicationName: 'Holler Deals',
+  appleWebApp: { capable: true, title: 'Holler', statusBarStyle: 'black-translucent' },
+  openGraph: {
+    type: 'website', siteName: 'Holler Deals', url: 'https://hollerdeals.com',
+    title: 'Holler Deals: the best of the Smokies, on sale right now',
+    description: 'Live deals from attractions, restaurants and shows in Pigeon Forge, Gatlinburg and Sevierville.',
+  },
+  twitter: { card: 'summary_large_image' },
 };
 
 export const viewport = { themeColor: '#2B3650', width: 'device-width', initialScale: 1 };

@@ -362,3 +362,22 @@
 .legal h2 { font-size: 21px; margin: 32px 0 10px; letter-spacing: -.3px; }
 .legal p, .legal li { color: #3F4943; line-height: 1.7; font-size: 15.5px; }
 .legal ul { padding-left: 20px; }
+
+/* My coupons */
+.saved-hero .hero-inner { padding-bottom: 64px; }
+.code-chip { font-family: var(--display); font-weight: 800; letter-spacing: 2px; font-size: 12px; color: var(--ink); background: #F1EFE8; padding: 2px 8px; border-radius: 6px; }
+.deal.faded { opacity: .72; }
+.deal.faded:hover { opacity: 1; }
+@media (min-width: 900px) { .saved-hero .hero-inner { padding-top: 32px; padding-bottom: 96px; } .saved-hero h1 { font-size: 52px !important; } }
+
+/* Coupon and welcome screens: phone-sized content, full-bleed scenery on larger screens */
+@media (min-width: 600px) {
+  .phone:has(.ticket-page), .phone:has(.welcome-hero) { max-width: none; box-shadow: none; }
+  .ticket-page { align-items: center; }
+  .ticket-page > :not(.sky) { width: 100%; max-width: 440px; }
+  .ticket-page > div:first-of-type:not(.sky) { max-width: 440px; }
+  .welcome-hero { padding-left: max(24px, calc(50% - 260px)); padding-right: max(24px, calc(50% - 260px)); }
+  .phone:has(.welcome-hero) > main { width: 100%; max-width: 568px; margin-left: auto; margin-right: auto; }
+  .welcome-bear { right: max(18px, calc(50% - 300px)); }
+}
+@media (min-width: 600px) { .ticket-page > :not(.sky) { margin-left: auto; margin-right: auto; align-self: center !important; } }

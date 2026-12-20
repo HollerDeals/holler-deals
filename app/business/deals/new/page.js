@@ -89,7 +89,7 @@ export default function NewDeal() {
             <div className="seg">{DURATIONS.map(([h, l]) => <button type="button" key={h} className={f.hours === h ? 'on' : ''} onClick={() => setF({ ...f, hours: h })}>{l}</button>)}</div>
           </div>
           <label className="field">Fine print<textarea value={f.fine} onChange={set('fine')} placeholder="e.g. One per person. Not valid with other offers." /></label>
-          <label className="check"><input type="checkbox" checked={f.indoor} onChange={set('indoor')} /><span><b>Indoor activity</b>Shown first when it rains</span></label>
+          <label className="check"><input type="checkbox" checked={f.indoor} onChange={set('indoor')} /><span><b>Indoor activity</b>Tagged Indoor so visitors can find rainy-day options</span></label>
           <label className="check"><input type="checkbox" checked={f.alert} onChange={set('alert')} /><span><b>Text nearby visitors</b>Coming soon. We’ll send the alert by hand during the preview.</span></label>
           {error ? <div className="error">{error}</div> : null}
           <button className="btn btn-green" disabled={busy}>{busy ? 'Sending…' : 'Submit deal'}</button>
