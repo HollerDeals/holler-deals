@@ -1,0 +1,125 @@
+'use client';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { supabase } from '@/lib/supabase';
+import { AdminPage, CATEGORIES, Drawer, Empty, Filters, SearchBox, slugify, useToast } from '@/components/admin';
+import { Icon } from '@/components/ui';
+
+const TOWNS = ['Pigeon Forge', 'Gatlinburg', 'Sevierville'];
+const CAT_LABEL = { Attraction: 'Attractions', Outdoors: 'Outdoors', Show: 'Shows', Restaurant: 'Food & drink', Shop: 'Shopping' };
+const BLANK = { name: '', town: 'Pigeon Forge', category: 'Attraction', subcategory: '', address: '', website: '', business_id: '', is_active: true, needs_check: false };
+
+export default function AdminDirectoryPage() {
+  const [editing, setEditing] = useState(null);
+  return (
+    <AdminPage title="Directory" sub="Every place listed on hollerdeals.com/explore"
+      actions={<button className="btn btn-orange btn-sm" onClick={() => setEditing('new')}><Icon name="plus" size={16} color="#fff" width={2.4} />Add a place</button>}>
+      {() => <Directory editing={editing} setEditing={setEditing} />}
+    </AdminPage>
+  );
+}
+
+function Directory({ editing, setEditing }) {
+  const toast = useToast();
+  const [rows, setRows] = useState(null);
+  const [biz, setBiz] = useState([]);
+  const [q, setQ] = useState('');
+  const [view, setView] = useState('all');
+  const [form, setForm] = useState(BLANK);
+
+  const load = useCallback(async () => {
+    const [d, b] = await Promise.all([
+      supabase.from('directory').select('*').order('name'),
+      supabase.from('businesses').select('id,name').order('name'),
+    ]);
+    setRows(d.data || []); setBiz(b.data || []);
+  }, []);
+  useEffect(() => { load(); }, [load]);
+  useEffect(() => {
+    if (editing === 'new') setForm(BLANK);
+    else if (editing) setForm({ ...BLANK, ...Object.fromEntries(Object.entries(editing).map(([k, v]) => [k, v ?? ''])) });
+  }, [editing]);
+
+  const subs = useMemo(() => [...new Set((rows || []).map((r) => r.subcategory))].sort(), [rows]);
+  const list = useMemo(() => {
+    const t = q.trim().toLowerCase();
+    return (rows || []).filter((r) => (view === 'all' || (view === 'check' ? r.needs_check : view === 'hidden' ? !r.is_active : view === 'linked' ? !!r.business_id : r.category === view))
+      && (!t || `${r.name} ${r.subcategory} ${r.town} ${r.address || ''}`.toLowerCase().includes(t)));
+  }, [rows, q, view]);
+  const count = (fn) => (rows || []).filter(fn).length;
+  const set = (k) => (e) => setForm({ ...form, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value });
+
+  async function save() {
+    if (!form.name.trim() || !form.subcategory.trim()) { toast('Give the place a name and a type', 'error'); return; }
+    const row = { name: form.name.trim(), town: form.town, category: form.category, subcategory: form.subcategory.trim(), address: form.address.trim() || null,
+      website: form.website.trim().replace(/^https?:\/\//, '').replace(/\/$/, '') || null, business_id: form.business_id || null,
+      is_active: !!form.is_active, needs_check: !!form.needs_check, updated_at: new Date().toISOString() };
+    const res = editing === 'new'
+      ? await supabase.from('directory').insert({ ...row, slug: `${slugify(row.name)}-${Date.now().toString(36).slice(-4)}`, source: 'Admin' })
+      : await supabase.from('directory').update(row).eq('id', editing.id);
+    if (res.error) { toast(res.error.message, 'error'); return; }
+    toast(editing === 'new' ? 'Place added' : 'Place saved'); setEditing(null); load();
+  }
+  async function remove() {
+    if (!window.confirm(`Delete ${editing.name} from the directory? To keep it but stop showing it, untick Show on the site instead.`)) return;
+    const { error } = await supabase.from('directory').delete().eq('id', editing.id);
+    if (error) { toast(error.message, 'error'); return; }
+    toast('Place deleted'); setEditing(null); load();
+  }
+
+  return (
+    <>
+      <div className="toolbar">
+        <Filters value={view} onChange={setView} options={[
+          ['all', 'All', rows?.length],
+          ...CATEGORIES.map((c) => [c, CAT_LABEL[c], count((r) => r.category === c)]),
+          ['check', 'To check', count((r) => r.needs_check)],
+          ['linked', 'On Holler', count((r) => r.business_id)],
+          ['hidden', 'Hidden', count((r) => !r.is_active)],
+        ]} />
+        <SearchBox value={q} onChange={setQ} placeholder="Search name, type, town" />
+      </div>
+      <section className="card flush">
+        {rows === null ? <div className="skeleton-block" /> : list.length === 0 ? <Empty title="Nothing here">Try another filter or search.</Empty> : (
+          <div className="table-wrap">
+            <table className="admin-table">
+              <thead><tr><th>Place</th><th>Type</th><th>Town</th><th>Website</th><th>Status</th></tr></thead>
+              <tbody>
+                {list.map((r) => (
+                  <tr key={r.id} className="clickable" onClick={() => setEditing(r)}>
+                    <td><div className="cell-biz"><span><b>{r.name}</b><small>{r.address || 'No address yet'}</small></span></div></td>
+                    <td>{r.subcategory}<small style={{ display: 'block', color: 'var(--muted)' }}>{CAT_LABEL[r.category]}</small></td>
+                    <td>{r.town}</td>
+                    <td>{r.website || '—'}</td>
+                    <td>
+                      {!r.is_active ? <span className="status s-ended">Hidden</span> : r.business_id ? <span className="status s-live">On Holler</span> : r.needs_check ? <span className="status s-pending_review">Check it’s open</span> : <span className="status s-draft">Listed</span>}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
+
+      <Drawer open={!!editing} title={editing === 'new' ? 'Add a place' : 'Edit place'} onClose={() => setEditing(null)}
+        footer={<>{editing && editing !== 'new' ? <button className="btn btn-ghost btn-sm danger" onClick={remove}>Delete</button> : null}<span style={{ flex: 1 }} /><button className="btn btn-ghost btn-sm" onClick={() => setEditing(null)}>Cancel</button><button className="btn btn-green btn-sm" onClick={save}>Save place</button></>}>
+        <div className="form">
+          <label className="field">Name<input value={form.name} onChange={set('name')} /></label>
+          <div className="fields">
+            <label className="field">Town<select value={form.town} onChange={set('town')}>{TOWNS.map((t) => <option key={t}>{t}</option>)}</select></label>
+            <label className="field">Category<select value={form.category} onChange={set('category')}>{CATEGORIES.map((c) => <option key={c} value={c}>{CAT_LABEL[c]}</option>)}</select></label>
+          </div>
+          <label className="field">Type<input list="dir-subs" value={form.subcategory} onChange={set('subcategory')} placeholder="Mini golf" /><small>Pick one from the list, or type a new type</small></label>
+          <datalist id="dir-subs">{subs.map((s) => <option key={s} value={s} />)}</datalist>
+          <label className="field">Street address<input value={form.address} onChange={set('address')} placeholder="2134 Parkway" /></label>
+          <label className="field">Website<input value={form.website} onChange={set('website')} placeholder="example.com" /></label>
+          <label className="field">Holler business account<select value={form.business_id} onChange={set('business_id')}>
+            <option value="">Not on Holler yet</option>{biz.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}</select>
+            <small>Link it once they sign up, and their live deals show on the listing</small></label>
+          <label className="check"><input type="checkbox" checked={!!form.is_active} onChange={set('is_active')} /><span><b>Show on the site</b>Untick to hide it without deleting</span></label>
+          <label className="check"><input type="checkbox" checked={!!form.needs_check} onChange={set('needs_check')} /><span><b>Needs checking</b>Came from an older source; confirm it’s still open</span></label>
+        </div>
+      </Drawer>
+    </>
+  );
+}

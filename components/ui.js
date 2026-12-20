@@ -120,6 +120,7 @@ export function TabBar({ active }) {
   return (
     <nav className="tabbar" aria-label="Main">
       <Link href="/" className={`tab ${active === 'deals' ? 'on' : ''}`}><Icon name="tag" size={22} />Deals</Link>
+      <Link href="/explore" className={`tab ${active === 'explore' ? 'on' : ''}`}><Icon name="search" size={22} />Explore</Link>
       <Link href="/saved" className={`tab ${active === 'saved' ? 'on' : ''}`}><Icon name="bookmark" size={22} />Saved</Link>
     </nav>
   );

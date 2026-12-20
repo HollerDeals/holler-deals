@@ -56,6 +56,7 @@ export function BizShell({ children, business, admin = false }) {
         ['/admin', 'grid', 'Overview'],
         ['/admin/deals', 'bolt', 'Deals'],
         ['/admin/businesses', 'tag', 'Businesses'],
+        ['/admin/directory', 'search', 'Directory'],
         ['/admin/partners', 'pin', 'Rental partners'],
         ['/admin/coupons', 'scan', 'Coupons'],
         ['/admin/accounts', 'users', 'Accounts'],

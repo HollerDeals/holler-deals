@@ -8,7 +8,7 @@ import { Icon, LogoMark } from '@/components/ui';
 // Top navigation used on the public site. Transparent over the mountain hero.
 export function TopNav({ light = true }) {
   const path = usePathname();
-  const links = [['/', 'Deals'], ['/saved', 'My coupons'], ['/for-business', 'For businesses'], ['/partners', 'Rental partners']];
+  const links = [['/', 'Deals'], ['/explore', 'Explore'], ['/saved', 'My coupons'], ['/for-business', 'For businesses'], ['/partners', 'Rental partners']];
   return (
     <nav className={`topnav ${light ? 'on-dark' : 'on-light'}`} aria-label="Main">
       <div className="wrap topnav-inner">
@@ -39,6 +39,7 @@ export function SiteFooter() {
           <h3>Visitors</h3>
           <Link href="/">Today’s deals</Link>
           <Link href="/saved">My coupons</Link>
+          <Link href="/explore">Explore the Smokies</Link>
           <Link href="/welcome">How Holler works</Link>
         </div>
         <div>
