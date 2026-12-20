@@ -103,7 +103,7 @@
 .l3 { transform: translate3d(calc(var(--mx) * -15px), calc(var(--sy) * .16px), 0); }
 .l4 { transform: translate3d(calc(var(--mx) * -22px), calc(var(--sy) * .08px), 0); }
 .clouds { position: absolute; inset: 0; opacity: var(--cloud-o); transform: translate3d(0, calc(var(--sy) * .4px), 0); }
-.cloud { position: absolute; fill: var(--cloud); filter: blur(.3px); animation: cloud 140s linear infinite; }
+.cloud { position: absolute; left: 0; opacity: 0; fill: var(--cloud); filter: blur(.3px); animation: cloud 140s linear infinite; }
 .cloud.c0 { width: 150px; top: 3%; animation-delay: -30s; }
 .cloud.c1 { width: 96px; top: 50%; animation-duration: 110s; animation-delay: -80s; opacity: .8; }
 .cloud.c2 { width: 210px; top: 1%; animation-duration: 180s; animation-delay: -120s; opacity: .7; }
@@ -131,7 +131,7 @@
 @keyframes peek { 0%, 70%, 100% { transform: translateY(0); } 78% { transform: translateY(14px); } 86% { transform: translateY(0) rotate(-4deg); } 92% { transform: rotate(3deg); } }
 @media (prefers-reduced-motion: reduce) {
   .rays, .cloud, .bird, .shooting, .flies i, .peek .bear, .stars { animation: none !important; }
-  .bird, .shooting { display: none; }
+  .bird, .shooting, .clouds { display: none; }
 }
 
 @media (min-width: 900px) {
