@@ -1,14 +1,15 @@
 'use client';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
 import { endsSoon } from '@/lib/util';
-import { DealCard, DealSkeleton, Icon, PreviewBar, TabBar } from '@/components/ui';
+import { Icon, PreviewBar, TabBar } from '@/components/ui';
 import { Bear, SkyScene } from '@/components/scene';
 import { HeroPhone, SiteFooter, TopNav } from '@/components/site';
+import { CAT, CatIcon, DealTile, FeatureCard, TileSkeleton, useNow } from '@/components/deals';
 
 const CATS = ['All', 'Attraction', 'Restaurant', 'Show', 'Outdoors', 'Shop'];
-const CAT_LABEL = { All: 'All deals', Attraction: 'Attractions', Restaurant: 'Food', Show: 'Shows', Outdoors: 'Outdoors', Shop: 'Shops' };
+const TOWNS = ['Pigeon Forge', 'Gatlinburg', 'Sevierville'];
 
 function greeting() {
   const h = new Date().getHours();
@@ -22,13 +23,17 @@ export default function Home() {
   const [error, setError] = useState('');
   const [q, setQ] = useState('');
   const [cat, setCat] = useState('All');
+  const [town, setTown] = useState('');
+  const [indoor, setIndoor] = useState(false);
   const [hello, setHello] = useState('Hey there');
+  const rail = useRef(null);
+  const listTop = useRef(null);
 
   useEffect(() => {
     setHello(greeting());
     supabase
       .from('deals')
-      .select('id,title,badge,badge_sub,regular_price_cents,deal_price_cents,is_indoor,ends_at,businesses(name,category)')
+      .select('id,title,badge,badge_sub,regular_price_cents,deal_price_cents,is_indoor,ends_at,businesses(name,category,address)')
       .eq('status', 'live')
       .gt('ends_at', new Date().toISOString())
       .lte('starts_at', new Date().toISOString())
@@ -42,15 +47,22 @@ export default function Home() {
   const filtered = useMemo(() => {
     const term = q.trim().toLowerCase();
     return (deals || []).filter((d) => {
-      const inCat = cat === 'All' || d.businesses?.category === cat;
-      const text = `${d.title} ${d.businesses?.name} ${d.businesses?.category}`.toLowerCase();
-      return inCat && (!term || text.includes(term));
+      const b = d.businesses || {};
+      if (cat !== 'All' && b.category !== cat) return false;
+      if (town && !(b.address || '').toLowerCase().includes(town.toLowerCase())) return false;
+      if (indoor && !d.is_indoor) return false;
+      const text = `${d.title} ${b.name} ${b.category} ${CAT[b.category]?.label || ''}`.toLowerCase();
+      return !term || text.includes(term);
     });
-  }, [deals, q, cat]);
+  }, [deals, q, cat, town, indoor]);
 
-  const live = filtered.filter((d) => endsSoon(d.ends_at));
-  const more = filtered.filter((d) => !endsSoon(d.ends_at));
-  let i = 0;
+  const soon = filtered.filter((d) => endsSoon(d.ends_at));
+  const now = useNow(soon.length > 0);
+  const filtering = q || cat !== 'All' || town || indoor;
+
+  const nudge = (dir) => rail.current?.scrollBy({ left: dir * (rail.current.clientWidth * 0.8), behavior: 'smooth' });
+  const clearAll = () => { setQ(''); setCat('All'); setTown(''); setIndoor(false); };
+  const submit = (e) => { e.preventDefault(); listTop.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
 
   return (
     <div className="site">
@@ -60,74 +72,103 @@ export default function Home() {
         <TopNav />
         <div className="wrap hero-inner">
           <HeroPhone />
-          <div className="hello-sub">{hello}, y’all</div>
-          <h1>What are we doing today?</h1>
-          <p className="hero-lede">Live deals from attractions, restaurants and shows across Pigeon Forge, Gatlinburg and Sevierville. Claim on your phone, show it at the counter.</p>
-          <label className="search hero-search">
-            <Icon name="search" size={20} color="#5B655F" />
-            <span className="sr-only">Search deals</span>
-            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search go-karts, pancakes, dinner shows…" />
-            {q ? <button type="button" className="clear" aria-label="Clear search" onClick={() => setQ('')}>×</button> : null}
-          </label>
-          <span className="live-count">
-            <span className="pulse" />
-            {deals ? `${deals.length} deals live right now` : 'Checking what’s live…'}
-          </span>
+          <span className="hero-eyebrow"><i className="live-dot" />{deals ? `${deals.length} deals live in the Smokies` : 'Checking what’s live…'}</span>
+          <h1><span className="hello-line">{hello}, y’all.</span> What are we doing <em>today?</em></h1>
+          <p className="hero-lede">Flash deals from attractions, restaurants and shows in Pigeon Forge, Gatlinburg and Sevierville. Claim on your phone, show it at the counter.</p>
+          <form className="hsearch" role="search" onSubmit={submit}>
+            <CatIcon name="pin" size={20} color="#8A8F8B" width={2} />
+            <label className="sr-only" htmlFor="q">Search deals</label>
+            <input id="q" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Go-karts, pancakes, dinner shows…" autoComplete="off" />
+            {q ? <button type="button" className="hs-clear" aria-label="Clear search" onClick={() => setQ('')}>×</button> : null}
+            <button type="submit" className="hs-go" aria-label="Search"><Icon name="search" size={20} color="#fff" width={2.4} /></button>
+          </form>
+          <div className="towns" role="group" aria-label="Town">
+            {['', ...TOWNS].map((t) => (
+              <button key={t || 'all'} type="button" aria-pressed={town === t} className={town === t ? 'on' : ''} onClick={() => setTown(t)}>{t || 'All towns'}</button>
+            ))}
+          </div>
         </div>
       </header>
 
-      <div className="chips-bar">
-        <div className="wrap chips" role="tablist" aria-label="Categories">
+      <div className="fbar">
+        <div className="wrap fbar-in" role="group" aria-label="Filter deals">
           {CATS.map((c) => (
-            <button key={c} role="tab" aria-selected={cat === c} className={`chip ${cat === c ? 'on' : ''}`} onClick={() => setCat(c)}>{CAT_LABEL[c]}</button>
+            <button key={c} type="button" aria-pressed={cat === c} className={`fpill ${cat === c ? 'on' : ''}`} onClick={() => setCat(c)}>
+              <CatIcon name={c === 'All' ? 'all' : CAT[c].icon} size={17} width={2} />{c === 'All' ? 'All' : CAT[c].label}
+            </button>
           ))}
+          <span className="fsep" aria-hidden="true" />
+          <button type="button" aria-pressed={indoor} className={`fpill rain ${indoor ? 'on' : ''}`} onClick={() => setIndoor(!indoor)}>
+            <CatIcon name="umbrella" size={17} width={2} />Rainy day
+          </button>
         </div>
       </div>
 
       <main className="wrap home-main">
         {error ? <div className="error">{error}</div> : null}
+
         {deals === null ? (
           <section>
-            <div className="sec-title"><h2><span className="dot" />Live right now</h2></div>
-            <div className="deal-grid">{[0, 1, 2, 3, 4, 5].map((n) => <DealSkeleton key={n} />)}</div>
+            <div className="shead"><div><h2>Ending soon</h2></div></div>
+            <div className="tgrid">{[0, 1, 2, 3, 4, 5, 6, 7].map((n) => <TileSkeleton key={n} />)}</div>
           </section>
         ) : null}
 
-        {live.length > 0 && (
+        {soon.length > 0 && (
           <section>
-            <div className="sec-title"><h2><span className="dot" />Live right now</h2><span>Ending within hours. Grab them while they last.</span></div>
-            <div className="deal-grid">{live.map((d) => <DealCard key={d.id} deal={d} index={i++} />)}</div>
+            <div className="shead">
+              <div><h2><i className="live-dot" />Ending soon</h2><p>Gone in hours. Grab one before the clock runs out.</p></div>
+              {soon.length > 1 ? (
+                <div className="rail-nav">
+                  <button type="button" aria-label="Previous" onClick={() => nudge(-1)}><CatIcon name="left" size={18} width={2.2} /></button>
+                  <button type="button" aria-label="Next" onClick={() => nudge(1)}><CatIcon name="right" size={18} width={2.2} /></button>
+                </div>
+              ) : null}
+            </div>
+            <div className="rail" ref={rail}>
+              {soon.map((d) => <FeatureCard key={d.id} deal={d} now={now} />)}
+            </div>
           </section>
         )}
-        {more.length > 0 && (
-          <section>
-            <div className="sec-title"><h2>More deals this week</h2><span>{more.length} {more.length === 1 ? 'deal' : 'deals'}</span></div>
-            <div className="deal-grid">{more.map((d) => <DealCard key={d.id} deal={d} index={i++} />)}</div>
+
+        {deals !== null && filtered.length > 0 && (
+          <section ref={listTop} className="anchor">
+            <div className="shead">
+              <div>
+                <h2>{filtering ? 'Your picks' : 'All deals'}</h2>
+                <p>{filtered.length} {filtered.length === 1 ? 'deal' : 'deals'}{town ? ` in ${town}` : ' across the Smokies'}{indoor ? ', all indoors' : ''}</p>
+              </div>
+              {filtering ? <button type="button" className="linkbtn" onClick={clearAll}>Clear filters</button> : null}
+            </div>
+            <div className="tgrid">{filtered.map((d, n) => <DealTile key={d.id} deal={d} index={n} now={now} />)}</div>
           </section>
         )}
+
         {deals !== null && filtered.length === 0 && (
-          <div className="empty">
-            <Bear size={96} style={{ margin: '0 auto 8px', display: 'block' }} />
-            <b>No deals match that yet</b>Try another search. We’ll holler when one drops.
+          <div className="empty2">
+            <Bear size={104} />
+            <b>Nothing matches that yet</b>
+            <span>New deals drop all day. Try another search or town.</span>
+            <button type="button" className="btn btn-orange btn-sm" onClick={clearAll}>Show all deals</button>
           </div>
         )}
 
-        <section className="how">
-          <h2>How Holler works</h2>
-          <div className="how-grid">
+        <section className="how2">
+          <div className="shead"><div><h2>How Holler works</h2><p>No account, no app, no paper coupons.</p></div></div>
+          <ol className="how2-grid">
             {[
-              ['search', 'Find a deal', 'Browse live deals or search for what you’re in the mood for. New ones drop all day.'],
-              ['tag', 'Claim it free', 'Tap claim and your coupon saves to your phone. No account, no app to download.'],
-              ['check', 'Show it at the counter', 'Staff check your code in seconds. You pay the deal price. That’s it.'],
+              ['search', 'Find a deal', 'Browse what’s live near you. New deals drop all day.'],
+              ['tag', 'Claim it free', 'One tap saves the coupon to this phone.'],
+              ['check', 'Show it at the counter', 'Staff check your code in seconds. You pay the deal price.'],
             ].map(([icon, title, text], n) => (
-              <div key={title} className="how-step">
-                <span className="how-num">{n + 1}</span>
-                <span className="how-icon"><Icon name={icon} size={22} color="#C2410C" width={2.2} /></span>
+              <li key={title}>
+                <span className="how2-n">0{n + 1}</span>
+                <span className="how2-i"><Icon name={icon} size={22} color="#fff" width={2.2} /></span>
                 <b>{title}</b>
                 <p>{text}</p>
-              </div>
+              </li>
             ))}
-          </div>
+          </ol>
         </section>
 
         <Link href="/for-business" className="biz-band">

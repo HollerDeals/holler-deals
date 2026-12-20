@@ -1,0 +1,147 @@
+'use client';
+import { useEffect, useState } from 'react';
+import Link from 'next/link';
+import { money, timeLeft, endsSoon } from '@/lib/util';
+
+// One look per category: a gradient and a line drawing.
+export const CAT = {
+  Attraction: { label: 'Attractions', a: '#FF7A3D', b: '#E0245E', icon: 'wheel' },
+  Restaurant: { label: 'Food', a: '#FFB020', b: '#E8590C', icon: 'food' },
+  Show: { label: 'Shows', a: '#8B5CF6', b: '#D9338A', icon: 'star' },
+  Outdoors: { label: 'Outdoors', a: '#14B8A6', b: '#2563EB', icon: 'peaks' },
+  Shop: { label: 'Shops', a: '#F472B6', b: '#9333EA', icon: 'bag' },
+};
+const FALLBACK = { label: 'Deals', a: '#FF7A3D', b: '#C2410C', icon: 'wheel' };
+export const catOf = (deal) => CAT[deal?.businesses?.category || deal?.category] || FALLBACK;
+
+export function CatIcon({ name, size = 24, color = 'currentColor', width = 1.8 }) {
+  const p = {
+    all: <><rect x="3.5" y="3.5" width="7" height="7" rx="2" /><rect x="13.5" y="3.5" width="7" height="7" rx="2" /><rect x="3.5" y="13.5" width="7" height="7" rx="2" /><rect x="13.5" y="13.5" width="7" height="7" rx="2" /></>,
+    wheel: <><circle cx="12" cy="10" r="7" /><circle cx="12" cy="10" r="1.6" /><path d="M12 3v14M5 10h14M7 5l10 10M17 5L7 15M8.5 21L12 11.6 15.5 21M7 21h10" /></>,
+    food: <><path d="M7 3v8M4.5 3v5a2.5 2.5 0 0 0 5 0V3M7 11v10" /><path d="M17 21V3c-2.2 1.2-3.5 3.8-3.5 7.5 0 1.6.9 2.5 3.5 2.5" /></>,
+    star: <><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6-5.3-3-5.3 3 1.2-6L3.4 9.3l6-.7z" /></>,
+    peaks: <><path d="M2 20l6.5-11 4 6.5 2.5-4L22 20z" /><path d="M6.6 12.3l1.9 1.6 1.7-1.5" /></>,
+    bag: <><path d="M5 8h14l-1.2 12.2a1 1 0 0 1-1 .8H7.2a1 1 0 0 1-1-.8z" /><path d="M9 10V6.5a3 3 0 0 1 6 0V10" /></>,
+    umbrella: <><path d="M3 12a9 9 0 0 1 18 0z" /><path d="M12 12v6.5a2 2 0 0 1-4 0M12 3v0" /></>,
+    pin: <><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.5" /></>,
+    bolt: <path d="M13 2L4 14h7l-1 8 9-12h-7z" />,
+    arrow: <path d="M5 12h14M13 6l6 6-6 6" />,
+    left: <path d="M15 6l-6 6 6 6" />,
+    right: <path d="M9 6l6 6-6 6" />,
+  }[name];
+  return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={width} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{p}</svg>;
+}
+
+// Ticks every second while a deal is within its last hours.
+export function useNow(active = true) {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    if (!active) return undefined;
+    const t = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(t);
+  }, [active]);
+  return now;
+}
+
+export function clock(endsAt, now) {
+  const s = Math.max(0, Math.floor((new Date(endsAt).getTime() - now) / 1000));
+  const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
+  const pad = (n) => String(n).padStart(2, '0');
+  return `${h}:${pad(m)}:${pad(sec)}`;
+}
+
+export function Art({ deal, big = false, children }) {
+  const c = catOf(deal);
+  return (
+    <div className={`art ${big ? 'art-big' : ''}`} style={{ '--a': c.a, '--b': c.b }}>
+      <svg className="art-ridge" viewBox="0 0 400 80" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 50 C50 28 90 44 140 30 S230 16 280 36 S360 26 400 32 L400 80 L0 80Z" fill="rgba(255,255,255,.12)" />
+        <path d="M0 64 C60 50 110 62 170 54 S270 48 320 60 S380 56 400 58 L400 80 L0 80Z" fill="rgba(0,0,0,.10)" />
+      </svg>
+      <span className="art-icon"><CatIcon name={c.icon} size={big ? 168 : 112} color="#fff" width={1.3} /></span>
+      {children}
+    </div>
+  );
+}
+
+function Offer({ deal }) {
+  return (
+    <span className="offer">
+      <b>{deal.badge}</b>
+      {deal.badge_sub ? <small>{deal.badge_sub}</small> : null}
+    </span>
+  );
+}
+
+function Price({ deal }) {
+  if (deal.deal_price_cents === null || deal.deal_price_cents === undefined) return <span className="t-price"><b className="t-free">Free</b></span>;
+  const was = deal.regular_price_cents && deal.regular_price_cents !== deal.deal_price_cents;
+  return (
+    <span className="t-price">
+      <b>{money(deal.deal_price_cents)}</b>
+      {was ? <s>{money(deal.regular_price_cents)}</s> : null}
+    </span>
+  );
+}
+
+export function DealTile({ deal, index = 0, now }) {
+  const soon = endsSoon(deal.ends_at);
+  const c = catOf(deal);
+  return (
+    <Link href={`/deal/${deal.id}`} className="tile" style={{ animationDelay: `${Math.min(index, 10) * 40}ms` }}>
+      <Art deal={deal}>
+        <div className="art-top">
+          {soon ? <span className="glass hot"><i className="live-dot" />{clock(deal.ends_at, now)}</span> : <span className="glass">{c.label}</span>}
+          {deal.is_indoor ? <span className="glass icon-only" title="Indoor"><CatIcon name="umbrella" size={13} width={2.2} /><span className="sr-only">Indoor</span></span> : null}
+        </div>
+        <Offer deal={deal} />
+      </Art>
+      <div className="tile-body">
+        <span className="t-biz">{deal.businesses?.name}</span>
+        <span className="t-title">{deal.title}</span>
+        <span className="t-foot">
+          <Price deal={deal} />
+          {soon ? null : <span className="t-when">{timeLeft(deal.ends_at).replace('Ends in ', '')}</span>}
+        </span>
+      </div>
+    </Link>
+  );
+}
+
+export function FeatureCard({ deal, now }) {
+  const c = catOf(deal);
+  return (
+    <Link href={`/deal/${deal.id}`} className="fcard">
+      <Art deal={deal} big>
+        <div className="art-top">
+          <span className="glass hot"><i className="live-dot" />Ends in {clock(deal.ends_at, now)}</span>
+          {deal.is_indoor ? <span className="glass"><CatIcon name="umbrella" size={12} width={2.2} />Indoor</span> : null}
+        </div>
+        <Offer deal={deal} />
+      </Art>
+      <div className="fcard-body">
+        <div>
+          <span className="t-biz">{deal.businesses?.name} · {c.label}</span>
+          <span className="f-title">{deal.title}</span>
+        </div>
+        <span className="t-foot">
+          <Price deal={deal} />
+          <span className="f-cta">Claim <CatIcon name="arrow" size={16} color="#fff" width={2.4} /></span>
+        </span>
+      </div>
+    </Link>
+  );
+}
+
+export function TileSkeleton() {
+  return (
+    <div className="tile tile-sk" aria-hidden="true">
+      <div className="art sk" />
+      <div className="tile-body">
+        <div className="sk" style={{ width: '50%', height: 10 }} />
+        <div className="sk" style={{ width: '90%', height: 14 }} />
+        <div className="sk" style={{ width: '35%', height: 14 }} />
+      </div>
+    </div>
+  );
+}

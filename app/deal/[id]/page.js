@@ -3,8 +3,9 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
-import { money, timeLeft, visitorToken, partnerSlug, endsSoon, CATEGORY_COLORS } from '@/lib/util';
-import { Icon, Ridges, showWas } from '@/components/ui';
+import { money, timeLeft, visitorToken, partnerSlug, endsSoon } from '@/lib/util';
+import { Icon, showWas } from '@/components/ui';
+import { CatIcon, catOf, clock, useNow } from '@/components/deals';
 import { Bear } from '@/components/scene';
 import { SiteFooter, TopNav } from '@/components/site';
 
@@ -15,6 +16,7 @@ export default function DealPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [copied, setCopied] = useState(false);
+  const now = useNow(!!deal && endsSoon(deal.ends_at));
 
   useEffect(() => {
     supabase
@@ -61,19 +63,25 @@ export default function DealPage() {
       </div>
     );
   }
-  const color = CATEGORY_COLORS[deal.businesses?.category] || '#C2410C';
+  const c = catOf(deal);
   const b = deal.businesses || {};
   const soon = endsSoon(deal.ends_at);
+  const left = soon ? `Ends in ${clock(deal.ends_at, now)}` : timeLeft(deal.ends_at);
+  const save = showWas(deal) ? deal.regular_price_cents - deal.deal_price_cents : 0;
 
   return (
     <div className="site deal-site">
-      <div className="deal-hero" style={{ backgroundColor: color }}>
-        <Ridges />
+      <div className="deal-hero art-hero" style={{ '--a': c.a, '--b': c.b }}>
+        <svg className="art-ridge" viewBox="0 0 400 80" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0 50 C50 28 90 44 140 30 S230 16 280 36 S360 26 400 32 L400 80 L0 80Z" fill="rgba(255,255,255,.12)" />
+          <path d="M0 64 C60 50 110 62 170 54 S270 48 320 60 S380 56 400 58 L400 80 L0 80Z" fill="rgba(0,0,0,.10)" />
+        </svg>
+        <span className="art-icon dh-icon"><CatIcon name={c.icon} size={260} color="#fff" width={1.1} /></span>
         <TopNav />
         <div className="wrap deal-hero-inner">
           <button className="back" aria-label="Back to deals" onClick={() => (history.length > 1 ? router.back() : router.push('/'))}><Icon name="back" color="#15231B" width={2.2} /></button>
           <div className="big">
-            <span className="pill" style={{ background: 'rgba(0,0,0,.28)', backdropFilter: 'blur(6px)' }}><Icon name="clock" size={13} width={2.4} />{timeLeft(deal.ends_at)}</span>
+            <span className={`glass dh-pill ${soon ? 'hot' : ''}`}>{soon ? <i className="live-dot" /> : <Icon name="clock" size={13} width={2.4} />}{left}</span>
             <div className="hero-num">{deal.badge}<span>{deal.badge_sub}</span></div>
           </div>
         </div>
@@ -86,10 +94,10 @@ export default function DealPage() {
             <h1 className="deal-h1">{deal.title}</h1>
           </div>
           <div className="tags">
-            <span className="pill" style={{ background: 'var(--peach)', color: '#9A3412' }}>{deal.coupon_limit} coupons total</span>
-            {deal.is_indoor ? <span className="pill" style={{ background: 'var(--mint)', color: 'var(--green)' }}>Indoor</span> : null}
-            <span className="pill" style={{ background: '#ECEBE5', color: '#3F4943' }}>{b.category}</span>
-            {soon ? <span className="pill" style={{ background: '#FDE8E0', color: 'var(--orange-text)' }}><Icon name="bolt" size={12} width={2.4} />Ending soon</span> : null}
+            <span className="tag2 cat" style={{ '--a': c.a, '--b': c.b }}><CatIcon name={c.icon} size={14} color="#fff" width={2.2} />{c.label}</span>
+            {deal.is_indoor ? <span className="tag2"><CatIcon name="umbrella" size={14} width={2.2} />Indoor</span> : null}
+            {deal.coupon_limit ? <span className="tag2">{deal.coupon_limit} coupons</span> : null}
+            {save ? <span className="tag2 save2">Save {money(save)}</span> : null}
           </div>
           {b.description ? <p className="deal-desc">{b.description}</p> : null}
           <div className="box steps">
@@ -119,9 +127,9 @@ export default function DealPage() {
                 {showWas(deal) ? <span className="save">Save {money(deal.regular_price_cents - deal.deal_price_cents)}</span> : null}
               </div>
             ) : <div className="claim-price"><span className="now">{deal.badge} {deal.badge_sub?.toLowerCase()}</span></div>}
-            <div className={`claim-time ${soon ? 'urgent' : ''}`}><Icon name="clock" size={14} width={2.4} />{timeLeft(deal.ends_at)}</div>
+            <div className={`claim-time ${soon ? 'urgent' : ''}`}>{soon ? <i className="live-dot" /> : <Icon name="clock" size={14} width={2.4} />}<span className="tnum">{left}</span></div>
             {error ? <div className="error">{error}</div> : null}
-            <button className="btn btn-orange claim-btn" onClick={claim} disabled={busy}>{busy ? 'Claiming…' : 'Claim this deal'}</button>
+            <button className="btn btn-hot claim-btn" onClick={claim} disabled={busy}>{busy ? 'Claiming…' : 'Claim this deal'}</button>
             <button className="btn btn-ghost btn-sm" onClick={share}>{copied ? 'Link copied' : 'Share with your group'}</button>
             <p className="claim-note">Free to claim · No account needed</p>
           </div>
@@ -131,11 +139,11 @@ export default function DealPage() {
       <div className="bottom-bar deal-bottom">
         {deal.deal_price_cents !== null ? (
           <div>
-            {showWas(deal) ? <div className="was">{money(deal.regular_price_cents)}</div> : null}
             <div className="now" style={{ fontSize: 26 }}>{money(deal.deal_price_cents)}</div>
+            {save ? <div className="bb-save">Save {money(save)}</div> : null}
           </div>
         ) : null}
-        <button className="btn btn-orange" style={{ flex: 1 }} onClick={claim} disabled={busy}>
+        <button className="btn btn-hot" style={{ flex: 1 }} onClick={claim} disabled={busy}>
           {busy ? 'Claiming…' : 'Claim this deal'}
         </button>
       </div>

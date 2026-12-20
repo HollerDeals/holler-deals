@@ -37,19 +37,19 @@ export default function Saved() {
             <Bear size={100} wave style={{ margin: '0 auto 8px', display: 'block' }} />
             <b>No coupons yet</b>
             Claim a deal and it lands here, ready to show at the counter.
-            <div style={{ marginTop: 18 }}><Link href="/" className="btn btn-orange btn-sm">Browse today’s deals</Link></div>
+            <div style={{ marginTop: 18 }}><Link href="/" className="btn btn-hot btn-sm">Browse today’s deals</Link></div>
           </div>
         ) : null}
         {ready.length > 0 && (
           <section>
-            <div className="sec-title"><h2><span className="dot" />Ready to use</h2><span>{ready.length} {ready.length === 1 ? 'coupon' : 'coupons'}</span></div>
-            <div className="deal-grid">{ready.map((c, i) => <SavedCard key={c.claim_id} c={c} i={i} status="ready" />)}</div>
+            <div className="shead"><div><h2><i className="live-dot" />Ready to use</h2><p>{ready.length} {ready.length === 1 ? 'coupon' : 'coupons'} on this phone</p></div></div>
+            <div className="pass-grid">{ready.map((c, i) => <SavedCard key={c.claim_id} c={c} i={i} status="ready" />)}</div>
           </section>
         )}
         {past.length > 0 && (
           <section>
-            <div className="sec-title"><h2>Used and expired</h2></div>
-            <div className="deal-grid">{past.map((c, i) => <SavedCard key={c.claim_id} c={c} i={i} status={c.redeemed_at ? 'used' : 'expired'} />)}</div>
+            <div className="shead"><div><h2>Used and expired</h2></div></div>
+            <div className="pass-grid">{past.map((c, i) => <SavedCard key={c.claim_id} c={c} i={i} status={c.redeemed_at ? 'used' : 'expired'} />)}</div>
           </section>
         )}
       </main>
@@ -60,20 +60,22 @@ export default function Saved() {
 }
 
 function SavedCard({ c, i, status }) {
-  const label = { ready: 'Ready', used: 'Used', expired: 'Expired' }[status];
+  const ready = status === 'ready';
   return (
-    <Link href={`/coupon/${c.code}`} className={`deal saved-card ${status !== 'ready' ? 'faded' : ''}`} style={{ animationDelay: `${Math.min(i, 8) * 45}ms` }}>
-      <div className="badge" style={{ '--c': status === 'ready' ? '#1E4D35' : '#8A938D' }}>{c.badge}{c.badge_sub ? <small>{c.badge_sub}</small> : null}</div>
-      <div className="deal-mid">
-        <div className="biz">{c.business_name}</div>
-        <div className="deal-title">{c.title}</div>
-        <div className="meta">
-          <span className="code-chip">{c.code}</span>
-          <span className={status === 'ready' ? 'urgent' : ''}>{status === 'ready' ? timeLeft(c.ends_at) : status === 'used' ? `Used ${formatTime(c.redeemed_at)}` : 'Expired'}</span>
-        </div>
+    <Link href={`/coupon/${c.code}`} className={`pass ${ready ? '' : 'pass-off'}`} style={{ animationDelay: `${Math.min(i, 8) * 45}ms` }}>
+      <div className="pass-stub">
+        <b>{c.badge}</b>
+        {c.badge_sub ? <small>{c.badge_sub}</small> : null}
       </div>
-      <span className={`status ${status === 'ready' ? 's-live' : 's-ended'}`}>{label}</span>
-      {status === 'ready' ? <Icon name="arrow" size={18} color="#5B655F" /> : null}
+      <div className="pass-body">
+        <span className="t-biz">{c.business_name}</span>
+        <span className="t-title">{c.title}</span>
+        <span className="pass-foot">
+          <span className="pass-code">{c.code}</span>
+          <span className={`pass-when ${ready ? 'soon' : ''}`}>{ready ? timeLeft(c.ends_at) : status === 'used' ? `Used ${formatTime(c.redeemed_at)}` : 'Expired'}</span>
+        </span>
+      </div>
+      {ready ? <span className="pass-go" aria-hidden="true"><Icon name="arrow" size={18} color="#fff" width={2.4} /></span> : <span className="status s-ended">{status === 'used' ? 'Used' : 'Expired'}</span>}
     </Link>
   );
 }

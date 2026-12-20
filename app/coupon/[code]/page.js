@@ -77,7 +77,7 @@ export default function CouponPage() {
             <div className="row"><span style={{ color: 'var(--muted)' }}>{redeemed ? 'Used' : 'Expires'}</span><b style={{ color: redeemed ? 'var(--ink)' : 'var(--orange-text)' }}>{formatTime(redeemed ? claim.redeemed_at : claim.ends_at)}</b></div>
           </div>
         </div>
-        <Link href="/saved" className="btn btn-orange" style={{ width: '100%' }}>See all saved deals</Link>
+        <Link href="/saved" className="btn btn-hot" style={{ width: "100%" }}>See all saved deals</Link>
       </div>
     </div>
   );
