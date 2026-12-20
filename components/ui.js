@@ -2,11 +2,29 @@
 import Link from 'next/link';
 import { money, timeLeft, endsSoon, CATEGORY_COLORS } from '@/lib/util';
 
+// The Holler mark: a sunset tile, two Smoky peaks, and a call echoing off the summit.
 export function LogoMark({ size = 34 }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 34 34" aria-hidden="true">
-      <rect width="34" height="34" rx="10" fill="#C2410C" />
-      <path d="M6 24 L13 13 L17 19 L21 12 L28 24 Z" fill="#fff" />
+    <svg className="logomark" width={size} height={size} viewBox="0 0 34 34" aria-hidden="true">
+      <defs>
+        <linearGradient id="hlr-g" x1="0" y1="0" x2="34" y2="34" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stopColor="#FF9A3C" />
+          <stop offset=".52" stopColor="#F03E5E" />
+          <stop offset="1" stopColor="#8B3FE0" />
+        </linearGradient>
+        <linearGradient id="hlr-s" x1="0" y1="0" x2="0" y2="34" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stopColor="#fff" stopOpacity=".32" />
+          <stop offset=".5" stopColor="#fff" stopOpacity="0" />
+        </linearGradient>
+      </defs>
+      <rect width="34" height="34" rx="10" fill="url(#hlr-g)" />
+      <rect width="34" height="34" rx="10" fill="url(#hlr-s)" />
+      <circle cx="26.2" cy="9.4" r="2.6" fill="#FFE6A6" />
+      <path d="M15.5 28 L23.2 17.6 L31 28 Z" fill="#fff" opacity=".55" />
+      <path d="M3 28 L13 12.6 L23 28 Z" fill="#fff" />
+      <path d="M9.6 10.2 A4.2 4.2 0 0 1 16.4 10.2" className="echo e1" fill="none" stroke="#fff" strokeWidth="1.9" strokeLinecap="round" />
+      <path d="M6.9 8.1 A7.4 7.4 0 0 1 19.1 8.1" className="echo e2" fill="none" stroke="#fff" strokeWidth="1.9" strokeLinecap="round" opacity=".6" />
+      <rect x=".5" y=".5" width="33" height="33" rx="9.5" fill="none" stroke="#fff" strokeOpacity=".22" />
     </svg>
   );
 }

@@ -12,7 +12,7 @@ export function TopNav({ light = true }) {
   return (
     <nav className={`topnav ${light ? 'on-dark' : 'on-light'}`} aria-label="Main">
       <div className="wrap topnav-inner">
-        <Link href="/" className="logo"><LogoMark size={34} />Holler</Link>
+        <Link href="/" className="logo brand" aria-label="Holler home"><LogoMark size={38} /><span className="wordmark">Holler</span></Link>
         <div className="topnav-links">
           {links.map(([href, label]) => (
             <Link key={href} href={href} className={path === href ? 'on' : ''}>{label}</Link>
@@ -20,7 +20,7 @@ export function TopNav({ light = true }) {
         </div>
         <div className="topnav-right">
           <span className="place"><Icon name="pin" size={14} />Pigeon Forge, TN</span>
-          <Link href="/business/login" className="nav-cta">Business sign in</Link>
+          <Link href="/business/login" className="nav-cta">Business sign in<Icon name="arrow" size={15} width={2.4} /></Link>
         </div>
       </div>
     </nav>
@@ -32,7 +32,7 @@ export function SiteFooter() {
     <footer className="site-footer">
       <div className="wrap footer-grid">
         <div className="footer-brand">
-          <Link href="/" className="logo"><LogoMark size={34} />Holler</Link>
+          <Link href="/" className="logo brand"><LogoMark size={38} /><span className="wordmark">Holler</span></Link>
           <p>Live deals from the best attractions, restaurants and shows in the Great Smoky Mountains. No coupon books, no printing, nothing to download.</p>
         </div>
         <div>
