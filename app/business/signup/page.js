@@ -50,18 +50,18 @@ function Signup() {
 
   if (checkEmail) {
     return (
-      <div className="auth">
+      <div className="auth-wrap"><div className="auth">
         <div className="logo"><LogoMark size={36} />Holler</div>
         <h1 style={{ fontSize: 30 }}>Check your email</h1>
         <p className="sub">We sent a confirmation link to <b>{f.email}</b>. Tap it, then sign in here on this same device to finish setting up {f.name}.</p>
         <Link href="/business/login" className="btn btn-orange">Go to sign in</Link>
-      </div>
+      </div></div>
     );
   }
 
   return (
     <div className="shell">
-      <section style={{ flex: '1 1 380px', background: 'var(--green)', color: '#fff', padding: '48px clamp(24px,4vw,64px)', display: 'flex', flexDirection: 'column', gap: 28 }}>
+      <section className="signup-side" style={{ flex: '1 1 380px', color: '#fff', padding: '48px clamp(24px,4vw,64px)', display: 'flex', flexDirection: 'column', gap: 28 }}>
         <div className="logo"><LogoMark size={36} />Holler <small>for Business</small></div>
         <div>
           <h1 style={{ fontSize: 'clamp(32px,4vw,46px)', lineHeight: 1.05, maxWidth: 520 }}>Fill your slow hours with visitors already in town.</h1>

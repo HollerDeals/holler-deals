@@ -49,10 +49,10 @@ export default function Dashboard() {
       </div>
 
       <div className="kpis">
-        <div className="kpi"><span>Live deals</span><b>{liveDeals.length}</b></div>
-        <div className="kpi"><span>Coupons claimed</span><b>{data.claims.length}</b></div>
-        <div className="kpi"><span>Redeemed at counter</span><b>{redeemed.length}</b></div>
-        <div className="kpi"><span>Sales via Holler</span><b style={{ color: 'var(--green)' }}>{money(sales) || '$0'}</b></div>
+        <div className="kpi"><span className="kpi-icon" style={{ background: '#FBE9DF' }}><Icon name="bolt" size={18} color="#C2410C" /></span><span>Live deals</span><b>{liveDeals.length}</b></div>
+        <div className="kpi"><span className="kpi-icon" style={{ background: '#E7EFE9' }}><Icon name="tag" size={18} color="#1E4D35" /></span><span>Coupons claimed</span><b>{data.claims.length}</b></div>
+        <div className="kpi"><span className="kpi-icon" style={{ background: '#E6EEF0' }}><Icon name="check" size={18} color="#2F6F7E" width={2.6} /></span><span>Redeemed at counter</span><b>{redeemed.length}</b></div>
+        <div className="kpi hero-kpi"><span className="kpi-icon" style={{ background: 'rgba(255,255,255,.12)' }}><Icon name="dollar" size={18} color="#F59E6B" /></span><span>Sales via Holler</span><b>{money(sales) || '$0'}</b></div>
       </div>
 
       <div className="grid2">

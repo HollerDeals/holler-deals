@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
 import { money, timeLeft, visitorToken, partnerSlug, CATEGORY_COLORS } from '@/lib/util';
-import { Icon } from '@/components/ui';
+import { Icon, Ridges, showWas } from '@/components/ui';
 
 export default function DealPage() {
   const { id } = useParams();
@@ -44,20 +44,15 @@ export default function DealPage() {
 
   return (
     <div className="phone">
-      <div className="hero" style={{ background: color }}>
-        <svg width="100%" height="120" viewBox="0 0 390 120" preserveAspectRatio="none" style={{ position: 'absolute', left: 0, bottom: 0 }} aria-hidden="true">
-          <path d="M0 120 L70 50 L120 90 L190 20 L260 85 L310 45 L390 110 L390 120 Z" fill="rgba(255,255,255,.14)" />
-          <path d="M0 120 L90 80 L160 110 L240 60 L330 105 L390 85 L390 120 Z" fill="rgba(255,255,255,.12)" />
-        </svg>
+      <div className="hero" style={{ backgroundColor: color }}>
+        <Ridges />
         <button className="back" aria-label="Back to deals" onClick={() => router.push('/')}><Icon name="back" color="#15231B" width={2.2} /></button>
         <div className="big">
-          <span className="pill" style={{ background: 'rgba(0,0,0,.28)' }}>{timeLeft(deal.ends_at)}</span>
-          <div style={{ fontFamily: 'var(--display)', fontWeight: 800, fontSize: 54, lineHeight: 1, marginTop: 10 }}>
-            {deal.badge} <span style={{ fontSize: 22 }}>{deal.badge_sub}</span>
-          </div>
+          <span className="pill" style={{ background: 'rgba(0,0,0,.28)', backdropFilter: 'blur(6px)' }}><Icon name="clock" size={13} width={2.4} />{timeLeft(deal.ends_at)}</span>
+          <div className="hero-num">{deal.badge}<span>{deal.badge_sub}</span></div>
         </div>
       </div>
-      <main className="v-body" style={{ paddingBottom: 24 }}>
+      <main className="v-body detail-card" style={{ paddingBottom: 24, paddingTop: 24 }}>
         <div>
           <div className="biz" style={{ fontSize: 13 }}>{deal.businesses?.name}</div>
           <h1 style={{ fontSize: 26, lineHeight: 1.15, marginTop: 4 }}>{deal.title}</h1>
@@ -75,8 +70,10 @@ export default function DealPage() {
         </div>
         {deal.fine_print ? <p style={{ fontSize: 13, color: 'var(--muted)', lineHeight: 1.5, margin: 0 }}>{deal.fine_print}</p> : null}
         {deal.businesses?.address ? (
-          <a href={`https://maps.google.com/?q=${encodeURIComponent(deal.businesses.address)}`} target="_blank" rel="noreferrer" style={{ fontSize: 14, fontWeight: 600 }}>
-            {deal.businesses.address}
+          <a className="box place-link" href={`https://maps.google.com/?q=${encodeURIComponent(deal.businesses.address)}`} target="_blank" rel="noreferrer">
+            <span className="pin"><Icon name="pin" size={20} color="#1E4D35" /></span>
+            <span style={{ flex: 1 }}><b style={{ fontSize: 15 }}>{deal.businesses.name}</b><small>{deal.businesses.address}</small></span>
+            <Icon name="nav" size={18} color="#5B655F" />
           </a>
         ) : null}
         {error ? <div className="error">{error}</div> : null}
@@ -84,8 +81,8 @@ export default function DealPage() {
       <div className="bottom-bar">
         {deal.deal_price_cents !== null ? (
           <div>
-            {deal.regular_price_cents ? <div className="was">{money(deal.regular_price_cents)}</div> : null}
-            <div className="now" style={{ fontSize: 24 }}>{money(deal.deal_price_cents)}</div>
+            {showWas(deal) ? <div className="was">{money(deal.regular_price_cents)}</div> : null}
+            <div className="now" style={{ fontSize: 26 }}>{money(deal.deal_price_cents)}</div>
           </div>
         ) : null}
         <button className="btn btn-orange" style={{ flex: 1 }} onClick={claim} disabled={busy}>

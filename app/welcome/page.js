@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
 import { setPartnerSlug } from '@/lib/util';
-import { Icon, LogoMark } from '@/components/ui';
+import { Icon, LogoMark, Ridges } from '@/components/ui';
 
 function Welcome() {
   const params = useSearchParams();
@@ -24,18 +24,16 @@ function Welcome() {
 
   return (
     <div className="phone">
-      <div style={{ position: 'relative', background: 'var(--green)', color: '#fff', padding: '28px 24px 64px', overflow: 'hidden' }}>
-        <svg width="100%" height="140" viewBox="0 0 390 140" preserveAspectRatio="none" style={{ position: 'absolute', left: 0, bottom: 0 }} aria-hidden="true">
-          <path d="M0 140 L60 70 L110 105 L180 30 L250 100 L310 55 L390 120 L390 140 Z" fill="rgba(255,255,255,.10)" />
-        </svg>
+      <div className="welcome-hero">
+        <Ridges />
         <div className="logo" style={{ position: 'relative' }}><LogoMark size={36} />Holler</div>
-        <h1 style={{ position: 'relative', marginTop: 36, fontSize: 40, lineHeight: 1.05 }}>Welcome to the Smokies.</h1>
-        <p style={{ position: 'relative', margin: '12px 0 0', fontSize: 16, lineHeight: 1.45, color: '#E6EFE9' }}>
+        <h1 style={{ marginTop: 40, fontSize: 42, lineHeight: 1.02, letterSpacing: '-1px', fontWeight: 800 }}>Welcome to the Smokies.</h1>
+        <p style={{ margin: '14px 0 0', fontSize: 16, lineHeight: 1.45, color: '#E6EFE9' }}>
           Today’s best local deals, live and in one place. You’ll never need a coupon book again.
         </p>
       </div>
-      <main className="v-body" style={{ marginTop: -28, paddingBottom: 32 }}>
-        <div className="box" style={{ display: 'flex', flexDirection: 'column', gap: 16, padding: 18, borderRadius: 20 }}>
+      <main className="v-body" style={{ marginTop: -48, paddingBottom: 32, position: 'relative' }}>
+        <div className="box" style={{ display: 'flex', flexDirection: 'column', gap: 18, padding: 20, borderRadius: 24, boxShadow: 'var(--shadow-md)' }}>
           {perks.map(([icon, bg, fg, title, text]) => (
             <div key={title} style={{ display: 'flex', gap: 14 }}>
               <span style={{ flex: 'none', width: 40, height: 40, borderRadius: 12, background: bg, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Icon name={icon} color={fg} /></span>

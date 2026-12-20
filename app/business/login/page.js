@@ -27,6 +27,7 @@ export default function Login() {
   }
 
   return (
+    <div className="auth-wrap">
     <div className="auth">
       <div className="logo"><LogoMark size={36} />Holler <small style={{ color: 'var(--green)', opacity: 1 }}>for Business</small></div>
       <div>
@@ -41,6 +42,7 @@ export default function Login() {
       </form>
       <p style={{ fontSize: 14, color: 'var(--muted)', margin: 0 }}>New to Holler? <Link href="/business/signup" style={{ fontWeight: 600 }}>Create a business account</Link></p>
       <p style={{ fontSize: 14, margin: 0 }}><Link href="/">← Back to deals</Link></p>
+    </div>
     </div>
   );
 }

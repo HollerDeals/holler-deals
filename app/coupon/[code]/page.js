@@ -5,7 +5,23 @@ import { useParams } from 'next/navigation';
 import QRCode from 'qrcode';
 import { supabase } from '@/lib/supabase';
 import { money, visitorToken, formatTime } from '@/lib/util';
-import { Icon } from '@/components/ui';
+import { Icon, LogoMark, Ridges, showWas } from '@/components/ui';
+
+// A ticking clock and a moving color band show staff this is a live screen, not a screenshot.
+function LiveStrip() {
+  const [now, setNow] = useState(null);
+  useEffect(() => {
+    setNow(new Date());
+    const t = setInterval(() => setNow(new Date()), 1000);
+    return () => clearInterval(t);
+  }, []);
+  return (
+    <div className="live-strip" aria-label="Live coupon">
+      <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}><span className="mark"><LogoMark size={18} /></span>LIVE COUPON</span>
+      <span className="clock">{now ? now.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', second: '2-digit' }) : ''}</span>
+    </div>
+  );
+}
 
 export default function CouponPage() {
   const { code } = useParams();
@@ -16,7 +32,7 @@ export default function CouponPage() {
     supabase.rpc('my_claims', { p_visitor_token: visitorToken() }).then(({ data }) => {
       setClaim((data || []).find((c) => c.code === code) || null);
     });
-    QRCode.toDataURL(String(code), { margin: 1, width: 360, color: { dark: '#15231B', light: '#ffffff' } }).then(setQr);
+    QRCode.toDataURL(String(code), { margin: 0, width: 360, color: { dark: '#15231B', light: '#ffffff' } }).then(setQr);
   }, [code]);
 
   if (claim === undefined) return <div className="phone"><div className="empty">Loading your coupon…</div></div>;
@@ -28,27 +44,38 @@ export default function CouponPage() {
   return (
     <div className="phone">
       <div className="ticket-page">
-        <div style={{ alignSelf: 'stretch' }}>
+        <Ridges />
+        <div style={{ alignSelf: 'stretch', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <Link href="/" aria-label="Back to deals" style={{ width: 44, height: 44, borderRadius: '50%', background: 'rgba(255,255,255,.14)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
             <Icon name="back" color="#fff" width={2.2} />
           </Link>
+          <span style={{ fontSize: 13, fontWeight: 600, color: '#D7E6DC' }}>Holler coupon</span>
+          <span style={{ width: 44 }} />
         </div>
         <div style={{ textAlign: 'center' }}>
-          <h1 style={{ fontSize: 30 }}>{redeemed ? 'Coupon used' : 'You’re all set!'}</h1>
+          {!redeemed ? <div className="check-burst"><Icon name="check" color="#fff" size={28} width={3} /></div> : null}
+          <h1 style={{ fontSize: 30, letterSpacing: '-.5px' }}>{redeemed ? 'Coupon used' : 'You’re all set!'}</h1>
           <div style={{ fontSize: 14, color: '#D7E6DC', marginTop: 6 }}>{redeemed ? 'Thanks for using Holler' : 'Show this screen at the counter'}</div>
         </div>
-        <div className="ticket" style={{ opacity: redeemed ? 0.6 : 1 }}>
-          <div style={{ textAlign: 'center' }}>
-            <div className="biz" style={{ fontSize: 13 }}>{claim.business_name}</div>
-            <div style={{ fontFamily: 'var(--display)', fontWeight: 700, fontSize: 20, marginTop: 2 }}>{claim.title}</div>
+        <div className="ticket" style={{ opacity: redeemed ? 0.75 : 1 }}>
+          {redeemed ? <div className="used-strip">USED {formatTime(claim.redeemed_at).toUpperCase()}</div> : <LiveStrip />}
+          <div className="ticket-top">
+            <div style={{ textAlign: 'center' }}>
+              <div className="biz" style={{ fontSize: 13 }}>{claim.business_name}</div>
+              <div style={{ fontFamily: 'var(--display)', fontWeight: 700, fontSize: 21, marginTop: 3, letterSpacing: '-.3px' }}>{claim.title}</div>
+            </div>
+            <div className="qr-frame" style={{ filter: redeemed ? 'grayscale(1)' : 'none' }}>
+              {qr ? <img src={qr} alt={`QR code for coupon ${claim.code}`} width={168} height={168} style={{ display: 'block' }} /> : <div style={{ width: 168, height: 168 }} />}
+            </div>
+            <div className="code" style={{ textDecoration: redeemed ? 'line-through' : 'none' }}>{claim.code}</div>
           </div>
-          {qr ? <img src={qr} alt={`QR code for coupon ${claim.code}`} width={180} height={180} /> : <div style={{ width: 180, height: 180 }} />}
-          <div className="code">{claim.code}</div>
-          <div style={{ width: '100%', borderTop: '2px dashed var(--line)' }} />
-          {claim.deal_price_cents !== null ? (
-            <div className="row"><span style={{ color: 'var(--muted)' }}>Deal price</span><b>{money(claim.deal_price_cents)} {claim.regular_price_cents ? <s style={{ color: 'var(--muted)', fontWeight: 400 }}>{money(claim.regular_price_cents)}</s> : null}</b></div>
-          ) : null}
-          <div className="row"><span style={{ color: 'var(--muted)' }}>{redeemed ? 'Used' : 'Expires'}</span><b style={{ color: redeemed ? 'var(--ink)' : 'var(--orange-text)' }}>{formatTime(redeemed ? claim.redeemed_at : claim.ends_at)}</b></div>
+          <div className="tear" />
+          <div className="ticket-bottom">
+            {claim.deal_price_cents !== null ? (
+              <div className="row"><span style={{ color: 'var(--muted)' }}>Deal price</span><b>{money(claim.deal_price_cents)} {showWas(claim) ? <s style={{ color: 'var(--muted)', fontWeight: 400 }}>{money(claim.regular_price_cents)}</s> : null}</b></div>
+            ) : null}
+            <div className="row"><span style={{ color: 'var(--muted)' }}>{redeemed ? 'Used' : 'Expires'}</span><b style={{ color: redeemed ? 'var(--ink)' : 'var(--orange-text)' }}>{formatTime(redeemed ? claim.redeemed_at : claim.ends_at)}</b></div>
+          </div>
         </div>
         <Link href="/saved" className="btn btn-orange" style={{ width: '100%' }}>See all saved deals</Link>
       </div>

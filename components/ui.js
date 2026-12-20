@@ -27,6 +27,9 @@ export function Icon({ name, size = 20, color = 'currentColor', width = 2 }) {
     nav: <path d="M3 11l18-8-8 18-2-8z" />,
     out: <path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10" />,
     shield: <path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z" />,
+    clock: <><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></>,
+    users: <><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c1.9.7 3.1 2.5 3.5 5.2" /></>,
+    dollar: <path d="M12 2v20M17 6.5C16 5 14.3 4.5 12 4.5c-2.8 0-4.5 1.4-4.5 3.4 0 4.8 9.5 2.6 9.5 7.7 0 2.1-1.9 3.6-5 3.6-2.4 0-4.2-.8-5.2-2.4" />,
   }[name];
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={width} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{p}</svg>
@@ -37,33 +40,61 @@ export function Badge({ deal, size }) {
   const bg = CATEGORY_COLORS[deal.businesses?.category || deal.category] || '#C2410C';
   const style = size ? { width: size, height: size } : undefined;
   return (
-    <div className="badge" style={{ background: bg, ...style }}>
+    <div className="badge" style={{ '--c': bg, ...style }}>
       {deal.badge}
       {deal.badge_sub ? <small>{deal.badge_sub}</small> : null}
     </div>
   );
 }
 
-export function DealCard({ deal }) {
+export function showWas(deal) {
+  return deal.regular_price_cents && deal.regular_price_cents !== deal.deal_price_cents;
+}
+
+export function DealCard({ deal, index = 0 }) {
   const soon = endsSoon(deal.ends_at);
   return (
-    <Link href={`/deal/${deal.id}`} className="deal">
+    <Link href={`/deal/${deal.id}`} className="deal" style={{ animationDelay: `${Math.min(index, 8) * 45}ms` }}>
       <Badge deal={deal} />
       <div className="deal-mid">
         <div className="biz">{deal.businesses?.name}</div>
         <div className="deal-title">{deal.title}</div>
         <div className="meta">
-          {deal.is_indoor ? 'Indoor · ' : ''}
-          <span className={soon ? 'urgent' : ''}>{timeLeft(deal.ends_at)}</span>
+          <span className={soon ? 'urgent' : ''}>{soon ? <Icon name="clock" size={12} width={2.4} /> : null}{timeLeft(deal.ends_at)}</span>
+          {deal.is_indoor ? <span className="mini-tag">Indoor</span> : null}
         </div>
       </div>
       {deal.deal_price_cents !== null ? (
         <div className="price">
-          {deal.regular_price_cents ? <span className="was">{money(deal.regular_price_cents)}</span> : null}
+          {showWas(deal) ? <span className="was">{money(deal.regular_price_cents)}</span> : null}
           <span className="now">{money(deal.deal_price_cents)}</span>
         </div>
       ) : null}
     </Link>
+  );
+}
+
+export function DealSkeleton() {
+  return (
+    <div className="deal skeleton" aria-hidden="true">
+      <div className="sk sk-badge" />
+      <div className="deal-mid" style={{ gap: 8 }}>
+        <div className="sk" style={{ width: '45%', height: 10 }} />
+        <div className="sk" style={{ width: '80%', height: 14 }} />
+        <div className="sk" style={{ width: '35%', height: 10 }} />
+      </div>
+    </div>
+  );
+}
+
+// Layered Smoky Mountain ridgelines, used behind headers.
+export function Ridges({ small = false }) {
+  return (
+    <svg className={small ? 'ridges ridges-sm' : 'ridges'} viewBox="0 0 400 120" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 70 C40 40 70 55 100 38 S160 20 200 42 S270 30 310 48 S370 34 400 44 L400 120 L0 120Z" fill="rgba(255,255,255,.06)" />
+      <path d="M0 88 C50 66 80 80 120 64 S190 58 230 74 S300 60 340 76 S380 70 400 72 L400 120 L0 120Z" fill="rgba(255,255,255,.07)" />
+      <path d="M0 104 C60 90 100 100 150 92 S230 88 280 98 S360 90 400 96 L400 120 L0 120Z" fill="rgba(0,0,0,.10)" />
+    </svg>
   );
 }
 
