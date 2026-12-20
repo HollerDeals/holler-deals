@@ -37,7 +37,7 @@ export default function DealPage() {
     });
     setBusy(false);
     if (error) { setError(error.message || 'Could not claim this deal.'); return; }
-    router.push(`/coupon/${data[0].code}`);
+    router.push(`/coupon/${data[0].code}?new=1`);
   }
 
   async function share() {

@@ -43,7 +43,7 @@ function Welcome() {
             </div>
           ))}
         </div>
-        <Link href="/" className="btn btn-orange" style={{ marginTop: 12 }}>Show deals near me <Icon name="arrow" color="#fff" /></Link>
+        <Link href="/" className="btn btn-hot" style={{ marginTop: 12 }}>Show deals near me <Icon name="arrow" color="#fff" /></Link>
       </main>
     </div>
   );

@@ -8,6 +8,25 @@ import { money, visitorToken, formatTime } from '@/lib/util';
 import { Icon, LogoMark, showWas } from '@/components/ui';
 import { Bear, SkyScene } from '@/components/scene';
 
+const CONFETTI = ['#FF7A3D', '#E0245E', '#FFD166', '#8B5CF6', '#14B8A6', '#FFFFFF'];
+
+// A one-time burst of confetti the moment a visitor claims a deal.
+function Confetti() {
+  const [pieces] = useState(() => Array.from({ length: 70 }, (_, n) => ({
+    left: Math.random() * 100, delay: Math.random() * 0.5, dur: 2.2 + Math.random() * 1.6,
+    drift: (Math.random() - 0.5) * 160, spin: (Math.random() - 0.5) * 1080, w: 6 + Math.random() * 6,
+    color: CONFETTI[n % CONFETTI.length], round: Math.random() > 0.7,
+  })));
+  return (
+    <div className="confetti" aria-hidden="true">
+      {pieces.map((p, n) => (
+        <i key={n} style={{ left: `${p.left}%`, width: p.w, height: p.round ? p.w : p.w * 0.45, borderRadius: p.round ? '50%' : 2, background: p.color,
+          animationDuration: `${p.dur}s`, animationDelay: `${p.delay}s`, '--dx': `${p.drift}px`, '--rot': `${p.spin}deg` }} />
+      ))}
+    </div>
+  );
+}
+
 // A ticking clock and a moving color band show staff this is a live screen, not a screenshot.
 function LiveStrip() {
   const [now, setNow] = useState(null);
@@ -28,11 +47,17 @@ export default function CouponPage() {
   const { code } = useParams();
   const [claim, setClaim] = useState(undefined);
   const [qr, setQr] = useState('');
+  const [party, setParty] = useState(false);
 
   useEffect(() => {
     supabase.rpc('my_claims', { p_visitor_token: visitorToken() }).then(({ data }) => {
       setClaim((data || []).find((c) => c.code === code) || null);
     });
+    if (new URLSearchParams(window.location.search).get('new') === '1') {
+      setParty(true);
+      window.history.replaceState(null, '', window.location.pathname);
+      setTimeout(() => setParty(false), 4500);
+    }
     QRCode.toDataURL(String(code), { margin: 0, width: 360, color: { dark: '#15231B', light: '#ffffff' } }).then(setQr);
   }, [code]);
 
@@ -45,20 +70,21 @@ export default function CouponPage() {
   return (
     <div className="phone">
       <div className="ticket-page">
+        {party && !redeemed ? <Confetti /> : null}
         <SkyScene height={150} />
         <div style={{ alignSelf: 'stretch', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <Link href="/" aria-label="Back to deals" style={{ width: 44, height: 44, borderRadius: '50%', background: 'rgba(255,255,255,.14)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
             <Icon name="back" color="#fff" width={2.2} />
           </Link>
-          <span style={{ fontSize: 13, fontWeight: 600, color: '#D7E6DC' }}>Holler coupon</span>
+          <span style={{ fontSize: 13, fontWeight: 600, color: 'rgba(255,255,255,.78)' }}>Holler coupon</span>
           <span style={{ width: 44 }} />
         </div>
         <div style={{ textAlign: 'center' }}>
           {!redeemed ? <Bear size={84} wave style={{ display: 'block', margin: '0 auto 6px' }} /> : null}
           <h1 style={{ fontSize: 30, letterSpacing: '-.5px' }}>{redeemed ? 'Coupon used' : 'You’re all set!'}</h1>
-          <div style={{ fontSize: 14, color: '#D7E6DC', marginTop: 6 }}>{redeemed ? 'Thanks for using Holler' : 'Show this screen at the counter'}</div>
+          <div style={{ fontSize: 14, color: 'rgba(255,255,255,.78)', marginTop: 6 }}>{redeemed ? 'Thanks for using Holler' : 'Show this screen at the counter'}</div>
         </div>
-        <div className="ticket" style={{ opacity: redeemed ? 0.75 : 1 }}>
+        <div className={`ticket ${party ? 'ticket-pop' : ''}`} style={{ opacity: redeemed ? 0.75 : 1 }}>
           {redeemed ? <div className="used-strip">USED {formatTime(claim.redeemed_at).toUpperCase()}</div> : <LiveStrip />}
           <div className="ticket-top">
             <div style={{ textAlign: 'center' }}>
