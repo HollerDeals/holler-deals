@@ -5,7 +5,8 @@ import { useParams } from 'next/navigation';
 import QRCode from 'qrcode';
 import { supabase } from '@/lib/supabase';
 import { money, visitorToken, formatTime } from '@/lib/util';
-import { Icon, LogoMark, Ridges, showWas } from '@/components/ui';
+import { Icon, LogoMark, showWas } from '@/components/ui';
+import { Bear, SkyScene } from '@/components/scene';
 
 // A ticking clock and a moving color band show staff this is a live screen, not a screenshot.
 function LiveStrip() {
@@ -44,7 +45,7 @@ export default function CouponPage() {
   return (
     <div className="phone">
       <div className="ticket-page">
-        <Ridges />
+        <SkyScene height={150} />
         <div style={{ alignSelf: 'stretch', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <Link href="/" aria-label="Back to deals" style={{ width: 44, height: 44, borderRadius: '50%', background: 'rgba(255,255,255,.14)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
             <Icon name="back" color="#fff" width={2.2} />
@@ -53,7 +54,7 @@ export default function CouponPage() {
           <span style={{ width: 44 }} />
         </div>
         <div style={{ textAlign: 'center' }}>
-          {!redeemed ? <div className="check-burst"><Icon name="check" color="#fff" size={28} width={3} /></div> : null}
+          {!redeemed ? <Bear size={84} wave style={{ display: 'block', margin: '0 auto 6px' }} /> : null}
           <h1 style={{ fontSize: 30, letterSpacing: '-.5px' }}>{redeemed ? 'Coupon used' : 'You’re all set!'}</h1>
           <div style={{ fontSize: 14, color: '#D7E6DC', marginTop: 6 }}>{redeemed ? 'Thanks for using Holler' : 'Show this screen at the counter'}</div>
         </div>
@@ -69,8 +70,7 @@ export default function CouponPage() {
             </div>
             <div className="code" style={{ textDecoration: redeemed ? 'line-through' : 'none' }}>{claim.code}</div>
           </div>
-          <div className="tear" />
-          <div className="ticket-bottom">
+                    <div className="ticket-bottom">
             {claim.deal_price_cents !== null ? (
               <div className="row"><span style={{ color: 'var(--muted)' }}>Deal price</span><b>{money(claim.deal_price_cents)} {showWas(claim) ? <s style={{ color: 'var(--muted)', fontWeight: 400 }}>{money(claim.regular_price_cents)}</s> : null}</b></div>
             ) : null}

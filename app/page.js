@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
 import { endsSoon } from '@/lib/util';
 import { DealCard, DealSkeleton, Icon, LogoMark, PreviewBar, Ridges, TabBar } from '@/components/ui';
+import { Bear, SkyScene } from '@/components/scene';
 
 const CATS = ['All', 'Attraction', 'Restaurant', 'Show', 'Outdoors', 'Shop'];
 const CAT_LABEL = { All: 'All deals', Attraction: 'Attractions', Restaurant: 'Food', Show: 'Shows', Outdoors: 'Outdoors', Shop: 'Shops' };
@@ -54,7 +55,7 @@ export default function Home() {
     <div className="phone">
       <PreviewBar />
       <header className="v-header">
-        <Ridges />
+        <SkyScene bear />
         <div className="v-top">
           <Link href="/" className="logo"><LogoMark />Holler</Link>
           <div className="place"><Icon name="pin" size={14} />Pigeon Forge, TN</div>
@@ -104,7 +105,7 @@ export default function Home() {
         )}
         {deals !== null && filtered.length === 0 && (
           <div className="empty">
-            <div className="empty-art"><Icon name="search" size={28} color="#1E4D35" /></div>
+            <Bear size={92} style={{ margin: '0 auto 8px', display: 'block' }} />
             <b>No deals match that yet</b>Try another search. We’ll holler when one drops.
           </div>
         )}

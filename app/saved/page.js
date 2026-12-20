@@ -3,7 +3,8 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
 import { visitorToken, timeLeft } from '@/lib/util';
-import { Icon, PreviewBar, Ridges, TabBar } from '@/components/ui';
+import { Icon, PreviewBar, TabBar } from '@/components/ui';
+import { Bear, SkyScene } from '@/components/scene';
 
 export default function Saved() {
   const [claims, setClaims] = useState(null);
@@ -15,8 +16,8 @@ export default function Saved() {
   return (
     <div className="phone">
       <PreviewBar />
-      <header className="v-header" style={{ paddingTop: 28, paddingBottom: 30 }}>
-        <Ridges />
+      <header className="v-header" style={{ paddingTop: 28, paddingBottom: 64 }}>
+        <SkyScene height={120} />
         <div className="hello">
           <div className="hello-sub">Your coupons</div>
           <h1>Saved deals</h1>
@@ -26,7 +27,7 @@ export default function Saved() {
       <main className="v-body">
         {claims === null ? <div className="empty">Loading…</div> : null}
         {claims && claims.length === 0 ? (
-          <div className="empty"><div className="empty-art"><Icon name="bookmark" size={26} color="#1E4D35" /></div><b>Nothing saved yet</b>Claim a deal and it lands here, ready to show at the counter.<div style={{ marginTop: 18 }}><Link href="/" className="btn btn-orange btn-sm">Browse today’s deals</Link></div></div>
+          <div className="empty"><Bear size={92} wave style={{ margin: '0 auto 8px', display: 'block' }} /><b>Nothing saved yet</b>Claim a deal and it lands here, ready to show at the counter.<div style={{ marginTop: 18 }}><Link href="/" className="btn btn-orange btn-sm">Browse today’s deals</Link></div></div>
         ) : null}
         {(claims || []).map((c, i) => {
           const used = !!c.redeemed_at;
