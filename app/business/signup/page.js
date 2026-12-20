@@ -31,7 +31,7 @@ function Signup() {
       const { data, error } = await supabase.auth.signUp({
         email: f.email,
         password: f.password,
-        options: { data: { full_name: f.fullName }, emailRedirectTo: `${window.location.origin}/business/login` },
+        options: { data: { full_name: f.fullName, business }, emailRedirectTo: `${window.location.origin}/business/login` },
       });
       if (error) { setBusy(false); setError(error.message); return; }
       if (!data.session) {
@@ -53,7 +53,7 @@ function Signup() {
       <div className="auth-wrap"><div className="auth">
         <div className="logo"><LogoMark size={36} />Holler</div>
         <h1 style={{ fontSize: 30 }}>Check your email</h1>
-        <p className="sub">We sent a confirmation link to <b>{f.email}</b>. Tap it, then sign in here on this same device to finish setting up {f.name}.</p>
+        <p className="sub">We sent a confirmation link to <b>{f.email}</b>. Tap it, then sign in to finish setting up {f.name}.</p>
         <Link href="/business/login" className="btn btn-orange">Go to sign in</Link>
       </div></div>
     );

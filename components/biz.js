@@ -19,7 +19,7 @@ export function useAccount({ requireBusiness = true } = {}) {
 
       // Finish a sign-up that had to wait for email confirmation.
       if (profile && !profile.business_id && profile.role !== 'admin') {
-        const pending = readPending();
+        const pending = readPending() || session.user.user_metadata?.business || null;
         if (pending) {
           const { error } = await supabase.rpc('create_my_business', pending);
           if (!error) {
