@@ -434,7 +434,7 @@
 
 .mcard { position: absolute; left: 14px; right: 14px; bottom: 56px; z-index: 5; display: flex; flex-direction: column; gap: 4px; padding: 16px 18px 14px;
   border-radius: 20px; background: rgba(255,255,255,.97); backdrop-filter: blur(10px); box-shadow: 0 16px 40px rgba(23,18,43,.28); animation: mcard .25s ease both; }
-@media (min-width: 700px) { .mcard { left: auto; right: 18px; top: 18px; bottom: auto; width: 340px; } }
+@media (min-width: 700px) { .mcard { left: 18px; right: auto; top: 18px; bottom: auto; width: 340px; } }
 @keyframes mcard { from { transform: translateY(12px); opacity: 0; } }
 .mcard-x { position: absolute; top: 8px; right: 10px; width: 32px; height: 32px; border: 0; border-radius: 50%; background: #F2EFE8; font-size: 20px; line-height: 1; cursor: pointer; color: var(--ink); }
 .mcard .dc-name { padding-right: 30px; }

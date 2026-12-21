@@ -151,7 +151,7 @@ export default function Explore() {
             <button type="button" aria-pressed={view === 'map'} className={view === 'map' ? 'on' : ''} onClick={() => switchView('map')}><CatIcon name="pin" size={16} width={2.2} />Map</button>
           </div>
           <button type="button" aria-pressed={dealsOnly} className={`fpill dealpill ${dealsOnly ? 'on' : ''}`} onClick={() => { setDealsOnly(!dealsOnly); setSel(null); }}>
-            <i className="live-dot" />Deals only{live.size ? <span className="fcount">{live.size}</span> : null}
+            <i className="live-dot" />Deals only<span className="fcount">{(rows || []).filter((p) => p.business_id && live.has(p.business_id)).length}</span>
           </button>
           <span className="vcount">{rows ? (view === 'map' ? `${onMap} of ${shown.length} places on the map` : `${shown.length} places`) : ''}</span>
         </div>
