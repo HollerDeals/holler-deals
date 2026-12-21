@@ -393,3 +393,4 @@
 @media (min-width: 900px) { .home-hero .peek { right: auto; left: 49%; bottom: 6px; } }
 .dsec .shead .sec-bear { margin: 0 0 -6px; }
 .dsec .shead .sec-bear { margin: 0 12px -6px 0; transform: none; filter: none; }
+@media (min-width: 900px) and (max-width: 1239px) { .home-hero .peek { left: 37%; } }
