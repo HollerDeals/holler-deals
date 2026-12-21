@@ -96,7 +96,6 @@ export function HeroPhone() {
         <span className="mini-badge big" style={{ background: '#5B3A8C' }}>$15<small>OFF</small></span>
         <div><small>Starlight Barn Dinner Show</small><b>$15 off the 7 PM show</b><span className="urgent">Ends in 2h 10m</span></div>
       </div>
-      <div className="hp-float hp-chip"><span>✓</span>Redeemed at the counter</div>
     </div>
   );
 }

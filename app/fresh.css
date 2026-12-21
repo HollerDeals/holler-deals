@@ -505,3 +505,4 @@
 
 .footer-ridge ~ * { position: relative; }
 .site-footer::before { display: none; }
+@media (min-width: 900px) { [data-theme="night"] .home-hero .orb { top: 17%; } }
