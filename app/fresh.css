@@ -449,3 +449,26 @@
 @media (prefers-reduced-motion: reduce) { .mpin-ring { animation: none; opacity: .4; } }
 .deal-map { display: flex; flex-direction: column; gap: 10px; margin-top: 4px; } .deal-map .link-sm { align-self: flex-start; }
 .maplink { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; }
+
+/* ---------- Report a listing ---------- */
+.rep-link { align-self: flex-start; margin-top: 6px; padding: 2px 0; border: 0; background: none; font: inherit; font-size: 12.5px; color: var(--muted); text-decoration: underline; text-underline-offset: 2px; text-decoration-color: rgba(21,35,27,.25); cursor: pointer; }
+.rep-link:hover { color: var(--ink); }
+.rep-back { position: fixed; inset: 0; z-index: 100; display: flex; align-items: flex-end; justify-content: center; background: rgba(23,18,43,.45); backdrop-filter: blur(3px); animation: repfade .2s ease both; }
+@media (min-width: 600px) { .rep-back { align-items: center; } }
+@keyframes repfade { from { opacity: 0; } }
+.rep-box { position: relative; width: 100%; max-width: 440px; display: flex; flex-direction: column; gap: 10px; padding: 24px 20px calc(20px + env(safe-area-inset-bottom)); border-radius: 24px 24px 0 0; background: #fff; box-shadow: 0 -10px 40px rgba(23,18,43,.25); animation: mcard .25s ease both; }
+@media (min-width: 600px) { .rep-box { border-radius: 24px; padding-bottom: 22px; } }
+.rep-h { font-family: var(--display); font-size: 21px; letter-spacing: -.4px; padding-right: 36px; }
+.rep-sub { margin-top: -6px; font-size: 14px; color: var(--muted); }
+.rep-opts { display: grid; gap: 8px; margin-top: 4px; }
+.rep-opts label { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 14px; border: 1.5px solid rgba(21,35,27,.12); font-size: 15px; font-weight: 600; cursor: pointer; }
+.rep-opts label.on { border-color: #D81F5C; background: #FDE6EE; }
+.rep-opts input { accent-color: #D81F5C; width: 18px; height: 18px; margin: 0; }
+.rep-note { display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600; }
+.rep-note span { font-weight: 400; color: var(--muted); }
+.rep-note textarea { font: inherit; font-size: 15px; padding: 10px 12px; border-radius: 12px; border: 1.5px solid rgba(21,35,27,.12); resize: vertical; }
+.rep-err { font-size: 13.5px; color: #C0174F; font-weight: 600; }
+.rep-box .btn[disabled] { opacity: .5; }
+.rep-done { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.rep-done b { font-family: var(--display); font-size: 21px; }
+.rep-done p { margin: 0 0 6px; color: var(--muted); }

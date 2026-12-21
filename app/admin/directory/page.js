@@ -33,13 +33,15 @@ function Directory({ editing, setEditing }) {
   const [q, setQ] = useState('');
   const [view, setView] = useState('all');
   const [form, setForm] = useState(BLANK);
+  const [reports, setReports] = useState([]);
 
   const load = useCallback(async () => {
-    const [d, b] = await Promise.all([
+    const [d, b, rp] = await Promise.all([
       supabase.from('directory').select('*').order('name'),
       supabase.from('businesses').select('id,name').order('name'),
+      supabase.from('directory_reports').select('*').eq('status', 'open').order('created_at', { ascending: false }),
     ]);
-    setRows(d.data || []); setBiz(b.data || []);
+    setRows(d.data || []); setBiz(b.data || []); setReports(rp.data || []);
   }, []);
   useEffect(() => { load(); }, [load]);
   useEffect(() => {
@@ -50,9 +52,17 @@ function Directory({ editing, setEditing }) {
   const subs = useMemo(() => [...new Set((rows || []).map((r) => r.subcategory))].sort(), [rows]);
   const list = useMemo(() => {
     const t = q.trim().toLowerCase();
-    return (rows || []).filter((r) => (view === 'all' || (view === 'check' ? r.needs_check : view === 'hidden' ? !r.is_active : view === 'linked' ? !!r.business_id : view === 'nomap' ? !Number.isFinite(r.lat) : r.category === view))
+    return (rows || []).filter((r) => (view === 'all' || (view === 'check' ? r.needs_check : view === 'hidden' ? !r.is_active : view === 'linked' ? !!r.business_id : view === 'nomap' ? !Number.isFinite(r.lat) : view === 'reported' ? reportsFor(r.id).length > 0 : r.category === view))
       && (!t || `${r.name} ${r.subcategory} ${r.town} ${r.address || ''}`.toLowerCase().includes(t)));
-  }, [rows, q, view]);
+  }, [rows, q, view, reports]); // eslint-disable-line react-hooks/exhaustive-deps
+  const reportsFor = (id) => reports.filter((x) => x.directory_id === id);
+  const REASON = { closed: 'Says it’s permanently closed', address: 'Says the address is wrong or it moved', website: 'Says the website is wrong', other: 'Something else' };
+  async function resolveReports(id) {
+    const { error } = await supabase.from('directory_reports').update({ status: 'resolved', resolved_at: new Date().toISOString() }).eq('directory_id', id).eq('status', 'open');
+    if (error) { toast(error.message, 'error'); return false; }
+    setReports((all) => all.filter((x) => x.directory_id !== id));
+    return true;
+  }
   const count = (fn) => (rows || []).filter(fn).length;
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value });
 
@@ -62,12 +72,13 @@ function Directory({ editing, setEditing }) {
     if (form.pin.trim() && !pin) { toast('Map pin should look like 35.7987, -83.5629', 'error'); return; }
     const row = { name: form.name.trim(), town: form.town, category: form.category, subcategory: form.subcategory.trim(), address: form.address.trim() || null,
       website: form.website.trim().replace(/^https?:\/\//, '').replace(/\/$/, '') || null, business_id: form.business_id || null,
-      is_active: !!form.is_active, needs_check: !!form.needs_check,
+      is_active: !!form.is_active, needs_check: !!form.needs_check, ...(form.needs_check ? {} : { verified_at: new Date().toISOString() }),
       lat: pin ? pin[0] : null, lng: pin ? pin[1] : null, geo_quality: pin ? (editing !== 'new' && editing.lat === pin[0] && editing.lng === pin[1] ? editing.geo_quality : 'admin') : null, updated_at: new Date().toISOString() };
     const res = editing === 'new'
       ? await supabase.from('directory').insert({ ...row, slug: `${slugify(row.name)}-${Date.now().toString(36).slice(-4)}`, source: 'Admin' })
       : await supabase.from('directory').update(row).eq('id', editing.id);
     if (res.error) { toast(res.error.message, 'error'); return; }
+    if (editing !== 'new' && !form.needs_check && reportsFor(editing.id).length) await resolveReports(editing.id);
     toast(editing === 'new' ? 'Place added' : 'Place saved'); setEditing(null); load();
   }
   async function remove() {
@@ -83,6 +94,7 @@ function Directory({ editing, setEditing }) {
         <Filters value={view} onChange={setView} options={[
           ['all', 'All', rows?.length],
           ...CATEGORIES.map((c) => [c, CAT_LABEL[c], count((r) => r.category === c)]),
+          ['reported', 'Reported', new Set(reports.map((x) => x.directory_id)).size],
           ['check', 'To check', count((r) => r.needs_check)],
           ['linked', 'On Holler', count((r) => r.business_id)],
           ['hidden', 'Hidden', count((r) => !r.is_active)],
@@ -103,6 +115,7 @@ function Directory({ editing, setEditing }) {
                     <td>{r.town}</td>
                     <td>{r.website || '—'}</td>
                     <td>
+                      {reportsFor(r.id).length ? <span className="status s-report" style={{ marginRight: 6 }}>{reportsFor(r.id).length} {reportsFor(r.id).length === 1 ? 'report' : 'reports'}</span> : null}
                       {!r.is_active ? <span className="status s-ended">Hidden</span> : r.business_id ? <span className="status s-live">On Holler</span> : r.needs_check ? <span className="status s-pending_review">Check it’s open</span> : <span className="status s-draft">Listed</span>}
                     </td>
                   </tr>
@@ -116,6 +129,16 @@ function Directory({ editing, setEditing }) {
       <Drawer open={!!editing} title={editing === 'new' ? 'Add a place' : 'Edit place'} onClose={() => setEditing(null)}
         footer={<>{editing && editing !== 'new' ? <button className="btn btn-ghost btn-sm danger" onClick={remove}>Delete</button> : null}<span style={{ flex: 1 }} /><button className="btn btn-ghost btn-sm" onClick={() => setEditing(null)}>Cancel</button><button className="btn btn-green btn-sm" onClick={save}>Save place</button></>}>
         <div className="form">
+          {editing && editing !== 'new' && reportsFor(editing.id).length ? (
+            <div className="rep-admin">
+              <b>Visitors reported a problem</b>
+              {reportsFor(editing.id).map((x) => (
+                <div key={x.id} className="rep-item"><span>{REASON[x.reason] || x.reason}</span>{x.note ? <q>{x.note}</q> : null}<small>{new Date(x.created_at).toLocaleDateString()}</small></div>
+              ))}
+              <small>Fix the listing (or hide it if it closed), untick “Needs checking” and save. That clears these reports.</small>
+              <button type="button" className="linkbtn" onClick={() => resolveReports(editing.id).then((ok) => ok && toast('Reports cleared'))}>Clear without changes</button>
+            </div>
+          ) : null}
           <label className="field">Name<input value={form.name} onChange={set('name')} /></label>
           <div className="fields">
             <label className="field">Town<select value={form.town} onChange={set('town')}>{TOWNS.map((t) => <option key={t}>{t}</option>)}</select></label>

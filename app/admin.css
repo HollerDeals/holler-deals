@@ -129,3 +129,11 @@
 .page-head + .kpis .kpi { grid-column: auto; }
 @media (min-width: 1200px) { .main .kpis { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); } }
 .field-row { display: flex; justify-content: space-between; align-items: baseline; }
+.rep-admin { display: flex; flex-direction: column; gap: 8px; padding: 14px; border-radius: 14px; background: #FDE6EE; border: 1px solid rgba(216,31,92,.2); margin-bottom: 6px; }
+.rep-admin > b { font-size: 14.5px; color: #9F1239; }
+.rep-admin > small { color: #6B2140; line-height: 1.45; }
+.rep-item { display: flex; flex-direction: column; gap: 2px; padding: 8px 10px; border-radius: 10px; background: #fff; font-size: 14px; }
+.rep-item q { color: var(--muted); font-style: italic; }
+.rep-item small { color: var(--muted); font-size: 12px; }
+.rep-admin .linkbtn { align-self: flex-start; color: #9F1239; }
+.status.s-report { background: #FDE6EE; color: #9F1239; }

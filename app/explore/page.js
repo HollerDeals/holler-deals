@@ -7,6 +7,7 @@ import { SkyScene } from '@/components/scene';
 import { SiteFooter, TopNav } from '@/components/site';
 import { CAT, CatIcon } from '@/components/deals';
 import { Mascot } from '@/components/mascot';
+import { ReportLink } from '@/components/report';
 import dynamic from 'next/dynamic';
 
 const SmokiesMap = dynamic(() => import('@/components/smokies-map'), { ssr: false, loading: () => <div className="smap" style={{ height: 560 }}><div className="smap-wait"><i className="live-dot" />Loading the map…</div></div> });
@@ -45,6 +46,7 @@ function Place({ p, hasDeals }) {
           {p.website ? <a href={href(p.website)} target="_blank" rel="noopener noreferrer">Website<Icon name="arrow" size={13} width={2.4} /></a> : null}
           <a href={maps(p)} target="_blank" rel="noopener noreferrer">Directions</a>
         </div>
+        <ReportLink place={p} />
       </div>
     </article>
   );
@@ -179,6 +181,7 @@ export default function Explore() {
                   {sel.website ? <a href={href(sel.website)} target="_blank" rel="noopener noreferrer">Website<Icon name="arrow" size={13} width={2.4} /></a> : null}
                   <a href={maps(sel)} target="_blank" rel="noopener noreferrer">Directions</a>
                 </div>
+                <ReportLink place={sel} />
               </div>
             ) : null}
           </div>
