@@ -50,12 +50,12 @@ function Directory({ editing, setEditing }) {
   }, [editing]);
 
   const subs = useMemo(() => [...new Set((rows || []).map((r) => r.subcategory))].sort(), [rows]);
+  const reportsFor = (id) => reports.filter((x) => x.directory_id === id);
   const list = useMemo(() => {
     const t = q.trim().toLowerCase();
     return (rows || []).filter((r) => (view === 'all' || (view === 'check' ? r.needs_check : view === 'hidden' ? !r.is_active : view === 'linked' ? !!r.business_id : view === 'nomap' ? !Number.isFinite(r.lat) : view === 'reported' ? reportsFor(r.id).length > 0 : r.category === view))
       && (!t || `${r.name} ${r.subcategory} ${r.town} ${r.address || ''}`.toLowerCase().includes(t)));
   }, [rows, q, view, reports]); // eslint-disable-line react-hooks/exhaustive-deps
-  const reportsFor = (id) => reports.filter((x) => x.directory_id === id);
   const REASON = { closed: 'Says it’s permanently closed', address: 'Says the address is wrong or it moved', website: 'Says the website is wrong', other: 'Something else' };
   async function resolveReports(id) {
     const { error } = await supabase.from('directory_reports').update({ status: 'resolved', resolved_at: new Date().toISOString() }).eq('directory_id', id).eq('status', 'open');
