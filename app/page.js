@@ -139,7 +139,7 @@ export default function Home() {
                 <h2>{filtering ? 'Your picks' : 'All deals'}</h2>
                 <p>{filtered.length} {filtered.length === 1 ? 'deal' : 'deals'}{town ? ` in ${town}` : ' across the Smokies'}{indoor ? ', all indoors' : ''}</p>
               </div>
-              {filtering ? <button type="button" className="linkbtn" onClick={clearAll}>Clear filters</button> : null}
+              {filtering ? <button type="button" className="linkbtn" onClick={clearAll}>Clear filters</button> : <Link href="/explore?view=map" className="linkbtn maplink"><CatIcon name="pin" size={16} width={2.2} />See them on the map</Link>}
             </div>
             <div className="tgrid">{filtered.map((d, n) => <DealTile key={d.id} deal={d} index={n} now={now} />)}</div>
           </section>

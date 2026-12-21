@@ -1,5 +1,8 @@
 'use client';
 import { useEffect, useState } from 'react';
+import dynamic from 'next/dynamic';
+
+const SmokiesMap = dynamic(() => import('@/components/smokies-map'), { ssr: false });
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
@@ -16,6 +19,7 @@ export default function DealPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [copied, setCopied] = useState(false);
+  const [spot, setSpot] = useState(null);
   const now = useNow(!!deal && endsSoon(deal.ends_at));
 
   useEffect(() => {
@@ -24,7 +28,13 @@ export default function DealPage() {
       .select('*, businesses(name,category,address,phone,website,description)')
       .eq('id', id)
       .maybeSingle()
-      .then(({ data }) => setDeal(data || null));
+      .then(({ data }) => {
+        setDeal(data || null);
+        if (data?.business_id) {
+          supabase.from('directory').select('id,name,category,lat,lng,business_id').eq('business_id', data.business_id).not('lat', 'is', null).limit(1)
+            .then(({ data: d }) => setSpot(d?.[0] || null));
+        }
+      });
   }, [id]);
 
   async function claim() {
@@ -113,6 +123,12 @@ export default function DealPage() {
               <span style={{ flex: 1 }}><b style={{ fontSize: 15 }}>{b.name}</b><small>{b.address}</small></span>
               <span className="link-sm">Directions</span>
             </a>
+          ) : null}
+          {spot ? (
+            <div className="deal-map">
+              <SmokiesMap compact height={200} places={[spot]} deals={{ [spot.business_id]: { title: deal.title, badge: deal.badge, badge_sub: deal.badge_sub } }} />
+              <Link href="/explore?view=map" className="link-sm">See everything nearby on the map</Link>
+            </div>
           ) : null}
         </main>
 

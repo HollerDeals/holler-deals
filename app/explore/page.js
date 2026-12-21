@@ -7,6 +7,9 @@ import { SkyScene } from '@/components/scene';
 import { SiteFooter, TopNav } from '@/components/site';
 import { CAT, CatIcon } from '@/components/deals';
 import { Mascot } from '@/components/mascot';
+import dynamic from 'next/dynamic';
+
+const SmokiesMap = dynamic(() => import('@/components/smokies-map'), { ssr: false, loading: () => <div className="smap" style={{ height: 560 }}><div className="smap-wait"><i className="live-dot" />Loading the map…</div></div> });
 
 const CATS = [
   ['Attraction', 'Attractions'],
@@ -55,12 +58,22 @@ export default function Explore() {
   const [cat, setCat] = useState('');
   const [sub, setSub] = useState('');
   const [town, setTown] = useState('');
+  const [view, setView] = useState('list');
+  const [dealsOnly, setDealsOnly] = useState(false);
+  const [sel, setSel] = useState(null);
+  const [deals, setDeals] = useState({});
 
   useEffect(() => {
-    supabase.from('directory').select('id,name,town,category,subcategory,address,website,business_id').eq('is_active', true).order('name')
+    if (new URLSearchParams(window.location.search).get('view') === 'map') setView('map');
+    supabase.from('directory').select('id,name,town,category,subcategory,address,website,business_id,lat,lng').eq('is_active', true).order('name')
       .then(({ data, error }) => { if (error) setError('The directory could not load. Please refresh.'); setRows(data || []); });
-    supabase.from('deals').select('business_id').eq('status', 'live').gt('ends_at', new Date().toISOString())
-      .then(({ data }) => setLive(new Set((data || []).map((d) => d.business_id))));
+    supabase.from('deals').select('id,title,badge,badge_sub,business_id,ends_at').eq('status', 'live').gt('ends_at', new Date().toISOString()).order('ends_at')
+      .then(({ data }) => {
+        const by = {};
+        (data || []).forEach((d) => { if (!by[d.business_id]) by[d.business_id] = d; });
+        setDeals(by);
+        setLive(new Set(Object.keys(by)));
+      });
   }, []);
 
   const base = useMemo(() => {
@@ -68,8 +81,13 @@ export default function Explore() {
     return (rows || []).filter((p) => (!town || p.town === town)
       && (!term || `${p.name} ${p.subcategory} ${label(p.category)} ${p.address || ''}`.toLowerCase().includes(term)));
   }, [rows, q, town]);
-  const inCat = base.filter((p) => !cat || p.category === cat);
-  const shown = inCat.filter((p) => !sub || p.subcategory === sub);
+  const inCat = base.filter((p) => (!cat || p.category === cat) && (!dealsOnly || (p.business_id && live.has(p.business_id))));
+  const shown = useMemo(() => inCat.filter((p) => !sub || p.subcategory === sub), [rows, q, town, cat, sub, dealsOnly, live]); // eslint-disable-line react-hooks/exhaustive-deps
+  const onMap = shown.filter((p) => Number.isFinite(p.lat)).length;
+  const switchView = (v) => {
+    setView(v); setSel(null);
+    try { const u = new URL(window.location.href); if (v === 'map') u.searchParams.set('view', 'map'); else u.searchParams.delete('view'); window.history.replaceState(null, '', u); } catch (e) { /* ignore */ }
+  };
   const subs = useMemo(() => {
     const m = new Map();
     inCat.forEach((p) => m.set(p.subcategory, (m.get(p.subcategory) || 0) + 1));
@@ -127,9 +145,48 @@ export default function Explore() {
           </div>
         ) : null}
 
-        {rows === null ? <div className="dgrid">{Array.from({ length: 9 }, (_, n) => <div key={n} className="dcard sk" style={{ height: 120 }} />)}</div> : null}
+        <div className="vbar">
+          <div className="vseg" role="group" aria-label="View">
+            <button type="button" aria-pressed={view === 'list'} className={view === 'list' ? 'on' : ''} onClick={() => switchView('list')}><CatIcon name="all" size={16} width={2.2} />List</button>
+            <button type="button" aria-pressed={view === 'map'} className={view === 'map' ? 'on' : ''} onClick={() => switchView('map')}><CatIcon name="pin" size={16} width={2.2} />Map</button>
+          </div>
+          <button type="button" aria-pressed={dealsOnly} className={`fpill dealpill ${dealsOnly ? 'on' : ''}`} onClick={() => { setDealsOnly(!dealsOnly); setSel(null); }}>
+            <i className="live-dot" />Deals only{live.size ? <span className="fcount">{live.size}</span> : null}
+          </button>
+          <span className="vcount">{rows ? (view === 'map' ? `${onMap} of ${shown.length} places on the map` : `${shown.length} places`) : ''}</span>
+        </div>
 
-        {groups.map(([s, list]) => (
+        {view === 'map' && rows !== null ? (
+          <div className="mapwrap">
+            <SmokiesMap places={shown} deals={deals} selected={sel} onSelect={setSel} height="min(68vh, 640px)" />
+            <div className="mlegend" aria-hidden="true">
+              {CATS.map(([k, l]) => <span key={k}><i style={{ background: `linear-gradient(135deg, ${CAT[k].a}, ${CAT[k].b})` }} />{l}</span>)}
+              <span><i className="lg-deal" />Deal live now</span>
+            </div>
+            {sel ? (
+              <div className="mcard" role="dialog" aria-label={sel.name}>
+                <button type="button" className="mcard-x" aria-label="Close" onClick={() => setSel(null)}>×</button>
+                <span className="dc-type">{sel.subcategory} · {sel.town}</span>
+                <b className="dc-name">{sel.name}</b>
+                {sel.address ? <span className="dc-addr">{sel.address}</span> : null}
+                {sel.business_id && deals[sel.business_id] ? (
+                  <Link href={`/deal/${deals[sel.business_id].id}`} className="mcard-deal">
+                    <span className="mcard-badge">{deals[sel.business_id].badge}<small>{deals[sel.business_id].badge_sub}</small></span>
+                    <span><b>{deals[sel.business_id].title}</b><small>Tap to claim it free</small></span>
+                  </Link>
+                ) : null}
+                <div className="dc-actions">
+                  {sel.website ? <a href={href(sel.website)} target="_blank" rel="noopener noreferrer">Website<Icon name="arrow" size={13} width={2.4} /></a> : null}
+                  <a href={maps(sel)} target="_blank" rel="noopener noreferrer">Directions</a>
+                </div>
+              </div>
+            ) : null}
+          </div>
+        ) : null}
+
+        {view === 'list' && rows === null ? <div className="dgrid">{Array.from({ length: 9 }, (_, n) => <div key={n} className="dcard sk" style={{ height: 120 }} />)}</div> : null}
+
+        {view === 'list' && groups.map(([s, list]) => (
           <section key={s} className="dsec">
             <div className={`shead ${SEC_BEAR[s] ? 'has-bear' : ''}`}><div><h2>{s}</h2><p>{list.length} {list.length === 1 ? 'place' : 'places'}{town ? ` in ${town}` : ''}</p></div>{SEC_BEAR[s] ? <Mascot pose={SEC_BEAR[s]} size={s === 'Breakfast' ? 104 : 92} decorative className="sec-bear" /> : null}</div>
             <div className="dgrid">{list.map((p) => <Place key={p.id} p={p} hasDeals={p.business_id && live.has(p.business_id)} />)}</div>

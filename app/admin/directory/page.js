@@ -3,10 +3,18 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { supabase } from '@/lib/supabase';
 import { AdminPage, CATEGORIES, Drawer, Empty, Filters, SearchBox, slugify, useToast } from '@/components/admin';
 import { Icon } from '@/components/ui';
+import dynamic from 'next/dynamic';
 
 const TOWNS = ['Pigeon Forge', 'Gatlinburg', 'Sevierville'];
 const CAT_LABEL = { Attraction: 'Attractions', Outdoors: 'Outdoors', Show: 'Shows', Restaurant: 'Food & drink', Shop: 'Shopping' };
-const BLANK = { name: '', town: 'Pigeon Forge', category: 'Attraction', subcategory: '', address: '', website: '', business_id: '', is_active: true, needs_check: false };
+const SmokiesMap = dynamic(() => import('@/components/smokies-map'), { ssr: false });
+const parsePin = (t) => {
+  const m = String(t || '').match(/(-?\d{1,2}\.\d+)\s*,\s*(-?\d{1,3}\.\d+)/);
+  if (!m) return null;
+  const lat = +m[1], lng = +m[2];
+  return lat > 35 && lat < 36.3 && lng > -84.2 && lng < -83 ? [lat, lng] : null;
+};
+const BLANK = { pin: '', name: '', town: 'Pigeon Forge', category: 'Attraction', subcategory: '', address: '', website: '', business_id: '', is_active: true, needs_check: false };
 
 export default function AdminDirectoryPage() {
   const [editing, setEditing] = useState(null);
@@ -36,23 +44,26 @@ function Directory({ editing, setEditing }) {
   useEffect(() => { load(); }, [load]);
   useEffect(() => {
     if (editing === 'new') setForm(BLANK);
-    else if (editing) setForm({ ...BLANK, ...Object.fromEntries(Object.entries(editing).map(([k, v]) => [k, v ?? ''])) });
+    else if (editing) setForm({ ...BLANK, ...Object.fromEntries(Object.entries(editing).map(([k, v]) => [k, v ?? ''])), pin: Number.isFinite(editing.lat) ? `${editing.lat.toFixed(6)}, ${editing.lng.toFixed(6)}` : '' });
   }, [editing]);
 
   const subs = useMemo(() => [...new Set((rows || []).map((r) => r.subcategory))].sort(), [rows]);
   const list = useMemo(() => {
     const t = q.trim().toLowerCase();
-    return (rows || []).filter((r) => (view === 'all' || (view === 'check' ? r.needs_check : view === 'hidden' ? !r.is_active : view === 'linked' ? !!r.business_id : r.category === view))
+    return (rows || []).filter((r) => (view === 'all' || (view === 'check' ? r.needs_check : view === 'hidden' ? !r.is_active : view === 'linked' ? !!r.business_id : view === 'nomap' ? !Number.isFinite(r.lat) : r.category === view))
       && (!t || `${r.name} ${r.subcategory} ${r.town} ${r.address || ''}`.toLowerCase().includes(t)));
   }, [rows, q, view]);
   const count = (fn) => (rows || []).filter(fn).length;
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value });
 
+  const pin = parsePin(form.pin);
   async function save() {
     if (!form.name.trim() || !form.subcategory.trim()) { toast('Give the place a name and a type', 'error'); return; }
+    if (form.pin.trim() && !pin) { toast('Map pin should look like 35.7987, -83.5629', 'error'); return; }
     const row = { name: form.name.trim(), town: form.town, category: form.category, subcategory: form.subcategory.trim(), address: form.address.trim() || null,
       website: form.website.trim().replace(/^https?:\/\//, '').replace(/\/$/, '') || null, business_id: form.business_id || null,
-      is_active: !!form.is_active, needs_check: !!form.needs_check, updated_at: new Date().toISOString() };
+      is_active: !!form.is_active, needs_check: !!form.needs_check,
+      lat: pin ? pin[0] : null, lng: pin ? pin[1] : null, geo_quality: pin ? (editing !== 'new' && editing.lat === pin[0] && editing.lng === pin[1] ? editing.geo_quality : 'admin') : null, updated_at: new Date().toISOString() };
     const res = editing === 'new'
       ? await supabase.from('directory').insert({ ...row, slug: `${slugify(row.name)}-${Date.now().toString(36).slice(-4)}`, source: 'Admin' })
       : await supabase.from('directory').update(row).eq('id', editing.id);
@@ -75,6 +86,7 @@ function Directory({ editing, setEditing }) {
           ['check', 'To check', count((r) => r.needs_check)],
           ['linked', 'On Holler', count((r) => r.business_id)],
           ['hidden', 'Hidden', count((r) => !r.is_active)],
+          ['nomap', 'Not on map', count((r) => !Number.isFinite(r.lat))],
         ]} />
         <SearchBox value={q} onChange={setQ} placeholder="Search name, type, town" />
       </div>
@@ -112,6 +124,9 @@ function Directory({ editing, setEditing }) {
           <label className="field">Type<input list="dir-subs" value={form.subcategory} onChange={set('subcategory')} placeholder="Mini golf" /><small>Pick one from the list, or type a new type</small></label>
           <datalist id="dir-subs">{subs.map((s) => <option key={s} value={s} />)}</datalist>
           <label className="field">Street address<input value={form.address} onChange={set('address')} placeholder="2134 Parkway" /></label>
+          <label className="field">Map pin<input value={form.pin} onChange={set('pin')} placeholder="35.7987, -83.5629" inputMode="decimal" />
+            <small>On Google Maps, right-click the spot and click the numbers to copy them, then paste here. <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${form.name} ${form.address} ${form.town} TN`)}`} target="_blank" rel="noopener noreferrer">Open in Google Maps</a></small></label>
+          {pin ? <SmokiesMap compact height={180} places={[{ id: 'x', name: form.name, category: form.category, lat: pin[0], lng: pin[1] }]} /> : null}
           <label className="field">Website<input value={form.website} onChange={set('website')} placeholder="example.com" /></label>
           <label className="field">Holler business account<select value={form.business_id} onChange={set('business_id')}>
             <option value="">Not on Holler yet</option>{biz.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}</select>
