@@ -124,7 +124,7 @@ export default function DealPage() {
               <span className="link-sm">Directions</span>
             </a>
           ) : null}
-          {spot ? (
+          {spot && Number.isFinite(spot.lat) && Number.isFinite(spot.lng) ? (
             <div className="deal-map">
               <SmokiesMap compact height={200} places={[spot]} deals={{ [spot.business_id]: { title: deal.title, badge: deal.badge, badge_sub: deal.badge_sub } }} />
               <Link href="/explore?view=map" className="link-sm">See everything nearby on the map</Link>

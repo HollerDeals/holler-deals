@@ -69,7 +69,7 @@ export default function NewDeal() {
       <div>
         <Link href="/business" style={{ fontSize: 14, fontWeight: 600, textDecoration: 'none' }}>← Dashboard</Link>
         <h1 style={{ marginTop: 8 }}>New flash deal</h1>
-        <p className="sub">Holler reviews new deals quickly, then visitors see yours right away. You pay only when a coupon is redeemed.</p>
+        <p className="sub">Holler reviews new deals quickly, then visitors see yours right away.</p>
       </div>
       <div className="grid2">
         <form className="card form" onSubmit={submit} style={{ flex: '3 1 420px' }}>

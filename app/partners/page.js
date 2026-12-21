@@ -11,7 +11,7 @@ const BENEFITS = [
   ['check', 'Free for you, always', 'We print and ship the signs. There’s nothing to buy and nothing to manage.'],
   ['bolt', 'Happier guests', 'Guests save money on the things they were going to do anyway. Happy guests leave better reviews.'],
   ['users', 'Fewer “what should we do?” texts', 'One scan answers it, with live deals sorted by what’s happening right now.'],
-  ['dollar', 'A thank-you for your guests’ business', 'Ask us about sharing in the revenue when your guests redeem Holler deals.'],
+  ['dollar', 'A thank-you for your guests’ business', 'Ask us about partner rewards for the guests you send our way.'],
 ];
 
 export default function Partners() {
