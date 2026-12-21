@@ -472,3 +472,36 @@
 .rep-done { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
 .rep-done b { font-family: var(--display); font-size: 21px; }
 .rep-done p { margin: 0 0 6px; color: var(--muted); }
+
+/* ---------- Smokies polish: trail-map paper, paw prints, footer ridge ---------- */
+.site { background-color: var(--bg); background-image: url(/topo.svg); background-size: 720px 720px; background-position: center top; }
+.home-hero, .page-hero, .ex-hero { background-color: var(--deep); }
+
+.pawtrail { display: block; width: min(100%, 720px); height: auto; margin: -6px auto -14px; fill: #6B5644; opacity: .24; }
+.pawtrail path { animation: pawin .6s ease both; }
+@keyframes pawin { from { opacity: 0; transform-box: fill-box; } }
+@media (prefers-reduced-motion: reduce) { .pawtrail path { animation: none; } }
+
+.site-footer { margin-top: 70px; }
+.footer-ridge { position: absolute; left: 0; right: 0; top: -69px; height: 70px; pointer-events: none; }
+.footer-ridge svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.footer-ridge svg path:last-child { fill: #120F1F; }
+.footer-bear { position: absolute; right: 9%; bottom: 14px; width: 118px; height: auto; filter: drop-shadow(0 6px 10px rgba(0,0,0,.25)); }
+@media (min-width: 900px) { .footer-ridge { top: -99px; height: 100px; } .footer-bear { width: 160px; bottom: 22px; right: 12%; } }
+.footer-zzz { position: absolute; right: calc(9% + 6px); bottom: 70px; display: flex; gap: 2px; font-family: var(--display); font-weight: 800; color: #6E6589; }
+@media (min-width: 900px) { .footer-zzz { right: calc(12% + 4px); bottom: 104px; } }
+.footer-zzz i { font-style: normal; font-size: 13px; animation: zzz 3s ease-in-out infinite; opacity: 0; }
+.footer-zzz i:nth-child(2) { font-size: 16px; animation-delay: .6s; transform: translateY(-8px); }
+.footer-zzz i:nth-child(3) { font-size: 19px; animation-delay: 1.2s; transform: translateY(-16px); }
+@keyframes zzz { 0% { opacity: 0; translate: 0 6px; } 30%, 60% { opacity: 1; } 100% { opacity: 0; translate: 6px -10px; } }
+@media (prefers-reduced-motion: reduce) { .footer-zzz i { animation: none; opacity: .8; } }
+
+.sniff::before { content: ''; width: 22px; height: 22px; flex: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-7 -4 14 18'%3E%3Cpath fill='%23D81F5C' d='M0 6.2c-2.6 0-5 2.3-5 4.6 0 1.9 1.7 2.7 3 2.2 1-.4 1.4-.4 2 0 .6.4 1 .4 2 0 1.3-.5 3-1.3 3-3.2 0-2.3-2.4-4.6-5-4.6Zm-5.4-.6c1.1-.2 1.7-1.5 1.4-2.9-.3-1.4-1.4-2.3-2.5-2.1-1.1.2-1.7 1.5-1.4 2.9.3 1.4 1.4 2.3 2.5 2.1Zm10.8 0c1.1.2 2.2-.7 2.5-2.1.3-1.4-.3-2.7-1.4-2.9-1.1-.2-2.2.7-2.5 2.1-.3 1.4.3 2.7 1.4 2.9ZM-2.3 3.3c1.2 0 2-1.3 2-2.9S-1.1-2.5-2.3-2.5s-2 1.3-2 2.9.8 2.9 2 2.9Zm4.6 0c1.2 0 2-1.3 2-2.9S3.5-2.5 2.3-2.5s-2 1.3-2 2.9.8 2.9 2 2.9Z'/%3E%3C/svg%3E") center/contain no-repeat; animation: sniff 1.2s ease-in-out infinite; }
+@keyframes sniff { 50% { transform: translateY(-3px) rotate(-8deg); } }
+
+.lost { padding-top: 40px; padding-bottom: 60px; }
+.lost h1 { font-size: clamp(30px, 6vw, 44px); letter-spacing: -1px; }
+.lost-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+
+.footer-ridge ~ * { position: relative; }
+.site-footer::before { display: none; }

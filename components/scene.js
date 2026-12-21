@@ -77,7 +77,10 @@ export function SkyScene({ bear = false, height = 200 }) {
     let raf = 0; let mx = 0; let sy = 0;
     const paint = () => { raf = 0; el.style.setProperty('--mx', mx.toFixed(3)); el.style.setProperty('--sy', Math.min(sy, 700).toFixed(0)); };
     const ask = () => { if (!raf) raf = requestAnimationFrame(paint); };
-    const onScroll = () => { sy = window.scrollY; ask(); };
+    // Scroll parallax only for a scene at the top of the page (the hero); scenes further down
+    // (banners) would otherwise slide their mountains out of view.
+    const atTop = el.getBoundingClientRect().top + window.scrollY < 120;
+    const onScroll = () => { if (atTop) { sy = window.scrollY; ask(); } };
     const onMove = (e) => { mx = (e.clientX / window.innerWidth) * 2 - 1; ask(); };
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('pointermove', onMove, { passive: true });

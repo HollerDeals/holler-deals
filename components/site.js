@@ -30,6 +30,14 @@ export function TopNav({ light = true }) {
 export function SiteFooter() {
   return (
     <footer className="site-footer">
+      <div className="footer-ridge" aria-hidden="true">
+        <svg viewBox="0 0 1440 120" preserveAspectRatio="none">
+          <path d="M0 70 C120 40 220 58 330 36 S520 18 640 44 S860 10 980 34 S1220 20 1320 40 S1420 30 1440 34 V120 H0Z" fill="#2A2147" opacity=".75" />
+          <path d="M0 92 C140 70 260 88 400 72 S640 60 780 80 S1040 64 1180 78 S1380 70 1440 74 V120 H0Z" fill="#1C1633" />
+        </svg>
+        <img src="/bear/bear-sleep.webp" alt="" width="150" height="90" loading="lazy" className="footer-bear" />
+        <span className="footer-zzz"><i>z</i><i>z</i><i>z</i></span>
+      </div>
       <div className="wrap footer-grid">
         <div className="footer-brand">
           <Link href="/" className="logo brand"><LogoMark size={38} /><span className="wordmark">Holler</span></Link>
@@ -55,7 +63,7 @@ export function SiteFooter() {
         </div>
       </div>
       <div className="wrap footer-base">
-        <span>© {new Date().getFullYear()} Holler Deals · Made in the Smokies</span>
+        <span>© {new Date().getFullYear()} Holler Deals · Made in the Smokies · See y’all on the trail</span>
         <span><Link href="/privacy">Privacy</Link><Link href="/terms">Terms</Link></span>
       </div>
     </footer>

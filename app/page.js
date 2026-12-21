@@ -7,7 +7,7 @@ import { Icon, PreviewBar, TabBar } from '@/components/ui';
 import { SkyScene } from '@/components/scene';
 import { HeroPhone, SiteFooter, TopNav } from '@/components/site';
 import { CAT, CatIcon, DealTile, FeatureCard, TileSkeleton, useNow } from '@/components/deals';
-import { Mascot } from '@/components/mascot';
+import { Mascot, PawTrail } from '@/components/mascot';
 
 const CATS = ['All', 'Attraction', 'Restaurant', 'Show', 'Outdoors', 'Shop'];
 const TOWNS = ['Pigeon Forge', 'Gatlinburg', 'Sevierville'];
@@ -110,7 +110,7 @@ export default function Home() {
 
         {deals === null ? (
           <section>
-            <div className="shead"><div><h2>Ending soon</h2></div></div>
+            <div className="shead"><div><h2 className="sniff">Sniffing out today’s deals…</h2></div></div>
             <div className="tgrid">{[0, 1, 2, 3, 4, 5, 6, 7].map((n) => <TileSkeleton key={n} />)}</div>
           </section>
         ) : null}
@@ -172,6 +172,7 @@ export default function Home() {
           </ol>
         </section>
 
+        <PawTrail />
         <Link href="/for-business" className="biz-band">
           <SkyScene height={120} />
           <div className="biz-band-inner">

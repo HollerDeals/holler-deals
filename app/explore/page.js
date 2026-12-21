@@ -6,7 +6,7 @@ import { Icon, PreviewBar, TabBar } from '@/components/ui';
 import { SkyScene } from '@/components/scene';
 import { SiteFooter, TopNav } from '@/components/site';
 import { CAT, CatIcon } from '@/components/deals';
-import { Mascot } from '@/components/mascot';
+import { Mascot, PawTrail } from '@/components/mascot';
 import { ReportLink } from '@/components/report';
 import dynamic from 'next/dynamic';
 
@@ -201,6 +201,7 @@ export default function Explore() {
             <button type="button" className="btn btn-hot btn-sm" onClick={() => { setQ(''); setTown(''); pickCat(''); }}>Show everything</button></div>
         ) : null}
 
+        <PawTrail />
         <Link href="/for-business" className="biz-band">
           <SkyScene height={120} />
           <div className="biz-band-inner">

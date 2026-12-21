@@ -28,3 +28,18 @@ export function Mascot({ pose = 'wave', size = 120, alt, decorative = false, cla
     />
   );
 }
+
+// A little trail of bear paw prints wandering across the page.
+const PAW = 'M0 6.2c-2.6 0-5 2.3-5 4.6 0 1.9 1.7 2.7 3 2.2 1-.4 1.4-.4 2 0 .6.4 1 .4 2 0 1.3-.5 3-1.3 3-3.2 0-2.3-2.4-4.6-5-4.6Zm-5.4-.6c1.1-.2 1.7-1.5 1.4-2.9-.3-1.4-1.4-2.3-2.5-2.1-1.1.2-1.7 1.5-1.4 2.9.3 1.4 1.4 2.3 2.5 2.1Zm10.8 0c1.1.2 2.2-.7 2.5-2.1.3-1.4-.3-2.7-1.4-2.9-1.1-.2-2.2.7-2.5 2.1-.3 1.4.3 2.7 1.4 2.9ZM-2.3 3.3c1.2 0 2-1.3 2-2.9S-1.1-2.5-2.3-2.5s-2 1.3-2 2.9.8 2.9 2 2.9Zm4.6 0c1.2 0 2-1.3 2-2.9S3.5-2.5 2.3-2.5s-2 1.3-2 2.9.8 2.9 2 2.9Z';
+export function PawTrail({ className = '' }) {
+  const steps = Array.from({ length: 12 }, (_, i) => {
+    const x = 60 + i * 76;
+    const mid = 40 + Math.sin(i * 0.45) * 10;
+    const y = mid + (i % 2 ? 13 : -13);
+    const r = 90 + Math.cos(i * 0.45) * 10 + (i % 2 ? 6 : -6);
+    return <path key={i} d={PAW} transform={`translate(${x} ${y}) rotate(${r}) scale(2.1)`} style={{ animationDelay: `${i * 0.12}s` }} />;
+  });
+  return (
+    <svg className={`pawtrail ${className}`} viewBox="0 0 960 80" preserveAspectRatio="xMidYMid meet" aria-hidden="true">{steps}</svg>
+  );
+}
