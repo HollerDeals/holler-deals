@@ -4,9 +4,10 @@ import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
 import { endsSoon } from '@/lib/util';
 import { Icon, PreviewBar, TabBar } from '@/components/ui';
-import { Bear, SkyScene } from '@/components/scene';
+import { SkyScene } from '@/components/scene';
 import { HeroPhone, SiteFooter, TopNav } from '@/components/site';
 import { CAT, CatIcon, DealTile, FeatureCard, TileSkeleton, useNow } from '@/components/deals';
+import { Mascot } from '@/components/mascot';
 
 const CATS = ['All', 'Attraction', 'Restaurant', 'Show', 'Outdoors', 'Shop'];
 const TOWNS = ['Pigeon Forge', 'Gatlinburg', 'Sevierville'];
@@ -146,7 +147,7 @@ export default function Home() {
 
         {deals !== null && filtered.length === 0 && (
           <div className="empty2">
-            <Bear size={104} />
+            <Mascot pose="sleep" size={110} />
             <b>Nothing matches that yet</b>
             <span>New deals drop all day. Try another search or town.</span>
             <button type="button" className="btn btn-orange btn-sm" onClick={clearAll}>Show all deals</button>
@@ -154,7 +155,7 @@ export default function Home() {
         )}
 
         <section className="how2">
-          <div className="shead"><div><h2>How Holler works</h2><p>No account, no app, no paper coupons.</p></div></div>
+          <div className="shead has-bear"><div><h2>How Holler works</h2><p>No account, no app, no paper coupons.</p></div><Mascot pose="phone" size={130} decorative className="sec-bear how-bear" /></div>
           <ol className="how2-grid">
             {[
               ['search', 'Find a deal', 'Browse what’s live near you. New deals drop all day.'],
@@ -179,6 +180,7 @@ export default function Home() {
               <b>Slow afternoon? Fill it in minutes.</b>
               <span>Post a flash deal and visitors already in town see it right away. Founding members pay no Holler fees.</span>
             </div>
+            <Mascot pose="cheer" size={150} decorative className="band-bear" />
             <span className="btn btn-orange">See how it works <Icon name="arrow" color="#fff" size={18} /></span>
           </div>
         </Link>

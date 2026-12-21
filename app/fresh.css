@@ -359,3 +359,37 @@
 .dnote { margin: -20px 0 0; font-size: 13px; color: var(--muted); text-align: center; }
 @media (min-width: 720px) { .dgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; } }
 @media (min-width: 1080px) { .dgrid { grid-template-columns: repeat(3, minmax(0, 1fr)); } .dsec .shead h2 { font-size: 26px; } }
+
+/* ---------- Mascot: the bandana bear ---------- */
+.mascot { display: block; width: auto; max-width: none; object-fit: contain; user-select: none; -webkit-user-drag: none; }
+.peek img.bear { width: auto; height: 96px; max-width: none; filter: drop-shadow(0 6px 10px rgba(10,6,20,.25)); }
+@media (min-width: 900px) { .peek img.bear { height: 138px; } }
+[data-theme="night"] .peek img.bear { filter: brightness(.92) drop-shadow(0 0 10px rgba(200,220,255,.28)); }
+
+.shead.has-bear { align-items: center; }
+.shead .sec-bear { flex: none; width: auto; height: 92px; margin: -14px 0 -6px; filter: drop-shadow(0 8px 14px rgba(21,35,27,.14)); transform: rotate(-3deg); transition: transform .4s var(--ease, ease); }
+.shead .sec-bear:hover { transform: rotate(2deg) scale(1.04); }
+.shead .how-bear { height: 140px; margin: -40px 4px -14px 0; }
+@media (max-width: 520px) { .shead .sec-bear { height: 78px; } .shead .how-bear { height: 104px; } }
+
+.biz-band-inner { position: relative; }
+.band-bear { position: absolute; right: 14px; bottom: 8px; width: auto; height: 108px; z-index: 2; filter: drop-shadow(0 10px 16px rgba(0,0,0,.3)); animation: bandhop 3.2s var(--ease, ease) infinite; }
+@media (min-width: 900px) { .biz-band-inner { padding-right: 220px; } .band-bear { height: 170px; right: 36px; bottom: 14px; } }
+@keyframes bandhop { 0%, 70%, 100% { transform: translateY(0) rotate(0); } 80% { transform: translateY(-10px) rotate(-3deg); } 90% { transform: translateY(0) rotate(2deg); } }
+
+.hero-mascot { position: absolute !important; z-index: 2 !important; pointer-events: none; }
+.kart-drive { right: 2%; bottom: 18px; height: 112px; width: auto; filter: drop-shadow(0 10px 14px rgba(0,0,0,.28)); animation: kartin 1.2s cubic-bezier(.2,.9,.3,1.2) both, kartbob 1.6s ease-in-out 1.2s infinite; }
+@media (max-width: 699px) { .kart-drive { height: 86px; right: -6px; bottom: 10px; } }
+@media (min-width: 900px) { .kart-drive { height: 196px; right: 6%; bottom: 30px; } }
+@keyframes kartin { from { transform: translateX(60vw); } to { transform: translateX(0); } }
+@keyframes kartbob { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-3px) rotate(-1deg); } }
+
+.mascot-jump { animation: bearjump .9s cubic-bezier(.2,1.4,.4,1) both; }
+@keyframes bearjump { 0% { transform: translateY(40px) scale(.6); opacity: 0; } 60% { transform: translateY(-10px) scale(1.06); opacity: 1; } 100% { transform: none; } }
+.empty2 .mascot, .ended .mascot, .empty .mascot { width: auto; }
+.welcome-bear .mascot, .tent-bear .mascot, .sign-bear .mascot { width: auto; margin: 0 auto; }
+
+@media (prefers-reduced-motion: reduce) { .band-bear, .kart-drive, .mascot-jump { animation: none !important; } }
+@media (min-width: 900px) { .home-hero .peek { right: auto; left: 49%; bottom: 6px; } }
+.dsec .shead .sec-bear { margin: 0 0 -6px; }
+.dsec .shead .sec-bear { margin: 0 12px -6px 0; transform: none; filter: none; }

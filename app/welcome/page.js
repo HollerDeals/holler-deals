@@ -5,7 +5,8 @@ import { useSearchParams } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
 import { setPartnerSlug } from '@/lib/util';
 import { Icon, LogoMark } from '@/components/ui';
-import { Bear, SkyScene } from '@/components/scene';
+import { SkyScene } from '@/components/scene';
+import { Mascot } from '@/components/mascot';
 
 function Welcome() {
   const params = useSearchParams();
@@ -27,7 +28,7 @@ function Welcome() {
     <div className="phone">
       <div className="welcome-hero">
         <SkyScene height={170} />
-        <div className="welcome-bear"><Bear size={104} wave /></div>
+        <div className="welcome-bear"><Mascot pose="wave" size={124} eager /></div>
         <div className="logo" style={{ position: 'relative' }}><LogoMark size={36} />Holler</div>
         <h1 style={{ marginTop: 40, fontSize: 42, lineHeight: 1.02, letterSpacing: '-1px', fontWeight: 800 }}>Welcome to the Smokies.</h1>
         <p style={{ margin: '14px 0 0', fontSize: 16, lineHeight: 1.45, color: '#E6EFE9' }}>

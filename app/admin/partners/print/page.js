@@ -3,7 +3,8 @@ import { Suspense, useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import QRCode from 'qrcode';
 import { LogoMark } from '@/components/ui';
-import { Bear, SkyScene } from '@/components/scene';
+import { SkyScene } from '@/components/scene';
+import { Mascot } from '@/components/mascot';
 
 export default function PrintPage() {
   return <Suspense><Print /></Suspense>;
@@ -42,7 +43,7 @@ function Sign({ qr, flipped, poster }) {
         <div className="sign-logo"><LogoMark size={poster ? 44 : 30} />Holler</div>
         <h1>Welcome to the Smokies!</h1>
         <p className="sign-sub">Scan for today’s best local deals</p>
-        <div className="sign-bear"><Bear size={poster ? 110 : 72} wave /></div>
+        <div className="sign-bear"><Mascot pose="wave" size={poster ? 130 : 84} eager /></div>
       </div>
       <div className="sign-bottom">
         <div className="sign-qr">{qr ? <img src={qr} alt="QR code for Holler deals" /> : null}</div>

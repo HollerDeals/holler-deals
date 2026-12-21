@@ -3,9 +3,10 @@ import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
 import { Icon, PreviewBar, TabBar } from '@/components/ui';
-import { Bear, SkyScene } from '@/components/scene';
+import { SkyScene } from '@/components/scene';
 import { SiteFooter, TopNav } from '@/components/site';
 import { CAT, CatIcon } from '@/components/deals';
+import { Mascot } from '@/components/mascot';
 
 const CATS = [
   ['Attraction', 'Attractions'],
@@ -21,6 +22,7 @@ const SUB_ORDER = ['Theme parks', 'Mountain coasters', 'Go-karts', 'Mini golf', 
   'Dinner shows', 'Comedy & magic', 'Music & variety',
   'Breakfast', 'Southern & comfort', 'BBQ', 'Steak & seafood', 'Pizza & Italian', 'Mexican', 'Asian', 'Casual American', 'Sweets & coffee', 'Wineries & distilleries',
   'Shopping centers', 'Shops'];
+const SEC_BEAR = { 'Mountain coasters': 'coaster', 'Go-karts': 'kart', Breakfast: 'pancakes' };
 const rank = (s) => { const i = SUB_ORDER.indexOf(s); return i < 0 ? 99 : i; };
 const label = (c) => (CATS.find(([k]) => k === c) || [c, c])[1];
 const href = (w) => (w ? (w.startsWith('http') ? w : `https://${w}`) : null);
@@ -87,6 +89,7 @@ export default function Explore() {
       <header className="home-hero ex-hero">
         <SkyScene height={200} />
         <TopNav />
+        <Mascot pose="kart" size={190} decorative eager className="hero-mascot kart-drive" />
         <div className="wrap hero-inner">
           <span className="hero-eyebrow"><CatIcon name="pin" size={14} color="#fff" width={2.2} />{rows ? `${rows.length} places across the Smokies` : 'Loading the Smokies…'}</span>
           <h1>Explore <em>everything</em> in the Smokies.</h1>
@@ -128,13 +131,13 @@ export default function Explore() {
 
         {groups.map(([s, list]) => (
           <section key={s} className="dsec">
-            <div className="shead"><div><h2>{s}</h2><p>{list.length} {list.length === 1 ? 'place' : 'places'}{town ? ` in ${town}` : ''}</p></div></div>
+            <div className={`shead ${SEC_BEAR[s] ? 'has-bear' : ''}`}><div><h2>{s}</h2><p>{list.length} {list.length === 1 ? 'place' : 'places'}{town ? ` in ${town}` : ''}</p></div>{SEC_BEAR[s] ? <Mascot pose={SEC_BEAR[s]} size={s === 'Breakfast' ? 104 : 92} decorative className="sec-bear" /> : null}</div>
             <div className="dgrid">{list.map((p) => <Place key={p.id} p={p} hasDeals={p.business_id && live.has(p.business_id)} />)}</div>
           </section>
         ))}
 
         {rows !== null && shown.length === 0 ? (
-          <div className="empty2"><Bear size={104} /><b>Nothing matches that</b><span>Try another word or town.</span>
+          <div className="empty2"><Mascot pose="sleep" size={110} /><b>Nothing matches that</b><span>Try another word or town.</span>
             <button type="button" className="btn btn-hot btn-sm" onClick={() => { setQ(''); setTown(''); pickCat(''); }}>Show everything</button></div>
         ) : null}
 

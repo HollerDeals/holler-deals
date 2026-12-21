@@ -2,8 +2,9 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { Icon } from '@/components/ui';
-import { Bear, SkyScene } from '@/components/scene';
+import { SkyScene } from '@/components/scene';
 import { SiteFooter, TopNav } from '@/components/site';
+import { Mascot } from '@/components/mascot';
 
 const COMPARE = [
   ['What it costs', 'Pay up front for an ad, whether it brings anyone in or not', 'Pay only when a coupon is redeemed at your counter. Founding members pay nothing.'],
@@ -156,7 +157,7 @@ export default function ForBusiness() {
 
         <section className="wrap section">
           <div className="final-cta">
-            <Bear size={110} wave />
+            <Mascot pose="phone" size={150} />
             <div>
               <h2>Ready to holler at more customers?</h2>
               <p>Set up your business in about five minutes. Post your first deal today.</p>

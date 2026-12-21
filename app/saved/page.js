@@ -4,8 +4,9 @@ import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
 import { visitorToken, timeLeft, formatTime } from '@/lib/util';
 import { Icon, PreviewBar, TabBar } from '@/components/ui';
-import { Bear, SkyScene } from '@/components/scene';
+import { SkyScene } from '@/components/scene';
 import { SiteFooter, TopNav } from '@/components/site';
+import { Mascot } from '@/components/mascot';
 
 export default function Saved() {
   const [claims, setClaims] = useState(null);
@@ -34,7 +35,7 @@ export default function Saved() {
         {claims === null ? <div className="deal-grid">{[0, 1, 2].map((n) => <div key={n} className="deal skeleton"><div className="sk sk-badge" /><div className="deal-mid" style={{ gap: 8 }}><div className="sk" style={{ width: '60%', height: 12 }} /><div className="sk" style={{ width: '40%', height: 10 }} /></div></div>)}</div> : null}
         {claims && claims.length === 0 ? (
           <div className="empty">
-            <Bear size={100} wave style={{ margin: '0 auto 8px', display: 'block' }} />
+            <Mascot pose="sneak" size={140} style={{ margin: '0 auto 8px', display: 'block' }} />
             <b>No coupons yet</b>
             Claim a deal and it lands here, ready to show at the counter.
             <div style={{ marginTop: 18 }}><Link href="/" className="btn btn-hot btn-sm">Browse today’s deals</Link></div>

@@ -6,8 +6,8 @@ import { supabase } from '@/lib/supabase';
 import { money, timeLeft, visitorToken, partnerSlug, endsSoon } from '@/lib/util';
 import { Icon, showWas } from '@/components/ui';
 import { CatIcon, catOf, clock, useNow } from '@/components/deals';
-import { Bear } from '@/components/scene';
 import { SiteFooter, TopNav } from '@/components/site';
+import { Mascot } from '@/components/mascot';
 
 export default function DealPage() {
   const { id } = useParams();
@@ -54,7 +54,7 @@ export default function DealPage() {
       <div className="site">
         <div className="page-hero slim"><TopNav /></div>
         <main className="wrap ended">
-          <Bear size={110} wave />
+          <Mascot pose="sleep" size={112} />
           <h1>This deal has ended</h1>
           <p>It was popular. New deals drop all day, so there’s plenty more to see.</p>
           <Link href="/" className="btn btn-orange">See today’s deals</Link>

@@ -1,4 +1,5 @@
 'use client';
+import { Mascot } from './mascot';
 import { useEffect, useRef } from 'react';
 
 // An original Holler mascot: a friendly black bear in an orange bandana.
@@ -103,7 +104,7 @@ export function SkyScene({ bear = false, height = 200 }) {
       <Layer d={R.r2} fill="var(--r2)" k="l2" height={height} />
       <div className="fog fog1" />
       <Layer d={R.r3} fill="var(--r3)" k="l3" height={height} />
-      {bear ? <div className="peek"><Bear size={58} /></div> : null}
+      {bear ? <div className="peek"><Mascot pose="wave" size={96} decorative eager className="bear" /></div> : null}
       <Layer d={R.r4} fill="var(--r4)" k="l4" height={height}><path d={TREES} fill="var(--r4)" /></Layer>
       <div className="flies">{FLIES.map(([x, y, t], n) => <i key={n} style={{ left: `${x}%`, top: `${y}%`, animationDelay: `-${t}s, -${t * 1.7}s` }} />)}</div>
       <div className="fog fog2" />

@@ -6,7 +6,8 @@ import QRCode from 'qrcode';
 import { supabase } from '@/lib/supabase';
 import { money, visitorToken, formatTime } from '@/lib/util';
 import { Icon, LogoMark, showWas } from '@/components/ui';
-import { Bear, SkyScene } from '@/components/scene';
+import { SkyScene } from '@/components/scene';
+import { Mascot } from '@/components/mascot';
 
 const CONFETTI = ['#FF7A3D', '#E0245E', '#FFD166', '#8B5CF6', '#14B8A6', '#FFFFFF'];
 
@@ -80,7 +81,7 @@ export default function CouponPage() {
           <span style={{ width: 44 }} />
         </div>
         <div style={{ textAlign: 'center' }}>
-          {!redeemed ? <Bear size={84} wave style={{ display: 'block', margin: '0 auto 6px' }} /> : null}
+          {!redeemed ? <Mascot pose={party ? 'cheer' : 'wave'} size={party ? 132 : 104} eager className={party ? 'mascot-jump' : ''} style={{ display: 'block', margin: '0 auto 4px' }} /> : null}
           <h1 style={{ fontSize: 30, letterSpacing: '-.5px' }}>{redeemed ? 'Coupon used' : 'You’re all set!'}</h1>
           <div style={{ fontSize: 14, color: 'rgba(255,255,255,.78)', marginTop: 6 }}>{redeemed ? 'Thanks for using Holler' : 'Show this screen at the counter'}</div>
         </div>

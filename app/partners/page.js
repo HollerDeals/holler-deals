@@ -3,8 +3,9 @@ import { useEffect, useState } from 'react';
 import QRCode from 'qrcode';
 import { supabase } from '@/lib/supabase';
 import { Icon, LogoMark } from '@/components/ui';
-import { Bear, SkyScene } from '@/components/scene';
+import { SkyScene } from '@/components/scene';
 import { SiteFooter, TopNav } from '@/components/site';
+import { Mascot } from '@/components/mascot';
 
 const BENEFITS = [
   ['check', 'Free for you, always', 'We print and ship the signs. There’s nothing to buy and nothing to manage.'],
@@ -54,7 +55,7 @@ export default function Partners() {
               <div className="tent-sub">Scan for today’s best local deals</div>
               <div className="tent-qr">{qr ? <img src={qr} alt="" width={150} height={150} /> : null}</div>
               <div className="tent-foot">Attractions · Food · Shows · Outdoors</div>
-              <div className="tent-bear"><Bear size={70} wave /></div>
+              <div className="tent-bear"><Mascot pose="wave" size={80} /></div>
             </div>
             <div className="tent-shadow" />
           </div>
@@ -101,7 +102,7 @@ export default function Partners() {
             </div>
             {state === 'sent' ? (
               <div className="join-form sent">
-                <Bear size={96} wave />
+                <Mascot pose="wave" size={120} />
                 <h3>Thanks, {f.name.split(' ')[0] || 'friend'}!</h3>
                 <p>We got your details and will reach out to {f.email} within one business day.</p>
               </div>
