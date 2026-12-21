@@ -506,3 +506,11 @@
 .footer-ridge ~ * { position: relative; }
 .site-footer::before { display: none; }
 @media (min-width: 900px) { [data-theme="night"] .home-hero .orb { top: 17%; } }
+
+/* Greeting: bigger, bolder, with a waving bear paw */
+.home-hero h1 .hello-line { display: flex; width: fit-content; align-items: center; gap: 10px; font-family: var(--display); font-size: clamp(21px, 5.4vw, 26px); font-weight: 800; letter-spacing: -.4px; line-height: 1.1; margin-bottom: 12px; text-shadow: 0 2px 14px rgba(0,0,0,.25); }
+.home-hero h1 .hello-line::after { content: ''; width: 1.05em; height: 1.05em; flex: none; transform-origin: 50% 90%; animation: pawwave 2.6s ease-in-out .6s infinite;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-7 -4 14 18'%3E%3Cpath fill='%23FFC46B' d='M0 6.2c-2.6 0-5 2.3-5 4.6 0 1.9 1.7 2.7 3 2.2 1-.4 1.4-.4 2 0 .6.4 1 .4 2 0 1.3-.5 3-1.3 3-3.2 0-2.3-2.4-4.6-5-4.6Zm-5.4-.6c1.1-.2 1.7-1.5 1.4-2.9-.3-1.4-1.4-2.3-2.5-2.1-1.1.2-1.7 1.5-1.4 2.9.3 1.4 1.4 2.3 2.5 2.1Zm10.8 0c1.1.2 2.2-.7 2.5-2.1.3-1.4-.3-2.7-1.4-2.9-1.1-.2-2.2.7-2.5 2.1-.3 1.4.3 2.7 1.4 2.9ZM-2.3 3.3c1.2 0 2-1.3 2-2.9S-1.1-2.5-2.3-2.5s-2 1.3-2 2.9.8 2.9 2 2.9Zm4.6 0c1.2 0 2-1.3 2-2.9S3.5-2.5 2.3-2.5s-2 1.3-2 2.9.8 2.9 2 2.9Z'/%3E%3C/svg%3E") center/contain no-repeat; }
+@keyframes pawwave { 0%, 60%, 100% { transform: rotate(0); } 10%, 30% { transform: rotate(16deg); } 20%, 40% { transform: rotate(-10deg); } }
+@media (min-width: 900px) { .home-hero h1 .hello-line { font-size: 30px; margin-bottom: 14px; } }
+@media (prefers-reduced-motion: reduce) { .home-hero h1 .hello-line::after { animation: none; } }
