@@ -213,7 +213,7 @@ export default function Explore() {
             <span className="btn btn-orange">Claim your listing <Icon name="arrow" color="#fff" size={18} /></span>
           </div>
         </Link>
-        <p className="dnote">Listings come from the official tourism sites for Pigeon Forge, Gatlinburg and Sevierville. Spot something out of date? Email hello@hollerdeals.com.</p>
+        <p className="dnote">Listings come from the official tourism sites for Pigeon Forge, Gatlinburg and Sevierville. Spot something out of date? Email support@hollerdeals.com.</p>
       </main>
       <SiteFooter />
       <TabBar active="explore" />

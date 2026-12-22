@@ -24,7 +24,7 @@ export default function Privacy() {
         <h2>Who we share it with</h2>
         <p>We don’t sell personal information. We use trusted service providers to host the site and store data (currently Vercel and Supabase). Businesses see claim and redemption totals for their own deals, not who you are.</p>
         <h2>Your choices</h2>
-        <p>You can clear your saved coupons at any time by clearing your browser’s site data. Business and partner contacts can ask us to update or delete their information by emailing hello@hollerdeals.com.</p>
+        <p>You can clear your saved coupons at any time by clearing your browser’s site data. Business and partner contacts can ask us to update or delete their information by emailing support@hollerdeals.com.</p>
         <h2>Changes</h2>
         <p>If we change this policy, we’ll update the date above.</p>
       </main>

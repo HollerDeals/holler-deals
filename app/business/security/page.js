@@ -143,7 +143,7 @@ export default function Security() {
 
         {error ? <div className="error" style={{ marginTop: 12 }}>{error}</div> : null}
 
-        <p className="sec-help">Lost your phone? Email <a href="mailto:hello@hollerdeals.com">hello@hollerdeals.com</a> and we’ll help you get back in.</p>
+        <p className="sec-help">Lost your phone? Email <a href="mailto:support@hollerdeals.com">support@hollerdeals.com</a> and we’ll help you get back in.</p>
       </div>
     </BizShell>
   );

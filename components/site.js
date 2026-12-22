@@ -59,7 +59,7 @@ export function SiteFooter() {
         <div>
           <h3>Rentals</h3>
           <Link href="/partners">Rental partner program</Link>
-          <a href="mailto:hello@hollerdeals.com">hello@hollerdeals.com</a>
+          <a href="mailto:support@hollerdeals.com">support@hollerdeals.com</a>
         </div>
       </div>
       <div className="wrap footer-base">

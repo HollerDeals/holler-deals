@@ -18,7 +18,7 @@ export default function Terms() {
         <h2>No warranties</h2>
         <p>Holler is provided as is. We do our best to keep deals accurate and the site running, but we can’t guarantee it. To the extent the law allows, Holler isn’t liable for a business’s products, services or failure to honor a deal.</p>
         <h2>Contact</h2>
-        <p>Questions? Email hello@hollerdeals.com.</p>
+        <p>Questions? Email support@hollerdeals.com.</p>
       </main>
       <SiteFooter />
     </div>

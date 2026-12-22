@@ -103,7 +103,7 @@ export default function Login() {
             {error ? <div className="error">{error}</div> : null}
             <button className="btn btn-orange" disabled={busy}>{busy ? 'Checking…' : 'Sign in'}</button>
           </form>
-          <p style={{ fontSize: 14, color: 'var(--muted)', margin: 0 }}>Lost your phone? Email <a href="mailto:hello@hollerdeals.com" style={{ fontWeight: 600 }}>hello@hollerdeals.com</a> and we’ll help you get back in.</p>
+          <p style={{ fontSize: 14, color: 'var(--muted)', margin: 0 }}>Lost your phone? Email <a href="mailto:support@hollerdeals.com" style={{ fontWeight: 600 }}>support@hollerdeals.com</a> and we’ll help you get back in.</p>
           <p style={{ fontSize: 14, margin: 0 }}><button type="button" className="link-sm" onClick={startOver} style={{ background: 'none', border: 0, padding: 0, cursor: 'pointer' }}>← Use a different account</button></p>
         </>
       ) : (
