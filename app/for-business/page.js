@@ -25,8 +25,23 @@ const FEATURES = [
   ['pin', 'Inside the cabins', 'Holler QR signs in local rentals put your deals in front of guests the moment they arrive.'],
 ];
 
+const PLANS = [
+  {
+    name: 'Trailhead', price: 99, for: 'Restaurants, shops and smaller attractions',
+    features: ['1 live deal at a time, as many as you like each month', 'Your photo on every deal', 'Dashboard and redeem screen', 'Monthly results report'],
+  },
+  {
+    name: 'Ridge', price: 139, popular: true, for: 'Most attractions, shows and busy restaurants',
+    features: ['Up to 3 live deals at once', 'Photo gallery and description', 'Scheduled and repeating deals', 'Listed ahead of businesses not on Holler', 'Results by hour and day'],
+  },
+  {
+    name: 'Summit', price: 249, for: 'Big attractions and businesses with more than one location',
+    features: ['Everything in Ridge', 'Unlimited live deals', 'Multiple locations and staff logins', 'Results by visitor type and where they found you', 'A monthly check-in call'],
+  },
+];
+
 const FAQ = [
-  ['What does it cost?', 'During the founding period, nothing. After that you pick one of three simple monthly plans, sized from a small shop to a big attraction, with a founding discount on your first year. No per-coupon fees, no contract, cancel any time.'],
+  ['What does it cost?', 'Plans are $99, $139 or $249 a month, or two months free when you pay yearly. Founding members pay nothing through April 30, 2027, then 40% off for their first year. No per-coupon fees, no contract, cancel any time.'],
   ['Do I need special equipment?', 'No. Your staff redeem coupons from any phone, tablet or computer with a web browser. There’s nothing to install.'],
   ['How do visitors find my deals?', 'Visitors browse and search Holler at hollerdeals.com, and guests in partner cabins and condos scan a Holler QR code when they arrive. Deals that end soon are shown first.'],
   ['What stops people from sharing a code?', 'Each code can only be redeemed once, and it only works at your business. The coupon screen shows a moving color band and a ticking clock, so staff can tell a live phone from a screenshot.'],
@@ -36,6 +51,7 @@ const FAQ = [
 
 export default function ForBusiness() {
   const [open, setOpen] = useState(0);
+  const [yearly, setYearly] = useState(false);
   return (
     <div className="site">
       <header className="page-hero biz-hero">
@@ -121,23 +137,47 @@ export default function ForBusiness() {
           </div>
         </section>
 
-        <section className="band-dark">
+        <section className="band-dark" id="pricing">
           <SkyScene height={140} />
-          <div className="wrap section pricing">
-            <div className="pricing-copy">
-              <div className="eyebrow light">Founding member offer</div>
-              <h2>Be one of the first, and pay nothing while we grow.</h2>
-              <p>We’re inviting a limited group of Pigeon Forge, Gatlinburg and Sevierville businesses to join first. Founding members get Holler free during the founding period and a founding discount on their first paid year.</p>
+          <div className="wrap section plans-wrap">
+            <div className="plans-head">
+              <div className="eyebrow light">Simple monthly plans</div>
+              <h2>Pick the plan that fits your business.</h2>
+              <p>No per-coupon fees, no contract, cancel any time. Every plan includes your dashboard, the redeem screen and a spot in partner cabins and condos.</p>
             </div>
-            <div className="price-card">
-              <div className="price-tag"><b>$0</b><span>Holler fees during the founding period</span></div>
-              <ul>
-                {['Unlimited flash deals', 'Your own dashboard and redeem screen', 'Placement in partner cabins and condos', 'Three simple monthly plans afterwards, no per-coupon fees', 'Founding discount on your first paid year', 'No contract, cancel any time'].map((t) => (
-                  <li key={t}><Icon name="check" size={16} width={2.6} color="#6D28D9" />{t}</li>
-                ))}
-              </ul>
-              <Link href="/business/signup" className="btn btn-orange" style={{ width: '100%' }}>Claim a founding spot</Link>
+
+            <div className="founding-banner">
+              <span className="fb-badge">Founding offer</span>
+              <span><b>Free through April 30, 2027, then 40% off your first year.</b> Only 15 founding spots.</span>
+              <Link href="/business/signup" className="fb-link">Claim a spot →</Link>
             </div>
+
+            <div className="billing-toggle" role="group" aria-label="Billing">
+              <button type="button" className={!yearly ? 'on' : ''} onClick={() => setYearly(false)}>Monthly</button>
+              <button type="button" className={yearly ? 'on' : ''} onClick={() => setYearly(true)}>Yearly <span>2 months free</span></button>
+            </div>
+
+            <div className="plans">
+              {PLANS.map((p) => (
+                <div key={p.name} className={`plan ${p.popular ? 'popular' : ''}`}>
+                  {p.popular ? <div className="plan-flag">Most popular</div> : null}
+                  <div className="plan-name">{p.name}</div>
+                  <div className="plan-for">{p.for}</div>
+                  <div className="plan-price">
+                    <b>${yearly ? (p.price * 10).toLocaleString() : p.price}</b>
+                    <span>{yearly ? '/year' : '/month'}</span>
+                  </div>
+                  <div className="plan-founding">Founding members: ${Math.round(p.price * 0.6)}/mo your first year</div>
+                  <ul>
+                    {p.features.map((t) => (
+                      <li key={t}><Icon name="check" size={16} width={2.6} color="#6D28D9" />{t}</li>
+                    ))}
+                  </ul>
+                  <Link href="/business/signup" className={`btn ${p.popular ? 'btn-orange' : 'btn-ghost-dark'}`} style={{ width: '100%' }}>Start free</Link>
+                </div>
+              ))}
+            </div>
+            <p className="plans-note">Founding members pay nothing until April 30, 2027. A few Ridge and Summit tools are rolling out during the founding period.</p>
           </div>
         </section>
 
