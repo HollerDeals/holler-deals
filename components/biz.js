@@ -15,6 +15,15 @@ export function useAccount({ requireBusiness = true } = {}) {
     async function load() {
       const { data: { session } } = await supabase.auth.getSession();
       if (!session) { router.replace('/business/login'); return; }
+
+      // Two-step sign-in: accounts with an authenticator app must enter a code before anything loads.
+      let mfaOn = false;
+      try {
+        const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+        if (aal?.nextLevel === 'aal2' && aal?.currentLevel !== 'aal2') { router.replace('/business/login?step=code'); return; }
+        mfaOn = aal?.nextLevel === 'aal2';
+      } catch { /* if the check itself fails, the database rules still protect business data */ }
+
       let { data: profile } = await supabase.from('profiles').select('*').eq('id', session.user.id).maybeSingle();
 
       // Finish a sign-up that had to wait for email confirmation.
@@ -34,8 +43,12 @@ export function useAccount({ requireBusiness = true } = {}) {
         ({ data: business } = await supabase.from('businesses').select('*').eq('id', profile.business_id).maybeSingle());
       }
       if (cancelled) return;
+      // Admins must turn on two-step sign-in before using the console.
+      if (profile?.role === 'admin' && !mfaOn && !window.location.pathname.startsWith('/business/security')) {
+        router.replace('/business/security?required=1'); return;
+      }
       if (requireBusiness && !business && profile?.role !== 'admin') { router.replace('/business/signup?step=business'); return; }
-      setState({ loading: false, user: session.user, profile, business });
+      setState({ loading: false, user: session.user, profile, business, mfaOn });
     }
     load();
     return () => { cancelled = true; };
@@ -60,11 +73,13 @@ export function BizShell({ children, business, admin = false }) {
         ['/admin/partners', 'pin', 'Rental partners'],
         ['/admin/coupons', 'scan', 'Coupons'],
         ['/admin/accounts', 'users', 'Accounts'],
+        ['/business/security', 'shield', 'Sign-in security'],
       ]
     : [
         ['/business', 'grid', 'Dashboard'],
         ['/business/deals/new', 'bolt', 'New flash deal'],
         ['/business/redeem', 'scan', 'Redeem coupons'],
+        ['/business/security', 'shield', 'Sign-in security'],
       ];
 
   async function signOut() {

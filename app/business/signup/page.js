@@ -71,7 +71,7 @@ function Signup() {
         </div>
         <div style={{ background: 'rgba(255,255,255,.1)', borderRadius: 18, padding: 20, maxWidth: 480, display: 'flex', flexDirection: 'column', gap: 12 }}>
           <div style={{ fontSize: 12, fontWeight: 700, letterSpacing: '.6px', color: '#F5C9AE' }}>FOUNDING MEMBER OFFER</div>
-          {['No Holler fees during the founding period', 'Then one flat monthly plan at a founding rate, locked in', 'No contract. Cancel any time.'].map((t) => (
+          {['No Holler fees during the founding period', 'Then a simple monthly plan, with a founding discount on your first year', 'No contract. Cancel any time.'].map((t) => (
             <div key={t} style={{ display: 'flex', gap: 10, fontSize: 15 }}><Icon name="check" color="#F59E6B" width={2.6} />{t}</div>
           ))}
         </div>

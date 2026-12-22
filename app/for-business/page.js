@@ -7,7 +7,7 @@ import { SiteFooter, TopNav } from '@/components/site';
 import { Mascot } from '@/components/mascot';
 
 const COMPARE = [
-  ['What it costs', 'Pay up front for an ad, whether it brings anyone in or not', 'One flat monthly plan, no per-coupon fees, cancel any time. Founding members pay nothing to start.'],
+  ['What it costs', 'Pay up front for an ad, whether it brings anyone in or not', 'Simple monthly plans for any size business, no per-coupon fees, cancel any time. Founding members pay nothing to start.'],
   ['Changing your offer', 'Printed months ahead. Stuck with it all season.', 'Post, change or end a deal in 30 seconds, any time of day'],
   ['Who sees it', 'Whoever happens to grab a booklet', 'Visitors searching on their phones for something to do right now'],
   ['Filling a slow hour', 'Not possible', 'Flash deals go live in minutes, then end when you’re full'],
@@ -25,7 +25,7 @@ const FEATURES = [
 ];
 
 const FAQ = [
-  ['What does it cost?', 'During the founding period, nothing. After that it’s one simple monthly plan, at a founding rate locked in for you. No per-coupon fees, no contract, cancel any time.'],
+  ['What does it cost?', 'During the founding period, nothing. After that you pick one of three simple monthly plans, sized from a small shop to a big attraction, with a founding discount on your first year. No per-coupon fees, no contract, cancel any time.'],
   ['Do I need special equipment?', 'No. Your staff redeem coupons from any phone, tablet or computer with a web browser. There’s nothing to install.'],
   ['How do visitors find my deals?', 'Visitors browse and search Holler at hollerdeals.com, and guests in partner cabins and condos scan a Holler QR code when they arrive. Deals that end soon are shown first.'],
   ['What stops people from sharing a code?', 'Each code can only be redeemed once, and it only works at your business. The coupon screen shows a moving color band and a ticking clock, so staff can tell a live phone from a screenshot.'],
@@ -126,12 +126,12 @@ export default function ForBusiness() {
             <div className="pricing-copy">
               <div className="eyebrow light">Founding member offer</div>
               <h2>Be one of the first, and pay nothing while we grow.</h2>
-              <p>We’re inviting a limited group of Pigeon Forge, Gatlinburg and Sevierville businesses to join first. Founding members get Holler free during the founding period and a lower rate, locked in, after that.</p>
+              <p>We’re inviting a limited group of Pigeon Forge, Gatlinburg and Sevierville businesses to join first. Founding members get Holler free during the founding period and a founding discount on their first paid year.</p>
             </div>
             <div className="price-card">
               <div className="price-tag"><b>$0</b><span>Holler fees during the founding period</span></div>
               <ul>
-                {['Unlimited flash deals', 'Your own dashboard and redeem screen', 'Placement in partner cabins and condos', 'One flat monthly plan afterwards, no per-coupon fees', 'Founding rate locked in for you', 'No contract, cancel any time'].map((t) => (
+                {['Unlimited flash deals', 'Your own dashboard and redeem screen', 'Placement in partner cabins and condos', 'Three simple monthly plans afterwards, no per-coupon fees', 'Founding discount on your first paid year', 'No contract, cancel any time'].map((t) => (
                   <li key={t}><Icon name="check" size={16} width={2.6} color="#6D28D9" />{t}</li>
                 ))}
               </ul>

@@ -48,6 +48,14 @@ export default function Dashboard() {
         <Link href="/business/deals/new" className="btn btn-orange btn-sm" style={{ height: 48 }}><Icon name="plus" color="#fff" width={2.4} size={18} />Post a flash deal</Link>
       </div>
 
+      {!acct.mfaOn ? (
+        <Link href="/business/security" className="sec-nudge">
+          <Icon name="shield" size={20} />
+          <span><b>Protect your account.</b> Turn on two-step sign-in so nobody can get in with just your password.</span>
+          <span className="sec-nudge-go">Set up →</span>
+        </Link>
+      ) : null}
+
       <div className="kpis">
         <div className="kpi"><span className="kpi-icon" style={{ background: '#FDE6EE' }}><Icon name="bolt" size={18} color="#D81F5C" /></span><span>Live deals</span><b>{liveDeals.length}</b></div>
         <div className="kpi"><span className="kpi-icon" style={{ background: '#EFE7FD' }}><Icon name="tag" size={18} color="#6D28D9" /></span><span>Coupons claimed</span><b>{data.claims.length}</b></div>
