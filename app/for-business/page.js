@@ -11,7 +11,8 @@ const COMPARE = [
   ['Changing your offer', 'Printed months ahead. Stuck with it all season.', 'Post, change or end a deal in 30 seconds, any time of day'],
   ['Who sees it', 'Whoever happens to grab a booklet', 'Visitors searching on their phones for something to do right now'],
   ['Filling a slow hour', 'Not possible', 'Flash deals go live in minutes, then end when you’re full'],
-  ['Knowing what worked', 'No idea', 'Every claim and redemption, counted on your dashboard'],
+  ['For your visitors', 'Drive around collecting books, then lose them in the car', 'Always on the phone already in their pocket'],
+  ['Knowing what worked', 'Hard to track, mostly guesswork', 'Every claim and redemption, counted on your dashboard'],
   ['Copied coupons', 'Photocopies and screenshots work fine', 'Single-use codes and a live coupon screen that can’t be faked'],
 ];
 
