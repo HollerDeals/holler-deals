@@ -22,7 +22,7 @@ const FEATURES = [
   ['shield', 'Fraud-proof codes', 'Every code works once. A live, ticking coupon screen beats screenshots.'],
   ['scan', 'Redeem in seconds', 'Staff type the 4-character code on any phone or tablet. No new hardware.'],
   ['grid', 'Live dashboard', 'See claims, redemptions and sales from Holler as they happen.'],
-  ['pin', 'Inside the cabins', 'Holler QR signs in local rentals put your deals in front of guests the moment they arrive.'],
+  ['pin', 'Visitors already in town', 'Holler reaches travelers the moment they arrive in the Smokies, while they’re deciding what to do today.'],
 ];
 
 const PLANS = [
@@ -43,7 +43,7 @@ const PLANS = [
 const FAQ = [
   ['What does it cost?', 'Plans are $99, $139 or $249 a month, or two months free when you pay yearly. Founding members pay nothing through April 30, 2027, then 40% off for their first year. No per-coupon fees, no contract, cancel any time.'],
   ['Do I need special equipment?', 'No. Your staff redeem coupons from any phone, tablet or computer with a web browser. There’s nothing to install.'],
-  ['How do visitors find my deals?', 'Visitors browse and search Holler at hollerdeals.com, and guests in partner cabins and condos scan a Holler QR code when they arrive. Deals that end soon are shown first.'],
+  ['How do visitors find my deals?', 'We’ve built a growing network of travelers who are in Pigeon Forge, Gatlinburg and Sevierville right now and looking for something to do. They browse Holler on their phones, and your live deals show up the moment you post them, with deals that end soon shown first.'],
   ['What stops people from sharing a code?', 'Each code can only be redeemed once, and it only works at your business. The coupon screen shows a moving color band and a ticking clock, so staff can tell a live phone from a screenshot.'],
   ['How quickly do deals go live?', 'Holler reviews every new deal to keep quality high, usually within minutes during the day. Once approved, it’s live instantly.'],
   ['Can I stop a deal early?', 'Any time, with one tap from your dashboard.'],
@@ -143,7 +143,7 @@ export default function ForBusiness() {
             <div className="plans-head">
               <div className="eyebrow light">Simple monthly plans</div>
               <h2>Pick the plan that fits your business.</h2>
-              <p>No per-coupon fees, no contract, cancel any time. Every plan includes your dashboard, the redeem screen and a spot in partner cabins and condos.</p>
+              <p>No per-coupon fees, no contract, cancel any time. Every plan includes your dashboard, the redeem screen and a spot in front of Holler’s network of visitors in town.</p>
             </div>
 
             <div className="founding-banner">
