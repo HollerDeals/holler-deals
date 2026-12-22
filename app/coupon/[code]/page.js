@@ -48,7 +48,8 @@ export default function CouponPage() {
   const { code } = useParams();
   const [claim, setClaim] = useState(undefined);
   const [qr, setQr] = useState('');
-  const [party, setParty] = useState(false);
+  const [party, setParty] = useState(false); // confetti, only for the first few seconds
+  const [fresh, setFresh] = useState(false); // just claimed: the cheering bear stays for this visit
 
   useEffect(() => {
     supabase.rpc('my_claims', { p_visitor_token: visitorToken() }).then(({ data }) => {
@@ -56,13 +57,26 @@ export default function CouponPage() {
     });
     if (new URLSearchParams(window.location.search).get('new') === '1') {
       setParty(true);
+      setFresh(true);
       window.history.replaceState(null, '', window.location.pathname);
       setTimeout(() => setParty(false), 4500);
     }
     QRCode.toDataURL(String(code), { margin: 0, width: 360, color: { dark: '#15231B', light: '#ffffff' } }).then(setQr);
   }, [code]);
 
-  if (claim === undefined) return <div className="phone"><div className="empty">Loading your coupon…</div></div>;
+  // Show the coupon only once the code and its QR are both ready, so nothing pops in or shifts afterwards.
+  if (claim === undefined || (claim && !qr)) {
+    return (
+      <div className="phone">
+        <div className="ticket-page">
+          <SkyScene height={150} />
+          <div style={{ textAlign: 'center', marginTop: 120 }}>
+            <div style={{ fontSize: 15, color: 'rgba(255,255,255,.85)' }}>Getting your coupon…</div>
+          </div>
+        </div>
+      </div>
+    );
+  }
   if (claim === null) {
     return <div className="phone"><div className="empty"><b>Coupon not found on this phone</b><Link href="/saved">See your saved deals</Link></div></div>;
   }
@@ -70,8 +84,8 @@ export default function CouponPage() {
 
   return (
     <div className="phone">
+      {party && !redeemed ? <Confetti /> : null}
       <div className="ticket-page">
-        {party && !redeemed ? <Confetti /> : null}
         <SkyScene height={150} />
         <div style={{ alignSelf: 'stretch', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <Link href="/" aria-label="Back to deals" style={{ width: 44, height: 44, borderRadius: '50%', background: 'rgba(255,255,255,.14)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
@@ -81,11 +95,11 @@ export default function CouponPage() {
           <span style={{ width: 44 }} />
         </div>
         <div style={{ textAlign: 'center' }}>
-          {!redeemed ? <Mascot pose={party ? 'cheer' : 'wave'} size={party ? 132 : 104} eager className={party ? 'mascot-jump' : ''} style={{ display: 'block', margin: '0 auto 4px' }} /> : null}
+          {!redeemed ? <Mascot pose={fresh ? 'cheer' : 'wave'} size={120} eager className={fresh ? 'mascot-jump' : ''} style={{ display: 'block', margin: '0 auto 4px' }} /> : null}
           <h1 style={{ fontSize: 30, letterSpacing: '-.5px' }}>{redeemed ? 'Coupon used' : 'You’re all set!'}</h1>
           <div style={{ fontSize: 14, color: 'rgba(255,255,255,.78)', marginTop: 6 }}>{redeemed ? 'Thanks for using Holler' : 'Show this screen at the counter'}</div>
         </div>
-        <div className={`ticket ${party ? 'ticket-pop' : ''}`} style={{ opacity: redeemed ? 0.75 : 1 }}>
+        <div className={`ticket ${fresh ? 'ticket-pop' : ''}`} style={{ opacity: redeemed ? 0.75 : 1 }}>
           {redeemed ? <div className="used-strip">USED {formatTime(claim.redeemed_at).toUpperCase()}</div> : <LiveStrip />}
           <div className="ticket-top">
             <div style={{ textAlign: 'center' }}>
@@ -93,7 +107,7 @@ export default function CouponPage() {
               <div style={{ fontFamily: 'var(--display)', fontWeight: 700, fontSize: 21, marginTop: 3, letterSpacing: '-.3px' }}>{claim.title}</div>
             </div>
             <div className="qr-frame" style={{ filter: redeemed ? 'grayscale(1)' : 'none' }}>
-              {qr ? <img src={qr} alt={`QR code for coupon ${claim.code}`} width={168} height={168} style={{ display: 'block' }} /> : <div style={{ width: 168, height: 168 }} />}
+              <img src={qr} alt={`QR code for coupon ${claim.code}`} width={168} height={168} style={{ display: 'block' }} />
             </div>
             <div className="code" style={{ textDecoration: redeemed ? 'line-through' : 'none' }}>{claim.code}</div>
           </div>
