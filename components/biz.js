@@ -79,6 +79,7 @@ export function BizShell({ children, business, admin = false }) {
         ['/business', 'grid', 'Dashboard'],
         ['/business/deals/new', 'bolt', 'New flash deal'],
         ['/business/redeem', 'scan', 'Redeem coupons'],
+        ['/business/staff', 'users', 'Staff'],
         ['/business/security', 'shield', 'Sign-in security'],
       ];
 
