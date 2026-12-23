@@ -4,6 +4,7 @@ import QRCode from 'qrcode';
 import { supabase } from '@/lib/supabase';
 import { formatTime } from '@/lib/util';
 import { BizShell, Loading, useAccount } from '@/components/biz';
+import Link from 'next/link';
 import { Icon } from '@/components/ui';
 
 const randomPin = () => String(Math.floor(1000 + Math.random() * 9000));
@@ -112,7 +113,7 @@ export default function Staff() {
                   <li key={s.id}>
                     <span className="staff-av" aria-hidden="true">{s.name.slice(0, 1).toUpperCase()}</span>
                     <div className="staff-who">
-                      <b>{s.name}</b>
+                      <b><Link href={`/business/redemptions?who=${s.id}`} className="staff-name-link">{s.name}</Link></b>
                       <small>{Number(s.redemptions)} {Number(s.redemptions) === 1 ? 'coupon' : 'coupons'} redeemed{s.last_used_at ? ` · last used ${formatTime(s.last_used_at)}` : ' · not used yet'}</small>
                     </div>
                     {editing === s.id ? (

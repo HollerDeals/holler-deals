@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { supabase } from '@/lib/supabase';
 import { money, formatTime } from '@/lib/util';
 import { BizShell, Loading, useAccount } from '@/components/biz';
+import Link from 'next/link';
 import { Icon } from '@/components/ui';
 
 export default function Redeem() {
@@ -50,6 +51,7 @@ export default function Redeem() {
           <button className="btn btn-green" disabled={busy || code.length < 4}>{busy && !found ? 'Checking…' : 'Check code'}</button>
         </form>
         {msg ? <div className={msg.type}>{msg.text}</div> : null}
+        <Link href="/business/redemptions" className="linkbtn" style={{ alignSelf: 'flex-start' }}>See who redeemed what →</Link>
         {found ? (
           <div className="card" style={{ border: `2px solid ${found.is_valid ? 'var(--green)' : '#9B1C1C'}`, padding: 0, overflow: 'hidden' }}>
             <div style={{ padding: '12px 16px', background: found.is_valid ? 'var(--mint)' : '#FDE8E8', color: found.is_valid ? 'var(--green)' : '#9B1C1C', fontWeight: 700, display: 'flex', gap: 10, alignItems: 'center' }}>
