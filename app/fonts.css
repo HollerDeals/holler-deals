@@ -1,0 +1,15 @@
+/* Self-hosted fonts (latin), so text draws without waiting on Google Fonts */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url(/fonts/inter.woff2) format('woff2-variations'), url(/fonts/inter.woff2) format('woff2');
+}
+@font-face {
+  font-family: 'Bricolage Grotesque';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 800;
+  src: url(/fonts/bricolage.woff2) format('woff2-variations'), url(/fonts/bricolage.woff2) format('woff2');
+}

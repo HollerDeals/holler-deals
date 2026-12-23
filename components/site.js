@@ -44,20 +44,20 @@ export function SiteFooter() {
           <p>Live deals from the best attractions, restaurants and shows in the Great Smoky Mountains. No coupon books, no printing, nothing to download.</p>
         </div>
         <div>
-          <h3>Visitors</h3>
+          <h2>Visitors</h2>
           <Link href="/">Today’s deals</Link>
           <Link href="/saved">My coupons</Link>
           <Link href="/explore">Explore the Smokies</Link>
           <Link href="/welcome">How Holler works</Link>
         </div>
         <div>
-          <h3>Businesses</h3>
+          <h2>Businesses</h2>
           <Link href="/for-business">Why Holler</Link>
           <Link href="/business/signup">Become a founding member</Link>
           <Link href="/business/login">Business sign in</Link>
         </div>
         <div>
-          <h3>Rentals</h3>
+          <h2>Rentals</h2>
           <Link href="/partners">Rental partner program</Link>
           <a href="mailto:support@hollerdeals.com">support@hollerdeals.com</a>
         </div>

@@ -134,7 +134,7 @@
 .how2-grid li:nth-child(3) .how2-i { background: linear-gradient(135deg, #14B8A6, #2563EB); box-shadow: 0 8px 18px rgba(37,99,235,.2); }
 .how2-grid b { font-family: var(--display); font-size: 17.5px; letter-spacing: -.3px; }
 .how2-grid p { margin: 0; font-size: 14px; line-height: 1.45; color: var(--muted); }
-.how2-n { position: absolute; right: 18px; top: 16px; font-family: var(--display); font-weight: 800; font-size: 13px; color: #B9B6AC; letter-spacing: .5px; }
+.how2-n { position: absolute; right: 18px; top: 16px; font-family: var(--display); font-weight: 800; font-size: 13px; color: #77746B; letter-spacing: .5px; }
 
 /* Tablet */
 @media (min-width: 720px) {
@@ -280,7 +280,7 @@
 .step3:nth-child(2) .step3-n { background: linear-gradient(135deg, #8B5CF6, #D9338A); }
 .step3:nth-child(3) .step3-n { background: linear-gradient(135deg, #14B8A6, #2563EB); }
 .tent-foot { color: #D81F5C; }
-.eyebrow:not(.light) { color: #D81F5C; }
+.eyebrow:not(.light) { color: #BE1850; }
 
 /* ===== Brand header ===== */
 .brand { gap: 11px; }
@@ -557,3 +557,9 @@
 .plans-head h2 { font-size: clamp(28px, 4vw, 42px); line-height: 1.1; }
 .plans-note { color: #fff; text-shadow: 0 1px 6px rgba(40,20,50,.6); }
 @media (max-width: 900px) { .plans { gap: 30px; } }
+.dm-kpis .dm-hero small { color: rgba(255,255,255,.88) !important; }
+/* readability and tap-target fixes (Dec 23) */
+.hp-float .mini-badge, .hp-float .mini-badge small { color: #fff !important; }
+.topnav-links a { display: inline-flex; align-items: center; min-height: 32px; }
+.towns button { min-height: 34px !important; }
+.dm-deal .mini-badge small { color: #fff; font-size: 9px; }
