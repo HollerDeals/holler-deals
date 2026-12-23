@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation';
 
 const REVEAL = [
   '.shead', '.section-head', '.how2-grid > li', '.steps3 > *', '.features > *', '.plan', '.faq-item',
-  '.final-cta', '.biz-band', '.compare', '.stat-band > *', '.founding-banner', '.paw-trail',
+  '.final-cta', '.biz-band', '.slow-timeline > li', '.moment', '.proof-band > div', '.compare', '.stat-band > *', '.founding-banner', '.paw-trail',
 ].join(',');
 
 const SPOT = '.how2-grid > li, .feature, .step3, .plan, .final-cta, .stat-band > div, .fcard';

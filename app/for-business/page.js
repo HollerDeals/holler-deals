@@ -16,6 +16,28 @@ const COMPARE = [
   ['Copied coupons', 'Photocopies and screenshots work fine', 'Single-use codes and a live coupon screen that can’t be faked'],
 ];
 
+const TIMELINE = [
+  ['2:00 PM', 'It’s dead in here', 'A quiet Tuesday. Rides are running, tables are set, nobody’s coming in.', 'clock'],
+  ['2:01 PM', 'Post a deal', '“$10 off for the next 2 hours, 25 coupons.” About 30 seconds from your phone.', 'bolt'],
+  ['2:02 PM', 'Visitors see it', 'Travelers already in town, deciding what to do next, find it on Holler.', 'pin'],
+  ['2:20 PM', 'They walk in', 'They show the live coupon. Staff type the code and charge the deal price.', 'scan'],
+  ['4:00 PM', 'It ends itself', 'The deal closes on time or when coupons run out. You see every visitor it brought.', 'check'],
+];
+
+const SLOW_MOMENTS = [
+  ['Rain rolls in', 'Outdoor plans are off and visitors are hunting for something indoors. Post a deal and catch them while they’re deciding.', 'Mini golf, arcades, shows, museums'],
+  ['The mid-week lull', 'Tuesday to Thursday afternoons are quiet across the Parkway. A 2-hour deal fills the gap.', 'Attractions, go-karts, fudge and gift shops'],
+  ['Between the rushes', 'Lunch is over, dinner hasn’t started. Fill the 2 to 5 PM dip without changing your menu.', 'Restaurants, pancake houses, cafés'],
+  ['Empty seats tonight', 'Unsold seats for the 7 PM show? Post a deal at 4 and fill them before curtain.', 'Dinner shows, theaters, tours'],
+];
+
+const PROOF = [
+  ['85%', 'of leisure travelers choose activities after they arrive', 'Think with Google'],
+  ['11.5M', 'visits to Great Smoky Mountains National Park in 2025', 'National Park Service'],
+  ['Up to 10×', 'higher redemption for phone coupons than printed inserts', 'Industry coupon data'],
+  ['30 sec', 'to post a deal from your phone, any time of day', 'Holler'],
+];
+
 const FEATURES = [
   ['bolt', 'Flash deals', 'Rain rolled in? Afternoon dead? Post a 2-hour deal and fill the gap.'],
   ['tag', 'You set the limit', 'Choose exactly how many coupons. When they’re gone, the deal closes itself.'],
@@ -42,6 +64,7 @@ const PLANS = [
 
 const FAQ = [
   ['What does it cost?', 'Plans are $99, $139 or $249 a month, or two months free when you pay yearly. Founding members pay nothing through April 30, 2027, then 40% off for their first year. No per-coupon fees, no contract, cancel any time.'],
+  ['What if I’m slow right now?', 'Post a deal from your phone and set it to run for the next hour or two. Visitors browsing Holler see it as soon as it’s live, with deals ending soon shown first. When the coupons run out or the time is up, it closes on its own.'],
   ['Do I need special equipment?', 'No. Your staff redeem coupons from any phone, tablet or computer with a web browser. There’s nothing to install.'],
   ['How do visitors find my deals?', 'We’ve built a growing network of travelers who are in Pigeon Forge, Gatlinburg and Sevierville right now and looking for something to do. They browse Holler on their phones, and your live deals show up the moment you post them, with deals that end soon shown first.'],
   ['What stops people from sharing a code?', 'Each code can only be redeemed once, and it only works at your business. The coupon screen shows a moving color band and a ticking clock, so staff can tell a live phone from a screenshot.'],
@@ -61,7 +84,7 @@ export default function ForBusiness() {
           <div className="biz-hero-copy">
             <div className="eyebrow light">For Smoky Mountain businesses</div>
             <h1>Fill your slow hours with visitors already in town.</h1>
-            <p>Holler puts your best offers in front of tourists the moment they’re deciding what to do. Post a flash deal in 30 seconds, and see exactly how many visitors it brings in.</p>
+            <p>When it’s slow, post a deal from your phone and visitors already in town see it in minutes. Every coupon is digital, counted and can’t be copied, so you see exactly who it brought in.</p>
             <div className="cta-row">
               <Link href="/business/signup" className="btn btn-orange">Become a founding member <Icon name="arrow" color="#fff" size={18} /></Link>
               <Link href="/business/login" className="btn btn-glass">Business sign in</Link>
@@ -89,6 +112,43 @@ export default function ForBusiness() {
       </header>
 
       <main className="biz-main">
+        <section className="slow-band">
+          <div className="wrap section">
+            <div className="section-head light">
+              <div className="eyebrow light">Your slowest hour</div>
+              <h2>Empty at 2. Busy by 3.</h2>
+              <p>Coupon books and billboards can’t react to a slow afternoon. Holler can. Here’s what a quiet Tuesday looks like with a flash deal.</p>
+            </div>
+            <ol className="slow-timeline">
+              {TIMELINE.map(([time, title, text, icon], i) => (
+                <li key={time} className={i === 0 ? 'is-slow' : i === TIMELINE.length - 1 ? 'is-done' : ''}>
+                  <span className="st-dot"><Icon name={icon} size={18} color="#fff" width={2.3} /></span>
+                  <time>{time}</time>
+                  <b>{title}</b>
+                  <p>{text}</p>
+                </li>
+              ))}
+            </ol>
+            <p className="slow-note">An example afternoon. Your results show up live on your dashboard, so you’ll know exactly what each deal brought in.</p>
+          </div>
+        </section>
+
+        <section className="wrap section">
+          <div className="section-head">
+            <div className="eyebrow">Made for slow moments</div>
+            <h2>Every business has a dead hour. Now you can do something about it.</h2>
+          </div>
+          <div className="moments">
+            {SLOW_MOMENTS.map(([t, d, who], i) => (
+              <div key={t} className={`moment m${i}`}>
+                <b>{t}</b>
+                <p>{d}</p>
+                <small>{who}</small>
+              </div>
+            ))}
+          </div>
+        </section>
+
         <section className="wrap section">
           <div className="section-head">
             <div className="eyebrow">Why Holler</div>
@@ -107,11 +167,25 @@ export default function ForBusiness() {
           </div>
         </section>
 
+        <section className="wrap section proof-wrap">
+          <div className="section-head">
+            <div className="eyebrow">Why digital wins</div>
+            <h2>Visitors decide on their phones, after they arrive.</h2>
+            <p>That’s the moment a printed coupon book can’t reach, and exactly when Holler shows up.</p>
+          </div>
+          <div className="proof-band">
+            {PROOF.map(([n, label, src]) => (
+              <div key={label}><b>{n}</b><span>{label}</span><small>{src}</small></div>
+            ))}
+          </div>
+        </section>
+
         <section className="band-light">
           <div className="wrap section">
             <div className="section-head">
               <div className="eyebrow">How it works</div>
               <h2>From slow to busy in three steps</h2>
+              <p>No new hardware, no printing, nothing for visitors to download.</p>
             </div>
             <div className="steps3">
               {[
