@@ -1,0 +1,137 @@
+/* Premium finish layer (Dec 23). Loaded last, so it refines everything above it. */
+
+/* ---------- Type: tighter, more confident headings ---------- */
+.shead h2, .section-head h2 { font-size: clamp(30px, 3.6vw, 50px); letter-spacing: -0.035em; line-height: 1.02; text-wrap: balance; }
+.shead p, .section-head p { text-wrap: pretty; }
+.home-hero h1, .biz-hero h1 { text-wrap: balance; }
+@media (min-width: 900px) {
+  .home-hero h1 { letter-spacing: -0.045em; }
+  .biz-hero h1 { letter-spacing: -0.04em; }
+}
+.eyebrow:not(.light) { display: inline-flex; align-items: center; gap: 10px; letter-spacing: .14em; }
+.eyebrow:not(.light)::before { content: ''; width: 22px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, #FF9B6A, #D81F5C); }
+
+/* The gradient word in the hero slowly catches the light */
+.home-hero h1 em {
+  background-image: linear-gradient(100deg, #FFD9A0 0%, #FF9B6A 30%, #FF6F8E 50%, #FFD9A0 70%, #FF9B6A 100%) !important;
+  background-size: 220% 100% !important;
+  animation: em-sheen 9s ease-in-out infinite;
+}
+@keyframes em-sheen { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+
+/* ---------- Film grain over the skies, for a richer, printed feel ---------- */
+.home-hero::after, .page-hero::after, .biz-band::after {
+  content: ''; position: absolute; inset: 0; z-index: 2; pointer-events: none; opacity: .16; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Soft glow where the hero meets the page, instead of a hard edge */
+.home-hero + * { position: relative; }
+.home-hero { box-shadow: 0 30px 60px -30px rgba(40, 26, 54, .45); }
+
+/* ---------- Glass nav: a touch more depth ---------- */
+.topnav-inner { backdrop-filter: blur(18px) saturate(1.4); -webkit-backdrop-filter: blur(18px) saturate(1.4); box-shadow: 0 10px 30px -12px rgba(10, 5, 30, .35), inset 0 1px 0 rgba(255,255,255,.14); }
+
+/* ---------- Buttons: lit from above, lift on hover ---------- */
+.btn { transition: transform .25s cubic-bezier(.2,.8,.2,1), box-shadow .25s ease, filter .2s ease; }
+.btn-orange, .btn-hot { position: relative; overflow: hidden; isolation: isolate; }
+.btn-orange::after, .btn-hot::after {
+  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(115deg, transparent 30%, rgba(255,255,255,.38) 48%, transparent 66%);
+  transform: translateX(-120%); transition: transform .8s cubic-bezier(.2,.8,.2,1);
+}
+@media (hover: hover) {
+  .btn:hover { transform: translateY(-2px); }
+  .btn-orange:hover::after, .btn-hot:hover::after { transform: translateX(120%); }
+  .btn-orange:hover, .btn-hot:hover { box-shadow: 0 18px 40px -12px rgba(216, 31, 92, .6), inset 0 1px 0 rgba(255,255,255,.25) !important; }
+}
+.btn:active { transform: translateY(0) scale(.98); }
+
+/* ---------- Cards: layered shadows, a hairline, and light under the cursor ---------- */
+.how2-grid > li, .feature, .step3, .plan, .final-cta, .faq-item, .stat-band > div {
+  box-shadow: 0 1px 1px rgba(21,35,27,.04), 0 4px 10px -2px rgba(21,35,27,.05), 0 18px 40px -18px rgba(21,35,27,.16);
+  transition: transform .45s cubic-bezier(.2,.8,.2,1), box-shadow .45s ease;
+}
+.how2-grid > li, .feature, .step3, .final-cta, .stat-band > div { position: relative; overflow: hidden; isolation: isolate; }
+.how2-grid > li::before, .feature::before, .step3::before, .final-cta::before, .stat-band > div::before, .plan::before {
+  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: 0; transition: opacity .35s ease;
+  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 0%), rgba(255, 155, 106, .14), rgba(216, 31, 92, .06) 40%, transparent 70%);
+}
+.plan { isolation: isolate; }
+.plan::before { border-radius: inherit; z-index: 0; }
+.plan > :not(.plan-flag) { position: relative; z-index: 1; }
+.plan > .plan-flag { z-index: 2; }
+@media (hover: hover) {
+  .how2-grid > li:hover, .feature:hover, .step3:hover, .stat-band > div:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 1px 1px rgba(21,35,27,.04), 0 8px 18px -4px rgba(21,35,27,.08), 0 30px 60px -24px rgba(21,35,27,.28);
+  }
+  .plan:hover { transform: translateY(-6px); }
+  .how2-grid > li:hover::before, .feature:hover::before, .step3:hover::before, .final-cta:hover::before, .stat-band > div:hover::before, .plan:hover::before { opacity: 1; }
+}
+
+/* Deal cards: a glint passes over the art on hover */
+.fcard { transition: transform .45s cubic-bezier(.2,.8,.2,1), box-shadow .45s ease; }
+.fcard .art { position: relative; overflow: hidden; }
+.fcard .art::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 3;
+  background: linear-gradient(115deg, transparent 35%, rgba(255,255,255,.32) 50%, transparent 65%);
+  transform: translateX(-130%); transition: transform 1s cubic-bezier(.2,.8,.2,1);
+}
+@media (hover: hover) {
+  .fcard:hover { transform: translateY(-5px); box-shadow: 0 30px 60px -24px rgba(40, 20, 60, .35); }
+  .fcard:hover .art::after { transform: translateX(130%); }
+}
+
+/* ---------- Stats band (home) ---------- */
+.stat-band, .home-main .stat-band { display: grid !important; grid-template-columns: repeat(2, 1fr); gap: 12px; margin: 40px 0 8px; }
+.stat-band > div { background: #fff; border-radius: 22px; padding: 22px 20px 20px; border: 1px solid rgba(21,35,27,.06); display: flex; flex-direction: column; gap: 4px; }
+.stat-band b {
+  font-family: var(--display); font-weight: 800; font-size: clamp(40px, 5vw, 64px); line-height: .95; letter-spacing: -0.05em;
+  background: linear-gradient(135deg, #FF9B4A 0%, #F03E5E 45%, #8B3FE0 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
+  padding-bottom: 4px; width: fit-content;
+}
+.stat-band span { font-family: var(--display); font-weight: 700; font-size: 16px; color: var(--ink); letter-spacing: -0.01em; }
+.stat-band small { font-size: 13px; color: #5E6862; line-height: 1.4; }
+@media (min-width: 900px) { .stat-band, .home-main .stat-band { grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 72px; } .stat-band > div { padding: 28px 26px 24px; } }
+
+/* ---------- FAQ: two columns on wide screens, smooth open ---------- */
+.faq-side p { color: #4E5852; line-height: 1.6; max-width: 34ch; margin-top: 14px; font-size: 15.5px; }
+.faq-side a { color: var(--orange-text); font-weight: 700; text-decoration: none; border-bottom: 1px solid currentColor; }
+.faq-item button span { transition: transform .35s cubic-bezier(.2,.8,.2,1), background .25s ease, color .25s ease; }
+.faq-item.open button span { transform: rotate(45deg); }
+.faq-item { transition: box-shadow .3s ease, border-color .3s ease; }
+.faq-item.open { border-color: rgba(216, 31, 92, .18); }
+.faq-a p { animation: faq-in .4s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes faq-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+@media (min-width: 1000px) {
+  .faq-wrap { display: grid; grid-template-columns: minmax(260px, 5fr) 7fr; gap: 64px; align-items: start; }
+  .faq-wrap .faq-side { position: sticky; top: 110px; margin-bottom: 0; }
+  .faq-wrap .faq { max-width: none; }
+}
+
+/* ---------- Final call to action: a warm wash ---------- */
+.final-cta h2 { font-size: clamp(26px, 2.8vw, 38px); letter-spacing: -0.03em; line-height: 1.05; }
+.final-cta { background: radial-gradient(120% 140% at 0% 0%, #FFF4EC 0%, #fff 45%), #fff; border: 1px solid rgba(216, 31, 92, .08); }
+
+/* ---------- Footer: a giant wordmark sinks into the night ---------- */
+.site-footer { position: relative; }
+.footer-mega {
+  font-family: var(--display); font-weight: 800; letter-spacing: -0.06em; line-height: .78; text-align: center;
+  font-size: clamp(96px, 23vw, 360px); margin: 26px 0 0; height: .64em; overflow: hidden; user-select: none; pointer-events: none;
+  background: linear-gradient(180deg, rgba(255,255,255,.2) 0%, rgba(255,255,255,.02) 85%); -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+
+/* ---------- Scroll reveal ---------- */
+.rv { opacity: 0; transform: translateY(26px); filter: blur(4px); }
+.rv-in { opacity: 1; transform: none; filter: none; transition: opacity .9s cubic-bezier(.2,.8,.2,1) var(--rv-d, 0ms), transform .9s cubic-bezier(.2,.8,.2,1) var(--rv-d, 0ms), filter .9s ease var(--rv-d, 0ms); }
+
+/* ---------- Selection and focus, finished ---------- */
+::selection { background: rgba(255, 155, 106, .35); }
+:focus-visible { outline: 3px solid rgba(216, 31, 92, .55); outline-offset: 3px; border-radius: 10px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .home-hero h1 em { animation: none; }
+  .rv { opacity: 1; transform: none; filter: none; }
+  .btn, .fcard, .plan, .feature, .step3 { transition: none; }
+}

@@ -6,6 +6,8 @@ import './site.css';
 import './fresh.css';
 import './print.css';
 import './admin.css';
+import './premium.css';
+import Polish from '../components/polish';
 
 export const metadata = {
   metadataBase: new URL('https://hollerdeals.com'),
@@ -35,7 +37,7 @@ export default function RootLayout({ children }) {
         <link rel="preload" href="/fonts/bricolage.woff2" as="font" type="font/woff2" crossOrigin="" />
         <link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossOrigin="" />
       </head>
-      <body>{children}</body>
+      <body>{children}<Polish /></body>
     </html>
   );
 }

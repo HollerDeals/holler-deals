@@ -182,15 +182,16 @@ export default function ForBusiness() {
         </section>
 
         <section className="wrap section faq-wrap">
-          <div className="section-head">
+          <div className="section-head faq-side">
             <div className="eyebrow">Questions</div>
             <h2>Good to know</h2>
+            <p>Anything else on your mind? Email <a href="mailto:support@hollerdeals.com">support@hollerdeals.com</a> and a real person in the Smokies will write back.</p>
           </div>
           <div className="faq">
             {FAQ.map(([q, a], i) => (
               <div key={q} className={`faq-item ${open === i ? 'open' : ''}`}>
-                <button onClick={() => setOpen(open === i ? -1 : i)} aria-expanded={open === i}>{q}<span aria-hidden="true">{open === i ? '−' : '+'}</span></button>
-                {open === i ? <p>{a}</p> : null}
+                <button onClick={() => setOpen(open === i ? -1 : i)} aria-expanded={open === i}>{q}<span aria-hidden="true">+</span></button>
+                <div className="faq-a" hidden={open !== i}><p>{a}</p></div>
               </div>
             ))}
           </div>

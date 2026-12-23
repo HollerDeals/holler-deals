@@ -172,6 +172,17 @@ export default function Home() {
           </ol>
         </section>
 
+        <section className="stat-band" aria-label="Holler at a glance">
+          {[
+            ['300+', 'places to explore', 'across the Smokies'],
+            ['3', 'mountain towns', 'Pigeon Forge, Gatlinburg, Sevierville'],
+            ['0', 'apps to download', 'it all works in your browser'],
+            ['1', 'tap to claim', 'show your phone at the counter'],
+          ].map(([n, label, sub]) => (
+            <div key={label}><b>{n}</b><span>{label}</span><small>{sub}</small></div>
+          ))}
+        </section>
+
         <PawTrail />
         <Link href="/for-business" className="biz-band">
           <SkyScene height={120} />

@@ -66,6 +66,7 @@ export function SiteFooter() {
         <span>© {new Date().getFullYear()} Holler Deals · Made in the Smokies · See y’all on the trail</span>
         <span><Link href="/privacy">Privacy</Link><Link href="/terms">Terms</Link></span>
       </div>
+      <div className="footer-mega" aria-hidden="true">Holler</div>
     </footer>
   );
 }
