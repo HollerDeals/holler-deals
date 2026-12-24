@@ -10,6 +10,9 @@ export default async function sitemap() {
   const pages = [
     { url: `${BASE}/`, changeFrequency: 'hourly', priority: 1 },
     { url: `${BASE}/explore`, changeFrequency: 'daily', priority: 0.9 },
+    { url: `${BASE}/things-to-do/pigeon-forge`, changeFrequency: 'hourly', priority: 0.9 },
+    { url: `${BASE}/things-to-do/gatlinburg`, changeFrequency: 'hourly', priority: 0.9 },
+    { url: `${BASE}/things-to-do/sevierville`, changeFrequency: 'hourly', priority: 0.9 },
     { url: `${BASE}/for-business`, changeFrequency: 'weekly', priority: 0.8 },
     { url: `${BASE}/overview`, changeFrequency: 'monthly', priority: 0.5 },
     { url: `${BASE}/privacy`, changeFrequency: 'yearly', priority: 0.2 },

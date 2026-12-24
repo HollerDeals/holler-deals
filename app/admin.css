@@ -297,3 +297,31 @@
 .rlog-empty-actions { display: flex; gap: 10px; margin-top: 8px; flex-wrap: wrap; justify-content: center; }
 .staff-name-link { color: inherit; text-decoration: none; border-bottom: 1px dashed #C9C4D6; }
 .staff-name-link:hover { border-bottom-color: currentColor; }
+
+/* ---------- "Slow right now?" one-tap repost ---------- */
+.slow-now { position: relative; overflow: hidden; border-radius: 26px; padding: 24px; color: #fff; display: grid; gap: 20px; align-items: center;
+  background: radial-gradient(80% 140% at 100% 0%, rgba(255, 140, 90, .45) 0%, transparent 55%), radial-gradient(60% 120% at 0% 100%, rgba(139, 63, 224, .5) 0%, transparent 60%), linear-gradient(150deg, #2A1E4A 0%, #1C1433 70%);
+  box-shadow: 0 30px 60px -30px rgba(28, 20, 51, .7); }
+@media (min-width: 1000px) { .slow-now { grid-template-columns: 1fr 1.25fr; padding: 28px 30px; } .slow-now.empty, .slow-now.sent { grid-template-columns: auto 1fr auto; } .slow-now.empty { grid-template-columns: 1fr auto; } }
+.sn-kicker { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: #FFB38A; }
+.sn-copy h2 { font-family: var(--display); font-weight: 800; font-size: clamp(22px, 2.4vw, 30px); letter-spacing: -.03em; line-height: 1.08; margin: 8px 0 8px; color: #fff; }
+.sn-copy p { margin: 0; color: #D8CFF0; font-size: 14.5px; line-height: 1.5; max-width: 46ch; }
+.sn-form { display: flex; flex-direction: column; gap: 12px; }
+.sn-deals { display: grid; gap: 8px; }
+@media (min-width: 640px) { .sn-deals { grid-template-columns: 1fr 1fr; } }
+.sn-deal { display: flex; align-items: center; gap: 12px; text-align: left; padding: 10px 12px; border-radius: 16px; border: 1px solid rgba(255,255,255,.14); background: rgba(255,255,255,.06); color: #fff; transition: background .2s ease, border-color .2s ease, transform .2s ease; }
+.sn-deal:hover { background: rgba(255,255,255,.1); }
+.sn-deal.on { background: rgba(255,255,255,.96); border-color: #fff; color: #1D1631; box-shadow: 0 12px 28px -14px rgba(0,0,0,.6); }
+.sn-badge { flex: none; width: 52px; height: 52px; border-radius: 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #fff;
+  font-family: var(--display); font-weight: 800; font-size: 16px; line-height: 1; background: linear-gradient(135deg, #FF9B4A, #E8326A); }
+.sn-badge small { font-size: 9px; letter-spacing: .08em; margin-top: 2px; }
+.sn-deal-t { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.sn-deal-t b { font-size: 14.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sn-deal-t small { font-size: 12.5px; opacity: .75; }
+.sn-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.sn-len { display: inline-flex; padding: 4px; border-radius: 14px; background: rgba(255,255,255,.1); gap: 2px; }
+.sn-len button { border: 0; background: none; color: #E8E1F7; padding: 9px 14px; border-radius: 10px; font-weight: 600; font-size: 14px; }
+.sn-len button.on { background: #fff; color: #1D1631; }
+.sn-go { flex: 1; min-width: 180px; height: 50px; }
+.slow-now .error { background: #FDE8E8; color: #9B1C1C; }
+.sn-check { width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center; background: linear-gradient(135deg, #34C77B, #1F9A5B); box-shadow: 0 12px 26px -8px rgba(31,154,91,.6); }

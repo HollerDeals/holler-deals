@@ -107,6 +107,7 @@ export default function DealPage() {
             <span className="tag2 cat" style={{ '--a': c.a, '--b': c.b }}><CatIcon name={c.icon} size={14} color="#fff" width={2.2} />{c.label}</span>
             {deal.is_indoor ? <span className="tag2"><CatIcon name="umbrella" size={14} width={2.2} />Indoor</span> : null}
             {deal.coupon_limit ? <span className="tag2">Only {deal.coupon_limit} coupons</span> : null}
+            {deal.starts_at && Date.now() - new Date(deal.starts_at).getTime() < 3 * 3600000 ? <span className="tag2 tag-fresh"><i className="live-dot" />Just posted</span> : null}
             {save ? <span className="tag2 save2">Save {money(save)}</span> : null}
           </div>
           {b.description ? <p className="deal-desc">{b.description}</p> : null}

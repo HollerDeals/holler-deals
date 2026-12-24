@@ -81,7 +81,7 @@
   .wrap { padding-left: 32px; padding-right: 32px; }
   .deal-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
   .how-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
-  .footer-grid { grid-template-columns: 2fr 1fr 1fr 1fr; }
+  .footer-grid { grid-template-columns: 2fr 1fr 1fr 1fr 1fr; }
   .footer-brand { grid-column: auto; }
 }
 

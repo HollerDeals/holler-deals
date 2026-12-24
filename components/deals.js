@@ -85,14 +85,22 @@ function Price({ deal }) {
   );
 }
 
-export function DealTile({ deal, index = 0, now }) {
+function postedAgo(ts, now = Date.now()) {
+  const m = Math.max(0, Math.round((now - new Date(ts).getTime()) / 60000));
+  if (m < 1) return 'just now';
+  if (m < 60) return `${m} min ago`;
+  const h = Math.floor(m / 60);
+  return `${h} hr${h > 1 ? 's' : ''} ago`;
+}
+
+export function DealTile({ deal, index = 0, now, fresh = false }) {
   const soon = endsSoon(deal.ends_at);
   const c = catOf(deal);
   return (
     <Link href={`/deal/${deal.id}`} className="tile" style={{ animationDelay: `${Math.min(index, 10) * 40}ms` }}>
       <Art deal={deal}>
         <div className="art-top">
-          {soon ? <span className="glass hot"><i className="live-dot" />{clock(deal.ends_at, now)}</span> : <span className="glass">{c.label}</span>}
+          {fresh ? <span className="glass fresh"><i className="live-dot" />New · {postedAgo(deal.starts_at, now || Date.now())}</span> : soon ? <span className="glass hot"><i className="live-dot" />{clock(deal.ends_at, now)}</span> : <span className="glass">{c.label}</span>}
           {deal.is_indoor ? <span className="glass icon-only" title="Indoor"><CatIcon name="umbrella" size={13} width={2.2} /><span className="sr-only">Indoor</span></span> : null}
         </div>
         <Offer deal={deal} />
@@ -145,4 +153,10 @@ export function TileSkeleton() {
       </div>
     </div>
   );
+}
+
+// A grid of deal tiles with ticking countdowns, for pages rendered on the server.
+export function LiveTiles({ deals }) {
+  const now = useNow(true);
+  return <div className="tgrid">{deals.map((d, n) => <DealTile key={d.id} deal={d} index={n} now={now} />)}</div>;
 }

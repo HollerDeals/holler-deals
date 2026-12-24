@@ -5,6 +5,7 @@ import { supabase } from '@/lib/supabase';
 import { money, timeLeft, formatTime } from '@/lib/util';
 import { BizShell, Loading, useAccount } from '@/components/biz';
 import { Icon } from '@/components/ui';
+import { SlowNow } from '@/components/slow-now';
 
 const STATUS_LABEL = { live: 'Live', pending_review: 'In review', draft: 'Draft', ended: 'Ended', rejected: 'Needs changes' };
 
@@ -56,6 +57,8 @@ export default function Dashboard() {
         </Link>
       ) : null}
 
+      <SlowNow business={acct.business} deals={data.deals} claimCount={claimCount} onPosted={load} />
+
       <div className="kpis">
         <div className="kpi"><span className="kpi-icon" style={{ background: '#FDE6EE' }}><Icon name="bolt" size={18} color="#D81F5C" /></span><span>Live deals</span><b>{liveDeals.length}</b></div>
         <div className="kpi"><span className="kpi-icon" style={{ background: '#EFE7FD' }}><Icon name="tag" size={18} color="#6D28D9" /></span><span>Coupons claimed</span><b>{data.claims.length}</b></div>
@@ -83,8 +86,9 @@ export default function Dashboard() {
           <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
             <Link href="/business/redeem" className="btn btn-green btn-sm" style={{ height: 48 }}><Icon name="scan" color="#fff" size={18} />Redeem a coupon</Link>
             <Link href="/business/deals/new" className="btn btn-ghost btn-sm" style={{ height: 48 }}>Post a flash deal</Link>
+            <Link href="/business/staff" className="btn btn-ghost btn-sm" style={{ height: 48 }}><Icon name="users" size={18} />Staff PINs</Link>
           </div>
-          <p style={{ fontSize: 13, color: '#3F4943', lineHeight: 1.45, marginBottom: 0 }}>Give front-counter staff your login, or open the Redeem screen on the counter tablet.</p>
+          <p style={{ fontSize: 13, color: '#3F4943', lineHeight: 1.45, marginBottom: 0 }}>Give each employee a PIN so they can redeem coupons without your login.</p>
         </section>
       </div>
 

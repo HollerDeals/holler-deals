@@ -27,14 +27,29 @@ export default function Home() {
   const [town, setTown] = useState('');
   const [indoor, setIndoor] = useState(false);
   const [hello, setHello] = useState('Hey there');
+  const [raining, setRaining] = useState(false);
   const rail = useRef(null);
   const listTop = useRef(null);
+
+  // Is it raining in Pigeon Forge right now? (Open-Meteo, free and keyless; nothing about the visitor is sent.)
+  useEffect(() => {
+    const ctl = new AbortController();
+    fetch('https://api.open-meteo.com/v1/forecast?latitude=35.79&longitude=-83.55&current=precipitation,weather_code&timezone=America%2FNew_York', { signal: ctl.signal })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((w) => {
+        const code = w?.current?.weather_code;
+        const wet = (w?.current?.precipitation || 0) > 0.1 || (code >= 51 && code <= 67) || (code >= 80 && code <= 99);
+        if (wet) setRaining(true);
+      })
+      .catch(() => {});
+    return () => ctl.abort();
+  }, []);
 
   useEffect(() => {
     setHello(greeting());
     supabase
       .from('deals')
-      .select('id,title,badge,badge_sub,regular_price_cents,deal_price_cents,is_indoor,ends_at,businesses(name,category,address)')
+      .select('id,title,badge,badge_sub,regular_price_cents,deal_price_cents,is_indoor,starts_at,ends_at,businesses(name,category,address)')
       .eq('status', 'live')
       .gt('ends_at', new Date().toISOString())
       .lte('starts_at', new Date().toISOString())
@@ -58,6 +73,8 @@ export default function Home() {
   }, [deals, q, cat, town, indoor]);
 
   const soon = filtered.filter((d) => endsSoon(d.ends_at));
+  const fresh = filtered.filter((d) => d.starts_at && Date.now() - new Date(d.starts_at).getTime() < 3 * 3600000).sort((a, b) => new Date(b.starts_at) - new Date(a.starts_at));
+  const indoorCount = (deals || []).filter((d) => d.is_indoor).length;
   const now = useNow(soon.length > 0);
   const filtering = q || cat !== 'All' || town || indoor;
 
@@ -112,6 +129,23 @@ export default function Home() {
           <section>
             <div className="shead"><div><h2 className="sniff">Sniffing out today’s deals…</h2></div></div>
             <div className="tgrid">{[0, 1, 2, 3, 4, 5, 6, 7].map((n) => <TileSkeleton key={n} />)}</div>
+          </section>
+        ) : null}
+
+        {raining && !indoor && indoorCount > 0 ? (
+          <button type="button" className="rain-banner" onClick={() => setIndoor(true)}>
+            <span className="rb-icon"><CatIcon name="umbrella" size={22} color="#fff" width={2.2} /></span>
+            <span className="rb-text"><b>It’s raining in the Smokies right now.</b> {indoorCount} indoor {indoorCount === 1 ? 'deal is' : 'deals are'} live. Stay dry and keep the day going.</span>
+            <span className="rb-go">Show indoor deals →</span>
+          </button>
+        ) : null}
+
+        {fresh.length > 0 && !filtering ? (
+          <section>
+            <div className="shead">
+              <div><h2><i className="live-dot" />Just posted</h2><p>Brand-new deals from businesses with room for you right now.</p></div>
+            </div>
+            <div className="tgrid fresh-grid">{fresh.slice(0, 4).map((d, n) => <DealTile key={d.id} deal={d} index={n} now={now} fresh />)}</div>
           </section>
         ) : null}
 

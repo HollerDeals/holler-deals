@@ -51,6 +51,12 @@ export function SiteFooter() {
           <Link href="/welcome">How Holler works</Link>
         </div>
         <div>
+          <h2>Things to do</h2>
+          <Link href="/things-to-do/pigeon-forge">Pigeon Forge</Link>
+          <Link href="/things-to-do/gatlinburg">Gatlinburg</Link>
+          <Link href="/things-to-do/sevierville">Sevierville</Link>
+        </div>
+        <div>
           <h2>Businesses</h2>
           <Link href="/for-business">Why Holler</Link>
           <Link href="/business/signup">Become a founding member</Link>

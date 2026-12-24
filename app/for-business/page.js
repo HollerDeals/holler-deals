@@ -39,11 +39,14 @@ const PROOF = [
 ];
 
 const FEATURES = [
-  ['bolt', 'Flash deals', 'Rain rolled in? Afternoon dead? Post a 2-hour deal and fill the gap.'],
+  ['bolt', 'One-tap “We’re slow”', 'Afternoon dead? Tap once and your best deal runs again for the next hour or two.'],
+  ['clock', 'Flash deals on your schedule', 'Rain rolled in? Post a 2-hour deal from your phone and fill the gap.'],
   ['tag', 'You set the limit', 'Choose exactly how many coupons. When they’re gone, the deal closes itself.'],
   ['shield', 'Fraud-proof codes', 'Every code works once. A live, ticking coupon screen beats screenshots.'],
   ['scan', 'Redeem in seconds', 'Staff type the 4-character code on any phone or tablet. No new hardware.'],
   ['grid', 'Live dashboard', 'See claims, redemptions and sales from Holler as they happen.'],
+  ['users', 'Staff PINs and a redemption log', 'Each employee redeems with their own PIN, and you see who redeemed every coupon.'],
+  ['check', 'Nothing for visitors to download', 'Visitors claim in their phone’s browser. No app, no account, so fewer people give up before they reach you.'],
   ['pin', 'Visitors already in town', 'Holler reaches travelers the moment they arrive in the Smokies, while they’re deciding what to do today.'],
 ];
 
