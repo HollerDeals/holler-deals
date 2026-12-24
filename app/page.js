@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
 import { endsSoon } from '@/lib/util';
+import { makeMatcher } from '@/lib/search';
 import { Icon, PreviewBar, TabBar } from '@/components/ui';
 import { SkyScene } from '@/components/scene';
 import { HeroPhone, SiteFooter, TopNav } from '@/components/site';
@@ -61,14 +62,13 @@ export default function Home() {
   }, []);
 
   const filtered = useMemo(() => {
-    const term = q.trim().toLowerCase();
+    const match = makeMatcher(q);
     return (deals || []).filter((d) => {
       const b = d.businesses || {};
       if (cat !== 'All' && b.category !== cat) return false;
       if (town && !(b.address || '').toLowerCase().includes(town.toLowerCase())) return false;
       if (indoor && !d.is_indoor) return false;
-      const text = `${d.title} ${b.name} ${b.category} ${CAT[b.category]?.label || ''}`.toLowerCase();
-      return !term || text.includes(term);
+      return match(`${d.title} ${d.badge || ''} ${b.name} ${b.category} ${CAT[b.category]?.label || ''} ${d.is_indoor ? 'indoor' : ''}`);
     });
   }, [deals, q, cat, town, indoor]);
 

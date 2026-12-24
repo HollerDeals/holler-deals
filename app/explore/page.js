@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
+import { makeMatcher } from '@/lib/search';
 import { Icon, PreviewBar, TabBar } from '@/components/ui';
 import { SkyScene } from '@/components/scene';
 import { SiteFooter, TopNav } from '@/components/site';
@@ -79,9 +80,9 @@ export default function Explore() {
   }, []);
 
   const base = useMemo(() => {
-    const term = q.trim().toLowerCase();
+    const match = makeMatcher(q);
     return (rows || []).filter((p) => (!town || p.town === town)
-      && (!term || `${p.name} ${p.subcategory} ${label(p.category)} ${p.address || ''}`.toLowerCase().includes(term)));
+      && match(`${p.name} ${p.subcategory || ''} ${p.category} ${label(p.category)} ${p.address || ''}`));
   }, [rows, q, town]);
   const inCat = base.filter((p) => (!cat || p.category === cat) && (!dealsOnly || (p.business_id && live.has(p.business_id))));
   const shown = useMemo(() => inCat.filter((p) => !sub || p.subcategory === sub), [rows, q, town, cat, sub, dealsOnly, live]); // eslint-disable-line react-hooks/exhaustive-deps
