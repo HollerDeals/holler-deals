@@ -55,6 +55,9 @@ export function SiteFooter() {
           <Link href="/things-to-do/pigeon-forge">Pigeon Forge</Link>
           <Link href="/things-to-do/gatlinburg">Gatlinburg</Link>
           <Link href="/things-to-do/sevierville">Sevierville</Link>
+          <Link href="/guides/rainy-day">Rainy day ideas</Link>
+          <Link href="/guides/with-kids">With kids</Link>
+          <Link href="/guides/date-night">Date night</Link>
         </div>
         <div>
           <h2>Businesses</h2>
