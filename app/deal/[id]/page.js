@@ -24,6 +24,7 @@ export default function DealPage() {
   const [error, setError] = useState('');
   const [copied, setCopied] = useState(false);
   const [spot, setSpot] = useState(null);
+  const [spots, setSpots] = useState([]); // every listing linked to this business (more than one = several locations)
   const [surprise, setSurprise] = useState(false);
   const [following, setFollowing] = useState(false);
   useEffect(() => { if (deal?.business_id) setFollowing(isFollowing(deal.business_id)); }, [deal?.business_id]);
@@ -44,8 +45,8 @@ export default function DealPage() {
       .then(({ data }) => {
         setDeal(data || null);
         if (data?.business_id) {
-          supabase.from('directory').select('id,name,category,lat,lng,business_id').eq('business_id', data.business_id).not('lat', 'is', null).limit(1)
-            .then(({ data: d }) => setSpot(d?.[0] || null));
+          supabase.from('directory').select('id,slug,name,category,address,town,lat,lng,business_id').eq('business_id', data.business_id).limit(10)
+            .then(({ data: d }) => { setSpots(d || []); setSpot((d || []).find((x) => Number.isFinite(x.lat)) || null); });
         }
       });
   }, [id]);
@@ -161,9 +162,22 @@ export default function DealPage() {
               <span className="link-sm">Directions</span>
             </a>
           ) : null}
+          {spots.length > 1 ? (
+            <div className="deal-locs">
+              <b>{spots.length} locations, the coupon works at any of them</b>
+              <ul>
+                {spots.map((x) => (
+                  <li key={x.id}>
+                    <span><b>{x.name}</b><small>{x.address || x.town}</small></span>
+                    <a className="link-sm" href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(x.address ? `${x.address}, ${x.town || ''} TN` : x.name)}`} target="_blank" rel="noopener noreferrer">Directions</a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
           {spot && Number.isFinite(spot.lat) && Number.isFinite(spot.lng) ? (
             <div className="deal-map">
-              <SmokiesMap compact height={200} places={[spot]} deals={{ [spot.business_id]: { title: deal.title, badge: deal.badge, badge_sub: deal.badge_sub } }} />
+              <SmokiesMap compact height={200} places={spots.filter((x) => Number.isFinite(x.lat)).length ? spots.filter((x) => Number.isFinite(x.lat)) : [spot]} deals={{ [spot.business_id]: { title: deal.title, badge: deal.badge, badge_sub: deal.badge_sub } }} />
               <Link href="/explore?view=map" className="link-sm">See everything nearby on the map</Link>
             </div>
           ) : null}

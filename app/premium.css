@@ -310,3 +310,8 @@
 .type-chips { display:flex; flex-wrap:wrap; gap:6px; margin:-4px 0 10px; }
 .type-chips a { font-size:12.5px; font-weight:700; padding:4px 10px; border-radius:999px; background:#F1EAFB; color:#5B3A8C; text-decoration:none; }
 .guide-tip { margin:0; padding:14px 18px; border-radius:18px; background:#FFF7EE; color:#5A3B1C; font-size:15px; line-height:1.5; }
+.deal-locs { padding:14px 16px; border-radius:18px; background:#fff; box-shadow:0 1px 2px rgba(30,20,50,.06); display:flex; flex-direction:column; gap:8px; }
+.deal-locs ul { list-style:none; margin:0; padding:0; }
+.deal-locs li { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:8px 0; border-top:1px solid #F0ECE4; }
+.deal-locs li span { display:flex; flex-direction:column; }
+.deal-locs small { color:#6B6478; font-size:12.5px; }
