@@ -43,6 +43,15 @@ export function useAccount({ requireBusiness = true } = {}) {
       if (profile?.business_id) {
         ({ data: business } = await supabase.from('businesses').select('*').eq('id', profile.business_id).maybeSingle());
       }
+      // Signed up from a place page: ask to be linked to that listing (an admin confirms).
+      if (business) {
+        let claim = null;
+        try { claim = localStorage.getItem('holler_claim_place'); } catch { /* storage off */ }
+        if (claim) {
+          const { error } = await supabase.rpc('request_listing_claim', { p_slug: claim });
+          if (!error) { try { localStorage.removeItem('holler_claim_place'); } catch { /* storage off */ } }
+        }
+      }
       if (cancelled) return;
       // Admins must turn on two-step sign-in before using the console.
       if (profile?.role === 'admin' && !mfaOn && !window.location.pathname.startsWith('/business/security')) {

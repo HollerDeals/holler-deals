@@ -17,7 +17,7 @@ function Overview() {
   const [notes, setNotes] = useState({});
 
   const load = useCallback(async () => {
-    const [pending, businesses, deals, stats, partners, recent, balances, look, pipe, reports] = await Promise.all([
+    const [pending, businesses, deals, stats, partners, recent, balances, look, pipe, reports, claims] = await Promise.all([
       supabase.from('deals').select('*, businesses(name,category)').eq('status', 'pending_review').order('created_at'),
       supabase.from('businesses').select('id,status'),
       supabase.from('deals').select('id,status,ends_at'),
@@ -28,11 +28,12 @@ function Overview() {
       supabase.from('deals').select('id,title,created_at,businesses(name)').eq('auto_approved', true).is('admin_checked_at', null).order('created_at', { ascending: false }).limit(5),
       supabase.rpc('admin_pipeline'),
       supabase.from('directory_reports').select('id', { count: 'exact', head: true }).eq('status', 'open'),
+      supabase.from('directory_claims').select('id', { count: 'exact', head: true }).eq('status', 'pending'),
     ]);
     setData({
       pending: pending.data || [], businesses: businesses.data || [], deals: deals.data || [], stats: stats.data || [],
       partners: partners.data || [], recent: recent.data || [], balances: balances.data || [],
-      look: look.data || [], pipe: (pipe.data || []).map(enrich), reports: reports.count || 0,
+      look: look.data || [], pipe: (pipe.data || []).map(enrich), reports: reports.count || 0, claims: claims.count || 0,
     });
   }, []);
   useEffect(() => { load(); }, [load]);
@@ -155,6 +156,7 @@ function Today({ data }) {
     { n: due.length, label: 'Follow-ups due', href: '/admin/pipeline', icon: 'clock', hot: due.length > 0 },
     { n: stuck.length, label: 'Sign-ups that went quiet', href: '/admin/pipeline', icon: 'arrow', hot: stuck.length > 0 },
     { n: data.reports, label: 'Place reports to check', href: '/admin/directory', icon: 'pin', hot: data.reports > 0 },
+    { n: data.claims, label: 'Listing claims to confirm', href: '/admin/directory', icon: 'tag', hot: data.claims > 0 },
   ];
   const clear = tiles.every((t) => !t.n);
   return (

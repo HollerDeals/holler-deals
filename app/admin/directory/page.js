@@ -34,14 +34,16 @@ function Directory({ editing, setEditing }) {
   const [view, setView] = useState('all');
   const [form, setForm] = useState(BLANK);
   const [reports, setReports] = useState([]);
+  const [claims, setClaims] = useState([]);
 
   const load = useCallback(async () => {
-    const [d, b, rp] = await Promise.all([
+    const [d, b, rp, cl] = await Promise.all([
       supabase.from('directory').select('*').order('name'),
       supabase.from('businesses').select('id,name').order('name'),
       supabase.from('directory_reports').select('*').eq('status', 'open').order('created_at', { ascending: false }),
+      supabase.from('directory_claims').select('id,created_at,directory(name,town,address),businesses(name,address,phone)').eq('status', 'pending').order('created_at'),
     ]);
-    setRows(d.data || []); setBiz(b.data || []); setReports(rp.data || []);
+    setRows(d.data || []); setBiz(b.data || []); setReports(rp.data || []); setClaims(cl.data || []);
   }, []);
   useEffect(() => { load(); }, [load]);
   useEffect(() => {
@@ -62,6 +64,12 @@ function Directory({ editing, setEditing }) {
     if (error) { toast(error.message, 'error'); return false; }
     setReports((all) => all.filter((x) => x.directory_id !== id));
     return true;
+  }
+  async function decide(c, approve) {
+    const { error } = await supabase.rpc('admin_decide_claim', { p_id: c.id, p_approve: approve });
+    if (error) { toast(error.message, 'error'); return; }
+    toast(approve ? `${c.directory?.name} is now linked to ${c.businesses?.name}` : 'Claim declined');
+    load();
   }
   const count = (fn) => (rows || []).filter(fn).length;
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value });
@@ -90,6 +98,25 @@ function Directory({ editing, setEditing }) {
 
   return (
     <>
+      {claims.length ? (
+        <section className="card claims-card">
+          <div className="card-head"><h2>Listing claims to confirm <span className="count-pill">{claims.length}</span></h2></div>
+          <p className="sub" style={{ margin: '0 0 10px' }}>These owners signed up from a place page. Confirm the business matches the listing, then link them so their deals show on that place.</p>
+          <ul className="claims">
+            {claims.map((c) => (
+              <li key={c.id}>
+                <div><b>{c.businesses?.name}</b><small>{c.businesses?.address || 'No address'}{c.businesses?.phone ? ` · ${c.businesses.phone}` : ''}</small></div>
+                <span className="claim-arrow" aria-hidden="true">→</span>
+                <div><b>{c.directory?.name}</b><small>{c.directory?.address || ''}{c.directory?.town ? ` · ${c.directory.town}` : ''}</small></div>
+                <div className="claim-acts">
+                  <button className="btn btn-green btn-sm" onClick={() => decide(c, true)}>Link them</button>
+                  <button className="btn btn-ghost btn-sm" onClick={() => decide(c, false)}>Not a match</button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
       <div className="toolbar">
         <Filters value={view} onChange={setView} options={[
           ['all', 'All', rows?.length],

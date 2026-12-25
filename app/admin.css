@@ -520,3 +520,11 @@
 .quick-start small { color:#7A6A5B; font-size:.78rem; }
 .seg-multi button[aria-pressed="true"] { background:#1B2420; color:#fff; }
 .claim-note { display:flex; align-items:center; gap:8px; max-width:520px; padding:10px 14px; border-radius:14px; background:#EAF7EF; color:#14532D; font-size:.9rem; }
+.claims-card { margin-bottom: 16px; }
+.claims { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:8px; }
+.claims li { display:grid; grid-template-columns:1fr auto 1fr auto; gap:14px; align-items:center; padding:12px 14px; border-radius:14px; background:#F6F5F2; }
+.claims li div { display:flex; flex-direction:column; min-width:0; }
+.claims small { color:#5B655F; font-size:.8rem; }
+.claim-arrow { color:#8A8F8B; font-weight:800; }
+.claim-acts { flex-direction:row !important; gap:8px; }
+@media (max-width:760px) { .claims li { grid-template-columns:1fr; } .claim-arrow { display:none; } }

@@ -24,6 +24,7 @@ function Signup() {
     supabase.from('directory').select('name,category,address').eq('slug', placeSlug).maybeSingle().then(({ data }) => {
       if (!data) return;
       setClaiming(data.name);
+      try { localStorage.setItem('holler_claim_place', placeSlug); } catch { /* storage off */ }
       setF((cur) => ({ ...cur, name: cur.name || data.name, category: CATEGORIES.includes(data.category) ? data.category : cur.category, address: cur.address || data.address || '' }));
     });
   }, [placeSlug]);
