@@ -74,7 +74,7 @@ export default async function TownPage({ params }) {
   const now = new Date().toISOString();
   const [deals, places] = await Promise.all([
     rest(`deals?select=id,title,badge,badge_sub,regular_price_cents,deal_price_cents,is_indoor,starts_at,ends_at,businesses(name,category,address,photo_path)&status=eq.live&starts_at=lte.${now}&ends_at=gt.${now}&order=ends_at.asc&limit=200`),
-    rest(`directory?select=id,slug,name,category,subcategory,website&is_active=eq.true&town=eq.${encodeURIComponent(t.name)}&order=name.asc&limit=400`),
+    rest(`directory?select=id,slug,name,category,subcategory,website,business_id&is_active=eq.true&town=eq.${encodeURIComponent(t.name)}&order=name.asc&limit=400`),
   ]);
   const townDeals = deals.filter((d) => (d.businesses?.address || '').toLowerCase().includes(t.name.toLowerCase()));
   const indoorCount = townDeals.filter((d) => d.is_indoor).length;
@@ -130,7 +130,7 @@ export default async function TownPage({ params }) {
             <Link href="/explore?view=map" className="linkbtn">See the map →</Link></div>
           <div className="town-cats">
             {CATS.map(([cat, label]) => {
-              const list = places.filter((p) => p.category === cat);
+              const list = places.filter((p) => p.category === cat).sort((a, b) => (a.business_id ? 0 : 1) - (b.business_id ? 0 : 1));
               if (!list.length) return null;
               return (
                 <div key={cat} className="town-cat">
@@ -139,6 +139,7 @@ export default async function TownPage({ params }) {
                     {list.map((p) => (
                       <li key={p.id}>
                         {p.slug ? <Link href={`/places/${p.slug}`}>{p.name}</Link> : <span>{p.name}</span>}
+                        {p.business_id ? <em className="on-holler">On Holler</em> : null}
                         {p.subcategory ? <small>{p.subcategory}</small> : null}
                       </li>
                     ))}

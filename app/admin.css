@@ -544,3 +544,13 @@
 .photo-acts .disabled { opacity:.6; pointer-events:none; }
 .seg-wrap { flex-wrap:wrap; }
 .repeat-tag { margin-left:8px; font-size:.7rem; font-weight:800; padding:2px 8px; border-radius:999px; background:#EEF2FF; color:#3B4CCA; vertical-align:2px; }
+.rr-split { display:grid; gap:16px; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); }
+.rr-days { display:flex; flex-direction:column; gap:8px; }
+.rd-row { display:grid; grid-template-columns:96px 1fr 36px; gap:10px; align-items:center; font-size:.88rem; }
+.rd-row b { text-align:right; font-variant-numeric:tabular-nums; }
+.rr-source { display:flex; justify-content:space-between; gap:12px; align-items:center; padding:12px 0; border-bottom:1px solid #F0ECE4; }
+.rr-source:last-child { border-bottom:0; }
+.rr-source > span:first-child { display:flex; flex-direction:column; }
+.rr-source small { color:#5B655F; font-size:.78rem; }
+.rs-n { font-size:.85rem; color:#5B655F; white-space:nowrap; }
+.rs-n b { color:#1B2420; font-size:1.05rem; }

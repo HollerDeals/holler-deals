@@ -1,0 +1,2 @@
+-- business_breakdown(p_business_id, p_from, p_to): redemptions by day of week and claims by source
+-- (Holler directly or a travel partner's QR code). Owners see their own; admins any. Applied Dec 25, 2026.

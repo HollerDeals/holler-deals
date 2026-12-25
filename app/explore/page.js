@@ -43,7 +43,7 @@ function Place({ p, hasDeals }) {
         <b className="dc-name">{p.name}</b>
         {p.address ? <span className="dc-addr">{p.address}</span> : null}
         <div className="dc-actions">
-          {hasDeals ? <Link href="/" className="dc-deal"><i className="live-dot" />Deals live</Link> : null}
+          {hasDeals ? <Link href="/" className="dc-deal"><i className="live-dot" />Deals live</Link> : p.business_id ? <span className="dc-member">On Holler</span> : null}
           {p.slug ? <Link href={`/places/${p.slug}`}>Details</Link> : null}
           {p.website ? <a href={href(p.website)} target="_blank" rel="noopener noreferrer">Website<Icon name="arrow" size={13} width={2.4} /></a> : null}
           <a href={maps(p)} target="_blank" rel="noopener noreferrer">Directions</a>
@@ -86,7 +86,10 @@ export default function Explore() {
       && match(`${p.name} ${p.subcategory || ''} ${p.category} ${label(p.category)} ${p.address || ''}`));
   }, [rows, q, town]);
   const inCat = base.filter((p) => (!cat || p.category === cat) && (!dealsOnly || (p.business_id && live.has(p.business_id))));
-  const shown = useMemo(() => inCat.filter((p) => !sub || p.subcategory === sub), [rows, q, town, cat, sub, dealsOnly, live]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Places on Holler come first (live deals, then members), then everyone else A to Z.
+  const shown = useMemo(() => inCat.filter((p) => !sub || p.subcategory === sub)
+    .map((p, i) => ({ p, i, r: p.business_id ? (live.has(p.business_id) ? 0 : 1) : 2 }))
+    .sort((a, b) => a.r - b.r || a.i - b.i).map((x) => x.p), [rows, q, town, cat, sub, dealsOnly, live]); // eslint-disable-line react-hooks/exhaustive-deps
   const onMap = shown.filter((p) => Number.isFinite(p.lat)).length;
   const switchView = (v) => {
     setView(v); setSel(null);

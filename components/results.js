@@ -23,6 +23,7 @@ function ranges(joined) {
   ];
 }
 
+const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const hourLabel = (h) => `${h % 12 || 12}${h < 12 ? 'a' : 'p'}`;
 
 export function ResultsReport({ business }) {
@@ -31,6 +32,7 @@ export function ResultsReport({ business }) {
   const range = opts.find((o) => o.key === key);
   const [rows, setRows] = useState(null);
   const [hours, setHours] = useState([]);
+  const [brk, setBrk] = useState([]);
   const [err, setErr] = useState(null);
 
   useEffect(() => {
@@ -38,6 +40,7 @@ export function ResultsReport({ business }) {
     let alive = true;
     setRows(null); setErr(null);
     const args = { p_business_id: business.id, p_from: range.from, p_to: range.to };
+    supabase.rpc('business_breakdown', args).then(({ data }) => { if (alive) setBrk(data || []); });
     Promise.all([supabase.rpc('business_results', args), supabase.rpc('business_redeem_hours', args)]).then(([r, h]) => {
       if (!alive) return;
       if (r.error) { setErr(r.error.message); setRows([]); return; }
@@ -138,6 +141,39 @@ export function ResultsReport({ business }) {
               </div>
             )}
           </section>
+
+          {brk.length ? (
+            <div className="rr-split">
+              <section className="rr-section">
+                <h3>Best days</h3>
+                <div className="rr-days">
+                  {DAYS.map((name, i) => {
+                    const n = Number(brk.find((x) => x.kind === 'dow' && Number(x.key) === i)?.redeemed || 0);
+                    const top = Math.max(1, ...brk.filter((x) => x.kind === 'dow').map((x) => Number(x.redeemed)));
+                    return (
+                      <div key={name} className="rd-row">
+                        <span>{name}</span>
+                        <div className="rf-track"><div className="rf-fill" style={{ width: `${(n / top) * 100}%` }} /></div>
+                        <b>{n}</b>
+                      </div>
+                    );
+                  })}
+                </div>
+              </section>
+              <section className="rr-section">
+                <h3>Where visitors found you</h3>
+                {['holler', 'partner'].map((k) => {
+                  const row = brk.find((x) => x.kind === 'source' && x.key === k);
+                  return (
+                    <div key={k} className="rr-source">
+                      <span><b>{k === 'holler' ? 'Holler website' : 'Holler travel partners'}</b><small>{k === 'holler' ? 'Searching or browsing hollerdeals.com' : 'Scanned a Holler code from one of our travel partners'}</small></span>
+                      <span className="rs-n"><b>{Number(row?.claims || 0)}</b> claimed · {Number(row?.redeemed || 0)} redeemed</span>
+                    </div>
+                  );
+                })}
+              </section>
+            </div>
+          ) : null}
 
           <section className="rr-section">
             <h3>Deal by deal</h3>
