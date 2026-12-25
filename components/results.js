@@ -62,6 +62,14 @@ export function ResultsReport({ business }) {
     { label: 'Came in and redeemed', n: t.redeemed, hint: 'Your staff entered the code' },
   ];
   const top = Math.max(1, ...funnel.map((f) => f.n));
+  // Plain-language coaching from their own numbers. Thresholds are rules of thumb, not promises.
+  const tips = [];
+  if (rows && rows.length === 0) tips.push(['Post your first deal for your slowest hour.', 'Deals take about 30 seconds to post, and visitors in town see them right away.']);
+  if (t.impressions >= 50 && t.opens / t.impressions < 0.08) tips.push(['Lead with a number.', 'Few visitors tapped in after seeing your deal. Headlines like “40% off laps” or “$10 off tonight” tend to get more taps than general offers.']);
+  if (t.opens >= 20 && t.claims / t.opens < 0.15) tips.push(['Make it easier to say yes.', 'Visitors read your deal but didn’t claim. Try a slightly bigger discount, or trim conditions from the fine print.']);
+  if (t.claims >= 10 && t.redeemed / t.claims < 0.4) tips.push(['Shorter deals bring people in sooner.', 'Many claims weren’t redeemed. A 1 to 2 hour deal gives visitors a reason to come now, and staff PINs make redeeming quick at the counter.']);
+  if (best && t.redeemed >= 5) tips.push([`Your Holler crowd likes ${hourLabel(best.hour)}.`, `Post about 30 minutes before the hours you want to fill. Visitors need a little time to drive over.`]);
+  if (t.redeemed >= 5 && t.redeemed / Math.max(1, t.claims) >= 0.6) tips.push(['Your deals are working.', 'Most visitors who claim come in. You could post more often, or raise the coupon limit on your best deal.']);
   const hourSpan = [];
   for (let h = 8; h <= 22; h += 1) hourSpan.push({ hour: h, n: hours.find((x) => x.hour === h)?.n || 0 });
   const hourMax = Math.max(1, ...hourSpan.map((h) => h.n));
@@ -150,6 +158,13 @@ export function ResultsReport({ business }) {
               </div>
             )}
           </section>
+
+          {tips.length ? (
+            <section className="rr-section rr-tips">
+              <h3>The bear’s tips for you</h3>
+              <ul>{tips.slice(0, 3).map(([a, b]) => <li key={a}><b>{a}</b> {b}</li>)}</ul>
+            </section>
+          ) : null}
 
           {t.redeemed > 0 ? (
             <section className="rr-section rr-takeaway">

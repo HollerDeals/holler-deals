@@ -127,8 +127,7 @@ export default async function PlacePage({ params }) {
       <main className="wrap town-main">
         <section className="place-about">
           <p>
-            <b>{p.name}</b> is {p.subcategory ? `${/^[aeiou]/i.test(p.subcategory) ? 'an' : 'a'} ${/^[A-Z]{2,}/.test(p.subcategory) ? p.subcategory : p.subcategory.toLowerCase()} ${p.category === 'Restaurant' ? 'restaurant' : (LABEL[p.category] || 'spot').toLowerCase()}` : BLURB[p.category] || 'a place to visit'}
-            {p.address ? ` at ${p.address}` : ''}{p.town ? ` in ${p.town}` : ''}.{' '}
+            <b>{p.name}</b> {p.subcategory ? `is listed under ${/^[A-Z]{2,}/.test(p.subcategory) ? p.subcategory : p.subcategory.toLowerCase()}` : `is ${BLURB[p.category] || 'a place to visit'}`}{p.town ? ` in ${p.town}` : ''}{p.address ? `, at ${p.address}` : ''}.{' '}
             {here.length ? 'They have a Holler deal live right now, below.' : p.business_id ? 'They post Holler deals when they have room, and new ones show up here first.' : 'When they post a Holler deal, it shows up here first.'}
           </p>
           <div className="place-fix"><span>Something out of date?</span><ReportLink place={p} /></div>

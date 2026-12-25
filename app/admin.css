@@ -528,3 +528,8 @@
 .claim-arrow { color:#8A8F8B; font-weight:800; }
 .claim-acts { flex-direction:row !important; gap:8px; }
 @media (max-width:760px) { .claims li { grid-template-columns:1fr; } .claim-arrow { display:none; } }
+.kpi-link { text-decoration:none; color:inherit; } .kpi-link:hover { transform:translateY(-1px); }
+.rr-tips ul { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:10px; }
+.rr-tips li { padding:12px 14px 12px 40px; border-radius:14px; background:#F6F2FF; position:relative; line-height:1.5; font-size:.92rem; color:#3A3447; }
+.rr-tips li::before { content:'🐾'; position:absolute; left:14px; top:12px; }
+.rr-tips li b { color:#1B1530; }

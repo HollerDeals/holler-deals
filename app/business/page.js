@@ -17,12 +17,15 @@ export default function Dashboard() {
   const load = useCallback(async () => {
     if (!acct.business) return;
     const since = new Date(Date.now() - 7 * 86400000).toISOString();
-    const [{ data: deals }, { data: claims }, { data: stats }] = await Promise.all([
+    const ymd = (d) => d.toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
+    const [{ data: deals }, { data: claims }, { data: stats }, { data: results }] = await Promise.all([
       supabase.from('deals').select('*').eq('business_id', acct.business.id).order('created_at', { ascending: false }),
       supabase.from('claims').select('code,created_at,redeemed_at,deal_id,deals!inner(title,deal_price_cents,business_id)').eq('deals.business_id', acct.business.id).gte('created_at', since).order('created_at', { ascending: false }),
       supabase.rpc('my_stats', { p_days: 7 }),
+      supabase.rpc('business_results', { p_business_id: acct.business.id, p_from: ymd(new Date(Date.now() - 6 * 86400000)), p_to: ymd(new Date()) }),
     ]);
-    setData({ deals: deals || [], claims: claims || [], stats: stats || [] });
+    const seen = (results || []).reduce((n, r) => n + Number(r.impressions || 0), 0);
+    setData({ deals: deals || [], claims: claims || [], stats: stats || [], seen });
   }, [acct.business]);
 
   useEffect(() => { load(); }, [load]);
@@ -64,6 +67,7 @@ export default function Dashboard() {
 
       <div className="kpis">
         <div className="kpi"><span className="kpi-icon" style={{ background: '#FDE6EE' }}><Icon name="bolt" size={18} color="#D81F5C" /></span><span>Live deals</span><b>{liveDeals.length}</b></div>
+        <Link href="/business/results" className="kpi kpi-link"><span className="kpi-icon" style={{ background: '#FFF1E4' }}><Icon name="search" size={18} color="#C2410C" /></span><span>Visitors who saw your deals</span><b>{data.seen.toLocaleString()}</b><small className="kpi-sub">See your full results →</small></Link>
         <div className="kpi"><span className="kpi-icon" style={{ background: '#EFE7FD' }}><Icon name="tag" size={18} color="#6D28D9" /></span><span>Coupons claimed</span><b>{data.claims.length}</b></div>
         <div className="kpi"><span className="kpi-icon" style={{ background: '#E6EEF0' }}><Icon name="check" size={18} color="#2F6F7E" width={2.6} /></span><span>Redeemed at counter</span><b>{redeemed.length}</b></div>
         <div className="kpi hero-kpi"><span className="kpi-icon" style={{ background: 'rgba(255,255,255,.12)' }}><Icon name="dollar" size={18} color="#F59E6B" /></span><span>Sales via Holler</span><b>{money(sales) || '$0'}</b></div>
