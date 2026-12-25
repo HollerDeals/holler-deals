@@ -507,3 +507,15 @@
   .rr-head, .rf-fill, .rh-bar { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
 }
 @media (max-width:640px) { .rr-head { flex-direction:column; align-items:flex-start; padding:18px; } .rr-head h2 { font-size:1.4rem; } .rr-big b { font-size:1.9rem; } }
+
+/* New deal: quick start */
+.quick-start { padding:14px; border-radius:16px; background:#FFF7EE; border:1px dashed #F5C99B; display:flex; flex-direction:column; gap:8px; }
+.qs-label { font-weight:800; font-size:.85rem; color:#9A4A12; text-transform:uppercase; letter-spacing:.04em; }
+.qs-chips { display:flex; flex-wrap:wrap; gap:8px; }
+.qs-chip { display:inline-flex; align-items:center; gap:8px; padding:8px 12px; border-radius:999px; border:1px solid #F1D9BF; background:#fff; font:inherit; font-size:.86rem; font-weight:600; color:#1B2420; cursor:pointer; text-align:left; }
+.qs-chip b { color:#D81F5C; font-weight:800; }
+.qs-chip:hover { border-color:#E8590C; }
+.qs-chip.on { background:#1B2420; color:#fff; border-color:#1B2420; }
+.qs-chip.on b { color:#FFB38A; }
+.quick-start small { color:#7A6A5B; font-size:.78rem; }
+.seg-multi button[aria-pressed="true"] { background:#1B2420; color:#fff; }

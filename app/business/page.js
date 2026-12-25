@@ -118,6 +118,8 @@ export default function Dashboard() {
                       <td style={{ textAlign: 'right' }}>
                         {(d.status === 'live' || d.status === 'pending_review') && !expired ? (
                           <button className="btn btn-ghost btn-sm" onClick={() => endDeal(d.id)}>End</button>
+                        ) : status === 'ended' || status === 'rejected' ? (
+                          <Link className="btn btn-ghost btn-sm" href={`/business/deals/new?from=${d.id}`}>{status === 'rejected' ? 'Fix and resend' : 'Run again'}</Link>
                         ) : null}
                       </td>
                     </tr>

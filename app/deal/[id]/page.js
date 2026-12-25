@@ -22,6 +22,13 @@ export default function DealPage() {
   const [error, setError] = useState('');
   const [copied, setCopied] = useState(false);
   const [spot, setSpot] = useState(null);
+  const [surprise, setSurprise] = useState(false);
+  useEffect(() => { setSurprise(new URLSearchParams(window.location.search).get('surprise') === '1'); }, [id]);
+  async function spinAgain() {
+    const nowIso = new Date().toISOString();
+    const { data } = await supabase.from('deals').select('id').eq('status', 'live').lte('starts_at', nowIso).gt('ends_at', nowIso).neq('id', id).limit(200);
+    if (data?.length) router.replace(`/deal/${data[Math.floor(Math.random() * data.length)].id}?surprise=1`);
+  }
   const now = useNow(!!deal && endsSoon(deal.ends_at));
 
   useEffect(() => {
@@ -101,6 +108,13 @@ export default function DealPage() {
 
       <div className="wrap deal-layout">
         <main className="detail-card deal-main">
+          {surprise ? (
+            <div className="surprise-strip">
+              <Mascot pose="wave" size={44} decorative />
+              <span><b>The bear picked this one for you.</b> Not feeling it?</span>
+              <button type="button" onClick={spinAgain}>Pick another</button>
+            </div>
+          ) : null}
           <div>
             <div className="biz" style={{ fontSize: 13 }}>{b.name}</div>
             <h1 className="deal-h1">{deal.title}</h1>
@@ -108,6 +122,9 @@ export default function DealPage() {
           <div className="tags">
             <span className="tag2 cat" style={{ '--a': c.a, '--b': c.b }}><CatIcon name={c.icon} size={14} color="#fff" width={2.2} />{c.label}</span>
             {deal.is_indoor ? <span className="tag2"><CatIcon name="umbrella" size={14} width={2.2} />Indoor</span> : null}
+            {(deal.good_for || []).includes('kids') ? <span className="tag2"><CatIcon name="kid" size={14} width={2.2} />Good for kids</span> : null}
+            {(deal.good_for || []).includes('date') ? <span className="tag2"><CatIcon name="moon" size={14} width={2.2} />Date night</span> : null}
+            {(deal.good_for || []).includes('groups') ? <span className="tag2"><CatIcon name="group" size={14} width={2.2} />Great for groups</span> : null}
             {deal.coupon_limit ? <span className={`tag2 ${scarcityText(deal, counts[deal.id])?.startsWith('Only') ? 'tag-low' : ''}`}>{scarcityText(deal, counts[deal.id]) || `Only ${deal.coupon_limit} coupons`}</span> : null}
             {deal.starts_at && Date.now() - new Date(deal.starts_at).getTime() < 3 * 3600000 ? <span className="tag2 tag-fresh"><i className="live-dot" />Just posted</span> : null}
             {save ? <span className="tag2 save2">Save {money(save)}</span> : null}

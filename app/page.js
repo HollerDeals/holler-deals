@@ -20,6 +20,18 @@ function greeting() {
   return 'Good evening';
 }
 
+// Who's coming: filters that match how families and couples actually plan a Smokies day.
+const MOODS = [
+  { key: 'kids', label: 'With kids', icon: 'kid' },
+  { key: 'date', label: 'Date night', icon: 'moon' },
+  { key: 'groups', label: 'Big group', icon: 'group' },
+  { key: 'cheap', label: 'Under $20', icon: 'cash' },
+];
+function fitsMood(d, m) {
+  if (m === 'cheap') return (d.deal_price_cents != null && d.deal_price_cents <= 2000) || (d.deal_price_cents == null && /free/i.test(d.badge || ''));
+  return (d.good_for || []).includes(m);
+}
+
 export default function Home() {
   const [deals, setDeals] = useState(null);
   const [error, setError] = useState('');
@@ -27,6 +39,7 @@ export default function Home() {
   const [cat, setCat] = useState('All');
   const [town, setTown] = useState('');
   const [indoor, setIndoor] = useState(false);
+  const [mood, setMood] = useState(''); // kids | date | groups | cheap
   const [here, setHere] = useState(null); // visitor's location, only after they tap "Near me"
   const [locating, setLocating] = useState(false);
   const [locMsg, setLocMsg] = useState('');
@@ -53,7 +66,7 @@ export default function Home() {
     setHello(greeting());
     supabase
       .from('deals')
-      .select('id,title,badge,badge_sub,regular_price_cents,deal_price_cents,is_indoor,starts_at,ends_at,coupon_limit,businesses(name,category,address,directory(lat,lng))')
+      .select('id,title,badge,badge_sub,regular_price_cents,deal_price_cents,is_indoor,good_for,starts_at,ends_at,coupon_limit,businesses(name,category,address,directory(lat,lng))')
       .eq('status', 'live')
       .gt('ends_at', new Date().toISOString())
       .lte('starts_at', new Date().toISOString())
@@ -71,6 +84,7 @@ export default function Home() {
       if (cat !== 'All' && b.category !== cat) return false;
       if (town && !(b.address || '').toLowerCase().includes(town.toLowerCase())) return false;
       if (indoor && !d.is_indoor) return false;
+      if (mood && !fitsMood(d, mood)) return false;
       return match(`${d.title} ${d.badge || ''} ${b.name} ${b.category} ${CAT[b.category]?.label || ''} ${d.is_indoor ? 'indoor' : ''}`);
     });
     if (!here) return list;
@@ -78,7 +92,7 @@ export default function Home() {
       .map((d) => ({ d, mi: milesBetween(here, dealSpot(d)) }))
       .sort((x, y) => (x.mi ?? 9999) - (y.mi ?? 9999))
       .map(({ d, mi }) => ({ ...d, _miles: mi }));
-  }, [deals, q, cat, town, indoor, here]);
+  }, [deals, q, cat, town, indoor, mood, here]);
 
   function nearMe() {
     if (here) { setHere(null); setLocMsg(''); return; }
@@ -97,10 +111,17 @@ export default function Home() {
   const now = useNow(soon.length > 0);
   const counts = useClaimCounts((deals || []).map((d) => d.id));
   useTrackViews((deals || []).map((d) => d.id));
-  const filtering = q || cat !== 'All' || town || indoor || here;
+  const filtering = q || cat !== 'All' || town || indoor || mood || here;
+  const popular = filtered.filter((d) => (counts[d.id]?.today || 0) >= 3).sort((a, b) => counts[b.id].today - counts[a.id].today).slice(0, 4);
+  const surprise = () => {
+    const pool = filtered.length ? filtered : deals || [];
+    if (!pool.length) return;
+    window.location.href = `/deal/${pool[Math.floor(Math.random() * pool.length)].id}?surprise=1`;
+  };
+  const moodCount = (m) => (deals || []).filter((d) => fitsMood(d, m)).length;
 
   const nudge = (dir) => rail.current?.scrollBy({ left: dir * (rail.current.clientWidth * 0.8), behavior: 'smooth' });
-  const clearAll = () => { setQ(''); setCat('All'); setTown(''); setIndoor(false); setHere(null); setLocMsg(''); };
+  const clearAll = () => { setQ(''); setCat('All'); setTown(''); setIndoor(false); setMood(''); setHere(null); setLocMsg(''); };
   const submit = (e) => { e.preventDefault(); listTop.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
 
   return (
@@ -140,6 +161,11 @@ export default function Home() {
           <button type="button" aria-pressed={indoor} className={`fpill rain ${indoor ? 'on' : ''}`} onClick={() => setIndoor(!indoor)}>
             <CatIcon name="umbrella" size={17} width={2} />Rainy day
           </button>
+          {MOODS.filter((m) => m.key === mood || moodCount(m.key) > 0).map((m) => (
+            <button key={m.key} type="button" aria-pressed={mood === m.key} className={`fpill mood ${mood === m.key ? 'on' : ''}`} onClick={() => setMood(mood === m.key ? '' : m.key)}>
+              <CatIcon name={m.icon} size={17} width={2} />{m.label}
+            </button>
+          ))}
           <button type="button" aria-pressed={!!here} className={`fpill near ${here ? 'on' : ''}`} onClick={nearMe} disabled={locating}>
             <CatIcon name="pin" size={17} width={2} />{locating ? 'Finding you…' : 'Near me'}
           </button>
@@ -174,6 +200,15 @@ export default function Home() {
           </section>
         ) : null}
 
+        {popular.length > 0 && !filtering ? (
+          <section>
+            <div className="shead">
+              <div><h2><CatIcon name="bolt" size={20} width={2.4} color="#E8326A" />Popular today</h2><p>What visitors are claiming most right now.</p></div>
+            </div>
+            <div className="tgrid">{popular.map((d, n) => <DealTile key={d.id} deal={d} index={n} now={now} hot={`${counts[d.id].today} claimed today`} />)}</div>
+          </section>
+        ) : null}
+
         {soon.length > 0 && (
           <section>
             <div className="shead">
@@ -198,7 +233,10 @@ export default function Home() {
                 <h2>{filtering ? 'Your picks' : 'All deals'}</h2>
                 <p>{filtered.length} {filtered.length === 1 ? 'deal' : 'deals'}{town ? ` in ${town}` : ' across the Smokies'}{indoor ? ', all indoors' : ''}{here ? ', nearest first' : ''}</p>
               </div>
-              {filtering ? <button type="button" className="linkbtn" onClick={clearAll}>Clear filters</button> : <Link href="/explore?view=map" className="linkbtn maplink"><CatIcon name="pin" size={16} width={2.2} />See them on the map</Link>}
+              <div className="shead-actions">
+                {filtered.length > 1 ? <button type="button" className="linkbtn surprise" onClick={surprise}><CatIcon name="star" size={16} width={2.2} />Surprise me</button> : null}
+                {filtering ? <button type="button" className="linkbtn" onClick={clearAll}>Clear filters</button> : <Link href="/explore?view=map" className="linkbtn maplink"><CatIcon name="pin" size={16} width={2.2} />See them on the map</Link>}
+              </div>
             </div>
             <div className="tgrid">{filtered.map((d, n) => <DealTile key={d.id} deal={d} index={n} now={now} miles={here ? (d._miles ?? null) : null} hot={scarcityText(d, counts[d.id])} />)}</div>
           </section>

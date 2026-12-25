@@ -28,6 +28,10 @@ export function CatIcon({ name, size = 24, color = 'currentColor', width = 1.8 }
     arrow: <path d="M5 12h14M13 6l6 6-6 6" />,
     left: <path d="M15 6l-6 6 6 6" />,
     right: <path d="M9 6l6 6-6 6" />,
+    kid: <><circle cx="12" cy="6" r="2.6" /><path d="M7.5 21l1.2-6.2M16.5 21l-1.2-6.2M6 11.5c2-1.6 4-2.4 6-2.4s4 .8 6 2.4M9 15h6" /></>,
+    moon: <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" />,
+    group: <><circle cx="8" cy="8" r="2.6" /><circle cx="16" cy="8" r="2.6" /><path d="M3 19c.6-3.2 2.6-5 5-5s4.4 1.8 5 5M11 19c.6-3.2 2.6-5 5-5s4.4 1.8 5 5" /></>,
+    cash: <><rect x="2.5" y="6" width="19" height="12" rx="2.5" /><circle cx="12" cy="12" r="2.6" /><path d="M6 9.5v5M18 9.5v5" /></>,
   }[name];
   return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={width} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{p}</svg>;
 }

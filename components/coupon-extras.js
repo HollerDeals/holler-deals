@@ -69,6 +69,8 @@ export function CouponExtras({ claim }) {
   }
 
   const redeemed = Boolean(claim.redeemed_at);
+  const minsLeft = claim.ends_at ? (new Date(claim.ends_at).getTime() - Date.now()) / 60000 : 0;
+  const remindUrl = `/remind?${new URLSearchParams({ t: claim.title || '', b: claim.business_name || '', e: claim.ends_at || '', c: claim.code || '', a: address || '' }).toString()}`;
 
   return (
     <div className="cx">
@@ -76,6 +78,7 @@ export function CouponExtras({ claim }) {
         <div className="cx-actions">
           <a className="cx-btn" href={directions} target="_blank" rel="noopener noreferrer"><Icon name="pin" size={18} width={2.2} />Directions</a>
           <button type="button" className="cx-btn" onClick={share}><Icon name="users" size={18} width={2.2} />{shared || 'Share with group'}</button>
+          {minsLeft > 75 ? <a className="cx-btn cx-wide" href={remindUrl}><Icon name="clock" size={18} width={2.2} />Remind me before it expires</a> : null}
         </div>
       ) : null}
 

@@ -15,6 +15,44 @@ const TYPES = [
 ];
 const DURATIONS = [[1, '1 hour'], [2, '2 hours'], [3, '3 hours'], [6, '6 hours'], [0, 'Rest of today']];
 
+// Starter ideas for a business's first deal, by category. Tapping one fills the form.
+const IDEAS = {
+  Attraction: [
+    { title: '40% off for the next 2 hours', type: 'pct', amount: '40', hours: 2, limit: '25' },
+    { title: 'Kids ride free with a paying adult', type: 'free', freeWhat: 'Kids ride', hours: 3, limit: '20', goodFor: ['kids'] },
+    { title: '$15 off a family 4-pack', type: 'dollar', amount: '15', hours: 6, limit: '15', goodFor: ['kids', 'groups'] },
+  ],
+  Restaurant: [
+    { title: '20% off your check, 2 to 4 pm', type: 'pct', amount: '20', hours: 2, limit: '30' },
+    { title: 'Free kids meal with an adult entrée', type: 'free', freeWhat: 'Kids meal', hours: 3, limit: '25', goodFor: ['kids'] },
+    { title: 'Free dessert for two tonight', type: 'free', freeWhat: 'Dessert', hours: 0, limit: '20', goodFor: ['date'] },
+  ],
+  Show: [
+    { title: '$10 off tickets for tonight’s show', type: 'dollar', amount: '10', hours: 0, limit: '30' },
+    { title: '2 for 1 seats, tonight only', type: 'bogo', hours: 0, limit: '20', goodFor: ['date'] },
+    { title: '25% off groups of 6 or more', type: 'pct', amount: '25', hours: 6, limit: '10', goodFor: ['groups'] },
+  ],
+  Outdoors: [
+    { title: '30% off the next tour', type: 'pct', amount: '30', hours: 3, limit: '12' },
+    { title: '$20 off for groups of 4+', type: 'dollar', amount: '20', hours: 6, limit: '10', goodFor: ['groups'] },
+  ],
+  Shop: [
+    { title: '20% off everything for the next hour', type: 'pct', amount: '20', hours: 1, limit: '40' },
+    { title: 'Free sample box with any $25 purchase', type: 'free', freeWhat: 'Sample box', hours: 3, limit: '25' },
+  ],
+};
+
+// Turns a deal they posted before back into form values, so "Run it again" is one tap.
+function fromPast(x) {
+  const badge = x.badge || '';
+  const base = { title: x.title, fine: x.fine_print || '', regular: x.regular_price_cents ? String(x.regular_price_cents / 100) : '', limit: String(x.coupon_limit || 25), indoor: !!x.is_indoor, goodFor: x.good_for || [] };
+  if (/%$/.test(badge)) return { ...base, type: 'pct', amount: badge.replace('%', '') };
+  if (/^\$/.test(badge)) return { ...base, type: 'dollar', amount: badge.replace('$', '') };
+  if (/2 for 1/i.test(badge)) return { ...base, type: 'bogo' };
+  if (/free/i.test(badge)) return { ...base, type: 'free', freeWhat: (x.badge_sub || '').toLowerCase().replace(/^\w/, (c) => c.toUpperCase()) };
+  return base;
+}
+
 function buildDeal(f) {
   const regular = Math.round(parseFloat(f.regular || '0') * 100) || null;
   const amount = parseFloat(f.amount || '0') || 0;
@@ -31,10 +69,27 @@ export default function NewDeal() {
   const router = useRouter();
   const [trusted, setTrusted] = useState(false);
   useEffect(() => { supabase.rpc('my_business_trusted').then(({ data }) => setTrusted(Boolean(data))); }, []);
-  const [f, setF] = useState({ title: '', fine: '', type: 'pct', amount: '30', regular: '', freeWhat: '', hours: 3, limit: '25', indoor: false, alert: false });
+  const [f, setF] = useState({ title: '', fine: '', type: 'pct', amount: '30', regular: '', freeWhat: '', hours: 3, limit: '25', indoor: false, alert: false, goodFor: [] });
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const set = (k) => (e) => setF({ ...f, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value });
+  const [past, setPast] = useState([]);
+  const [picked, setPicked] = useState('');
+  const bizId = acct.business?.id;
+  useEffect(() => {
+    if (!bizId) return;
+    supabase.from('deals').select('id,title,status,badge,badge_sub,regular_price_cents,coupon_limit,is_indoor,good_for,fine_print,created_at')
+      .eq('business_id', bizId).order('created_at', { ascending: false }).limit(30)
+      .then(({ data }) => {
+        const seen = new Set();
+        const list = (data || []).filter((x) => x.status !== 'rejected').filter((x) => { const k = x.title.trim().toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, 6);
+        setPast(list);
+        const from = new URLSearchParams(window.location.search).get('from');
+        const hit = from && (data || []).find((x) => x.id === from);
+        if (hit) { setF((cur) => ({ ...cur, ...fromPast(hit) })); setPicked(hit.id); }
+      });
+  }, [bizId]);
+  const applyIdea = (idea, key) => { setF((cur) => ({ ...cur, fine: '', regular: '', freeWhat: '', goodFor: [], ...idea })); setPicked(key); };
 
   if (acct.loading) return <BizShell><Loading /></BizShell>;
   const d = buildDeal(f);
@@ -55,6 +110,7 @@ export default function NewDeal() {
       regular_price_cents: d.regular,
       deal_price_cents: d.price,
       is_indoor: f.indoor,
+      good_for: f.goodFor,
       starts_at: now.toISOString(),
       ends_at: ends.toISOString(),
       coupon_limit: parseInt(f.limit, 10) || 25,
@@ -75,6 +131,17 @@ export default function NewDeal() {
       </div>
       <div className="grid2">
         <form className="card form" onSubmit={submit} style={{ flex: '3 1 420px' }}>
+          {past.length || IDEAS[acct.business?.category] ? (
+            <div className="quick-start">
+              <div className="qs-label">{past.length ? 'Run one again' : 'Start from an idea'}</div>
+              <div className="qs-chips">
+                {past.length
+                  ? past.map((x) => <button type="button" key={x.id} className={`qs-chip ${picked === x.id ? 'on' : ''}`} onClick={() => { setF((cur) => ({ ...cur, ...fromPast(x) })); setPicked(x.id); }}><b>{x.badge}</b>{x.title}</button>)
+                  : IDEAS[acct.business.category].map((idea, i) => <button type="button" key={i} className={`qs-chip ${picked === `i${i}` ? 'on' : ''}`} onClick={() => applyIdea(idea, `i${i}`)}>{idea.title}</button>)}
+              </div>
+              <small>Tap one to fill the form, then change anything you like.</small>
+            </div>
+          ) : null}
           <label className="field">Deal headline<input required maxLength={60} value={f.title} onChange={set('title')} placeholder="e.g. 40% off unlimited laps" /></label>
           <div className="field">Deal type
             <div className="seg">{TYPES.map(([k, l]) => <button type="button" key={k} className={f.type === k ? 'on' : ''} onClick={() => setF({ ...f, type: k })}>{l}</button>)}</div>
@@ -91,10 +158,18 @@ export default function NewDeal() {
             <div className="seg">{DURATIONS.map(([h, l]) => <button type="button" key={h} className={f.hours === h ? 'on' : ''} onClick={() => setF({ ...f, hours: h })}>{l}</button>)}</div>
           </div>
           <label className="field">Fine print<textarea value={f.fine} onChange={set('fine')} placeholder="e.g. One per person. Not valid with other offers." /></label>
+          <div className="field">Good for <small style={{ fontWeight: 500 }}>(optional, helps the right visitors find it)</small>
+            <div className="seg seg-multi">
+              {[['kids', 'Kids'], ['date', 'Date night'], ['groups', 'Big groups']].map(([k, l]) => {
+                const on = f.goodFor.includes(k);
+                return <button type="button" key={k} aria-pressed={on} className={on ? 'on' : ''} onClick={() => setF({ ...f, goodFor: on ? f.goodFor.filter((x) => x !== k) : [...f.goodFor, k] })}>{on ? '✓ ' : ''}{l}</button>;
+              })}
+            </div>
+          </div>
           <label className="check"><input type="checkbox" checked={f.indoor} onChange={set('indoor')} /><span><b>Indoor activity</b>Tagged Indoor so visitors can find rainy-day options</span></label>
           <label className="check"><input type="checkbox" checked={f.alert} onChange={set('alert')} /><span><b>Text nearby visitors</b>Coming soon. We’ll send the alert by hand during the preview.</span></label>
           {error ? <div className="error">{error}</div> : null}
-          <button className="btn btn-green" disabled={busy}>{busy ? 'Sending…' : 'Submit deal'}</button>
+          <button className="btn btn-green" disabled={busy}>{busy ? 'Sending…' : trusted ? 'Post it live now' : 'Submit deal'}</button>
         </form>
         <aside style={{ flex: '2 1 300px', display: 'flex', flexDirection: 'column', gap: 16 }}>
           <div className="card">

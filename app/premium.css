@@ -253,3 +253,9 @@
 .t-hot { font-size: 12.5px; font-weight: 800; color: #8A3FE0; white-space: nowrap; }
 .t-hot.low { color: #D8345F; }
 .tag2.tag-low { background: #FDE8EE; color: #B3123F; }
+.shead-actions { display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:flex-end; }
+.linkbtn.surprise { display:inline-flex; align-items:center; gap:6px; }
+.shead h2 svg { vertical-align:-3px; margin-right:6px; }
+.surprise-strip { display:flex; align-items:center; gap:10px; padding:10px 12px; border-radius:16px; background:linear-gradient(90deg,#FFF1E4,#FDE6EE); font-size:.9rem; }
+.surprise-strip span { flex:1; line-height:1.35; }
+.surprise-strip button { border:0; background:#1B2420; color:#fff; font:inherit; font-weight:700; font-size:.85rem; padding:8px 14px; border-radius:999px; cursor:pointer; white-space:nowrap; }

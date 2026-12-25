@@ -583,3 +583,4 @@
 .cx-install-t span { font-size: 13px; color: #5E6862; line-height: 1.4; }
 .cx-install-go { flex: none; border: 0; border-radius: 12px; padding: 9px 14px; font-weight: 800; color: #fff; background: #2A1E4A; cursor: pointer; }
 .cx-install-x { flex: none; border: 0; background: none; font-size: 22px; color: #8A8F8B; cursor: pointer; padding: 0 4px; }
+.cx-btn.cx-wide { grid-column: 1 / -1; }
