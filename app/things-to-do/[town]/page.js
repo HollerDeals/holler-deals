@@ -73,7 +73,7 @@ export default async function TownPage({ params }) {
 
   const now = new Date().toISOString();
   const [deals, places] = await Promise.all([
-    rest(`deals?select=id,title,badge,badge_sub,regular_price_cents,deal_price_cents,is_indoor,starts_at,ends_at,businesses(name,category,address)&status=eq.live&starts_at=lte.${now}&ends_at=gt.${now}&order=ends_at.asc&limit=200`),
+    rest(`deals?select=id,title,badge,badge_sub,regular_price_cents,deal_price_cents,is_indoor,starts_at,ends_at,businesses(name,category,address,photo_path)&status=eq.live&starts_at=lte.${now}&ends_at=gt.${now}&order=ends_at.asc&limit=200`),
     rest(`directory?select=id,slug,name,category,subcategory,website&is_active=eq.true&town=eq.${encodeURIComponent(t.name)}&order=name.asc&limit=400`),
   ]);
   const townDeals = deals.filter((d) => (d.businesses?.address || '').toLowerCase().includes(t.name.toLowerCase()));

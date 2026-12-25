@@ -11,6 +11,7 @@ import { Icon, showWas } from '@/components/ui';
 import { CatIcon, catOf, clock, useNow, useClaimCounts, useTrackViews, scarcityText } from '@/components/deals';
 import { SiteFooter, TopNav } from '@/components/site';
 import { Mascot } from '@/components/mascot';
+import { photoUrl } from '@/lib/photos';
 
 export default function DealPage() {
   const { id } = useParams();
@@ -34,7 +35,7 @@ export default function DealPage() {
   useEffect(() => {
     supabase
       .from('deals')
-      .select('*, businesses(name,category,address,phone,website,description)')
+      .select('*, businesses(name,category,address,phone,website,description,photo_path)')
       .eq('id', id)
       .maybeSingle()
       .then(({ data }) => {
@@ -92,12 +93,13 @@ export default function DealPage() {
 
   return (
     <div className="site deal-site">
-      <div className="deal-hero art-hero" style={{ '--a': c.a, '--b': c.b }}>
+      <div className={`deal-hero art-hero ${b.photo_path ? 'has-photo' : ''}`} style={{ '--a': c.a, '--b': c.b }}>
+        {b.photo_path ? <img className="art-photo" src={photoUrl(b.photo_path)} alt={`${b.name}`} /> : null}
         <svg className="art-ridge" viewBox="0 0 400 80" preserveAspectRatio="none" aria-hidden="true">
           <path d="M0 50 C50 28 90 44 140 30 S230 16 280 36 S360 26 400 32 L400 80 L0 80Z" fill="rgba(255,255,255,.12)" />
           <path d="M0 64 C60 50 110 62 170 54 S270 48 320 60 S380 56 400 58 L400 80 L0 80Z" fill="rgba(0,0,0,.10)" />
         </svg>
-        <span className="art-icon dh-icon"><CatIcon name={c.icon} size={260} color="#fff" width={1.1} /></span>
+        {b.photo_path ? null : <span className="art-icon dh-icon"><CatIcon name={c.icon} size={260} color="#fff" width={1.1} /></span>}
         <TopNav />
         <div className="wrap deal-hero-inner">
           <button className="back" aria-label="Back to deals" onClick={() => (history.length > 1 ? router.back() : router.push('/'))}><Icon name="back" color="#15231B" width={2.2} /></button>

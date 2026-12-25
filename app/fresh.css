@@ -585,3 +585,12 @@
 .cx-install-x { flex: none; border: 0; background: none; font-size: 22px; color: #8A8F8B; cursor: pointer; padding: 0 4px; }
 .cx-btn.cx-wide { grid-column: 1 / -1; }
 .s-scheduled { background: #EEF2FF !important; color: #3B4CCA !important; }
+
+/* Business photos on deal art */
+.art-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; }
+.art.has-photo::before, .art-hero.has-photo::before { content: ''; position: absolute; inset: 0; z-index: -1;
+  background: linear-gradient(180deg, rgba(20,12,35,.35) 0%, rgba(20,12,35,.05) 40%, rgba(20,12,35,.55) 100%), linear-gradient(135deg, color-mix(in srgb, var(--a) 35%, transparent), transparent 60%); }
+.art.has-photo::after, .art-hero.has-photo::after { display: none; }
+.art.has-photo .art-ridge { opacity: .55; }
+.tile:hover .art-photo { transform: scale(1.04); }
+.art-photo { transition: transform .6s var(--ease); }

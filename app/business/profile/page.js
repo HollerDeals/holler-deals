@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
 import { BizShell, Loading, useAccount } from '@/components/biz';
+import { photoUrl, shrinkPhoto } from '@/lib/photos';
 
 const FIELDS = ['name', 'address', 'phone', 'website', 'description'];
 
@@ -12,6 +13,38 @@ export default function Profile() {
   const [form, setForm] = useState(null);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState(null);
+  const [photo, setPhoto] = useState(null);
+  const [uploading, setUploading] = useState(false);
+  useEffect(() => { if (acct.business) setPhoto(acct.business.photo_path || null); }, [acct.business]);
+
+  async function pickPhoto(e) {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    setMsg(null); setUploading(true);
+    try {
+      const { blob, ext, type } = await shrinkPhoto(file);
+      const path = `${acct.business.id}/main-${Date.now().toString(36)}.${ext}`;
+      const up = await supabase.storage.from('business-photos').upload(path, blob, { contentType: type, upsert: false });
+      if (up.error) throw up.error;
+      const { error } = await supabase.from('businesses').update({ photo_path: path }).eq('id', acct.business.id);
+      if (error) throw error;
+      if (photo) supabase.storage.from('business-photos').remove([photo]);
+      setPhoto(path);
+      setMsg({ type: 'success', text: 'Photo saved. It now shows on your deals.' });
+    } catch (err) {
+      setMsg({ type: 'error', text: err.message || 'That photo couldn’t be uploaded. Try another.' });
+    }
+    setUploading(false);
+  }
+
+  async function removePhoto() {
+    if (!photo) return;
+    const { error } = await supabase.from('businesses').update({ photo_path: null }).eq('id', acct.business.id);
+    if (error) { setMsg({ type: 'error', text: error.message }); return; }
+    supabase.storage.from('business-photos').remove([photo]);
+    setPhoto(null);
+  }
 
   useEffect(() => {
     if (acct.business) setForm(Object.fromEntries(FIELDS.map((k) => [k, acct.business[k] || ''])));
@@ -48,6 +81,22 @@ export default function Profile() {
           <p className="sub">What visitors see on your deals. A clear description and phone number build trust and bring in more claims.</p>
         </div>
         {msg ? <div className={msg.type}>{msg.text}</div> : null}
+        <section className="card photo-card">
+          <div className="photo-frame" style={photo ? { backgroundImage: `url(${photoUrl(photo)})` } : undefined}>
+            {!photo ? <span>No photo yet</span> : null}
+          </div>
+          <div className="photo-copy">
+            <b>Your photo</b>
+            <span>Shows on every deal you post. A bright, wide photo of the fun part (the track, the plate, the stage) works best.</span>
+            <div className="photo-acts">
+              <label className={`btn btn-orange btn-sm ${uploading ? 'disabled' : ''}`}>
+                {uploading ? 'Uploading…' : photo ? 'Change photo' : 'Add a photo'}
+                <input type="file" accept="image/*" onChange={pickPhoto} disabled={uploading} hidden />
+              </label>
+              {photo ? <button type="button" className="btn btn-ghost btn-sm" onClick={removePhoto}>Remove</button> : null}
+            </div>
+          </div>
+        </section>
         <section className="card form">
           <label className="field">Business name<input value={form.name} onChange={set('name')} maxLength={80} /></label>
           <label className="field">Address<input value={form.address} onChange={set('address')} placeholder="2530 Parkway, Pigeon Forge, TN" /><small>Used for directions from every coupon</small></label>

@@ -67,7 +67,7 @@ export default function Home() {
     setHello(greeting());
     supabase
       .from('deals')
-      .select('id,title,badge,badge_sub,regular_price_cents,deal_price_cents,is_indoor,good_for,starts_at,ends_at,coupon_limit,businesses(name,category,address,directory(lat,lng))')
+      .select('id,title,badge,badge_sub,regular_price_cents,deal_price_cents,is_indoor,good_for,starts_at,ends_at,coupon_limit,businesses(name,category,address,photo_path,directory(lat,lng))')
       .eq('status', 'live')
       .gt('ends_at', new Date().toISOString())
       .lte('starts_at', new Date().toISOString())

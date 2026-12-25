@@ -72,7 +72,7 @@ export default async function PlacePage({ params }) {
   const now = new Date().toISOString();
   const [all, deals] = await Promise.all([
     rest('directory?select=id,slug,name,town,category,subcategory,lat,lng&is_active=eq.true&lat=not.is.null&limit=1000'),
-    rest(`deals?select=id,title,badge,badge_sub,regular_price_cents,deal_price_cents,is_indoor,starts_at,ends_at,business_id,businesses(name,category,address,directory(lat,lng))&status=eq.live&starts_at=lte.${now}&ends_at=gt.${now}&order=ends_at.asc&limit=200`),
+    rest(`deals?select=id,title,badge,badge_sub,regular_price_cents,deal_price_cents,is_indoor,starts_at,ends_at,business_id,businesses(name,category,address,photo_path,directory(lat,lng))&status=eq.live&starts_at=lte.${now}&ends_at=gt.${now}&order=ends_at.asc&limit=200`),
   ]);
   const here = deals.filter((d) => p.business_id && d.business_id === p.business_id);
   const nearbyDeals = deals
