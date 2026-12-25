@@ -1,5 +1,8 @@
 // Search engines read this list of pages. Live deals are added so each one can show up in search.
+import { typeSlug } from '@/lib/towns';
+
 export const revalidate = 3600;
+const TOWNS = { 'Pigeon Forge': 'pigeon-forge', Gatlinburg: 'gatlinburg', Sevierville: 'sevierville' };
 
 const BASE = 'https://hollerdeals.com';
 const SUPABASE_URL = 'https://hkhyhnrxqtllpqasikyz.supabase.co';
@@ -32,10 +35,14 @@ export default async function sitemap() {
     // Keep the main pages even if deals can't be fetched.
   }
   try {
-    const res = await fetch(`${SUPABASE_URL}/rest/v1/directory?select=slug,updated_at&is_active=eq.true&slug=not.is.null&limit=1000`,
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/directory?select=slug,town,subcategory,updated_at&is_active=eq.true&slug=not.is.null&limit=1000`,
       { headers: { apikey: KEY, Authorization: `Bearer ${KEY}` }, next: { revalidate: 3600 } });
     if (res.ok) {
-      for (const p of await res.json()) pages.push({ url: `${BASE}/places/${p.slug}`, lastModified: p.updated_at ? new Date(p.updated_at) : now, changeFrequency: 'daily', priority: 0.6 });
+      const rows = await res.json();
+      const types = {};
+      rows.forEach((p) => { const t = TOWNS[p.town]; if (t && p.subcategory) { const k = `${t}/${typeSlug(p.subcategory)}`; types[k] = (types[k] || 0) + 1; } });
+      Object.entries(types).filter(([, n]) => n >= 2).forEach(([k]) => pages.push({ url: `${BASE}/things-to-do/${k}`, lastModified: now, changeFrequency: 'daily', priority: 0.7 }));
+      for (const p of rows) pages.push({ url: `${BASE}/places/${p.slug}`, lastModified: p.updated_at ? new Date(p.updated_at) : now, changeFrequency: 'daily', priority: 0.6 });
     }
   } catch {
     // Keep the rest of the list if places can't be fetched.

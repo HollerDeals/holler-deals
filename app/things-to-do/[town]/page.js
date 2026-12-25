@@ -5,6 +5,7 @@ import { notFound } from 'next/navigation';
 import { SkyScene } from '@/components/scene';
 import { SiteFooter, TopNav } from '@/components/site';
 import { LiveTiles } from '@/components/deals';
+import { typeSlug } from '@/lib/towns';
 
 export const revalidate = 300;
 export const dynamicParams = false;
@@ -135,6 +136,11 @@ export default async function TownPage({ params }) {
               return (
                 <div key={cat} className="town-cat">
                   <h3>{label} <small>{list.length}</small></h3>
+                  <div className="type-chips">
+                    {Object.entries(list.reduce((m, p) => { if (p.subcategory) m[p.subcategory] = (m[p.subcategory] || 0) + 1; return m; }, {}))
+                      .filter(([, n]) => n >= 2).sort((a, b) => b[1] - a[1]).slice(0, 6)
+                      .map(([sub, n]) => <Link key={sub} href={`/things-to-do/${town}/${typeSlug(sub)}`}>{sub} · {n}</Link>)}
+                  </div>
                   <ul>
                     {list.map((p) => (
                       <li key={p.id}>

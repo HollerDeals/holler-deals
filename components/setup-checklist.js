@@ -23,6 +23,7 @@ export function SetupChecklist({ business, deals, totalClaims, mfaOn }) {
 
   const steps = [
     { done: Boolean(business?.description && business?.phone), label: 'Add your description and phone', why: 'Visitors trust a listing that tells them what to expect.', href: '/business/profile' },
+    { done: Boolean(business?.photo_path), label: 'Add a photo', why: 'Deals with a real photo stand out from the rest of the page.', href: '/business/profile' },
     { done: deals.length > 0, label: 'Post your first deal', why: 'Takes about 30 seconds. Start with your slowest hour.', href: '/business/deals/new' },
     { done: totalClaims > 0, label: 'Get your first claim', why: 'Share your deal link or put a counter card out to speed this up.', href: deals[0] ? `/deal/${deals[0].id}` : '/business/deals/new' },
     { done: (staffCount || 0) > 0, label: 'Add your staff', why: 'Each employee gets a PIN to redeem coupons without your login.', href: '/business/staff' },
