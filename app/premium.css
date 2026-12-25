@@ -315,3 +315,8 @@
 .deal-locs li { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:8px 0; border-top:1px solid #F0ECE4; }
 .deal-locs li span { display:flex; flex-direction:column; }
 .deal-locs small { color:#6B6478; font-size:12.5px; }
+.ended-acts { display:flex; flex-wrap:wrap; gap:10px; justify-content:center; align-items:center; }
+.follow-btn.big { min-height:48px; padding:0 18px; font-size:15px; }
+.ended-note { display:block; color:#6B6478; margin-top:8px; }
+.ended-more { margin-top:36px; width:100%; text-align:left; }
+.ended-more h2 { font-family:var(--display); font-weight:800; font-size:26px; letter-spacing:-.03em; margin-bottom:14px; }

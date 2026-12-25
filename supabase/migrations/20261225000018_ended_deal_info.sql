@@ -1,0 +1,1 @@
+-- ended_deal_info(p_id): business id, name and category of an ended deal, for the ended-deal page (follow + similar deals). Applied Dec 25, 2026.

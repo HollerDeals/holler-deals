@@ -8,7 +8,7 @@ import { useParams, useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
 import { money, timeLeft, visitorToken, partnerSlug, endsSoon } from '@/lib/util';
 import { Icon, showWas } from '@/components/ui';
-import { CatIcon, catOf, clock, useNow, useClaimCounts, useTrackViews, scarcityText } from '@/components/deals';
+import { CatIcon, catOf, clock, LiveTiles, useNow, useClaimCounts, useTrackViews, scarcityText } from '@/components/deals';
 import { SiteFooter, TopNav } from '@/components/site';
 import { Mascot } from '@/components/mascot';
 import { photoUrl } from '@/lib/photos';
@@ -27,7 +27,11 @@ export default function DealPage() {
   const [spots, setSpots] = useState([]); // every listing linked to this business (more than one = several locations)
   const [surprise, setSurprise] = useState(false);
   const [following, setFollowing] = useState(false);
-  useEffect(() => { if (deal?.business_id) setFollowing(isFollowing(deal.business_id)); }, [deal?.business_id]);
+  const [others, setOthers] = useState([]);
+  const [endedBiz, setEndedBiz] = useState(null);
+  const bizId = deal?.business_id || endedBiz?.id;
+  const bizName = deal?.businesses?.name || endedBiz?.name;
+  useEffect(() => { if (bizId) setFollowing(isFollowing(bizId)); }, [bizId]);
   useEffect(() => { setSurprise(new URLSearchParams(window.location.search).get('surprise') === '1'); }, [id]);
   async function spinAgain() {
     const nowIso = new Date().toISOString();
@@ -44,6 +48,23 @@ export default function DealPage() {
       .maybeSingle()
       .then(({ data }) => {
         setDeal(data || null);
+        const over = !data || data.status !== 'live' || new Date(data.ends_at) < new Date();
+        if (over) {
+          if (!data) {
+            supabase.rpc('ended_deal_info', { p_id: id }).then(({ data: info }) => {
+              const row = info?.[0];
+              if (row) setEndedBiz({ id: row.business_id, name: row.business_name, category: row.category });
+            });
+          }
+          const nowIso = new Date().toISOString();
+          supabase.from('deals').select('id,title,badge,badge_sub,regular_price_cents,deal_price_cents,is_indoor,starts_at,ends_at,businesses(name,category,address,photo_path)')
+            .eq('status', 'live').lte('starts_at', nowIso).gt('ends_at', nowIso).limit(40)
+            .then(({ data: live }) => {
+              const all = live || [];
+              const same = all.filter((x) => x.businesses?.category === data?.businesses?.category);
+              setOthers([...same, ...all.filter((x) => !same.includes(x))].slice(0, 4));
+            });
+        }
         if (data?.business_id) {
           supabase.from('directory').select('id,slug,name,category,address,town,lat,lng,business_id').eq('business_id', data.business_id).limit(10)
             .then(({ data: d }) => { setSpots(d || []); setSpot((d || []).find((x) => Number.isFinite(x.lat)) || null); });
@@ -82,8 +103,22 @@ export default function DealPage() {
         <main className="wrap ended">
           <Mascot pose="sleep" size={112} />
           <h1>This deal has ended</h1>
-          <p>It was popular. New deals drop all day, so there’s plenty more to see.</p>
-          <Link href="/" className="btn btn-orange">See today’s deals</Link>
+          <p>{bizName ? `${bizName} may post another soon. ` : 'It was popular. '}New deals drop all day, so there’s plenty more to see.</p>
+          <div className="ended-acts">
+            <Link href="/" className="btn btn-orange">See today’s deals</Link>
+            {bizId ? (
+              <button type="button" className={`follow-btn big ${following ? 'on' : ''}`} aria-pressed={following} onClick={() => setFollowing(toggleFollow(bizId, bizName || 'This place'))}>
+                {following ? `♥ Following ${bizName || ''}` : `♡ Follow ${bizName || 'this place'}`}
+              </button>
+            ) : null}
+          </div>
+          {following ? <small className="ended-note">Their next deal will show first on Holler’s home page, on this phone.</small> : null}
+          {others.length ? (
+            <section className="ended-more">
+              <h2>Live right now instead</h2>
+              <LiveTiles deals={others} />
+            </section>
+          ) : null}
         </main>
         <SiteFooter />
       </div>
