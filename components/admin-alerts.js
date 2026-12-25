@@ -112,3 +112,20 @@ export function AdminAlerts() {
     </>
   );
 }
+
+// Red count beside "Deals" in the admin menu: deals waiting for approval plus instant deals not yet looked over.
+export function DealsBadge() {
+  const look = useNeedsLookCount();
+  const [pending, setPending] = useState(0);
+  useEffect(() => {
+    let alive = true;
+    const load = () => supabase.from('deals').select('id', { count: 'exact', head: true }).eq('status', 'pending_review')
+      .then(({ count }) => { if (alive) setPending(count || 0); });
+    load();
+    const t = setInterval(load, 60000);
+    window.addEventListener('holler:needs-look', load);
+    return () => { alive = false; clearInterval(t); window.removeEventListener('holler:needs-look', load); };
+  }, []);
+  const n = look + pending;
+  return n ? <span className="nav-badge" aria-label={`${n} to review`}>{n > 99 ? '99+' : n}</span> : null;
+}

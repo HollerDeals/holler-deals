@@ -52,7 +52,7 @@ function Business() {
   async function save() {
     if (!form.name.trim()) { toast('The business needs a name', 'error'); return; }
     setSaving(true);
-    const { error } = await supabase.from('businesses').update({ ...form, name: form.name.trim() }).eq('id', id);
+    const { error } = await supabase.from('businesses').update({ ...form, name: form.name.trim(), ...(form.tier !== (b.tier ?? null) ? { tier_chosen_at: form.tier ? new Date().toISOString() : null } : {}) }).eq('id', id);
     setSaving(false);
     if (error) { toast(error.message, 'error'); return; }
     toast('Business saved'); load();
@@ -87,9 +87,10 @@ function Business() {
           <span className="avatar lg" style={{ background: CATEGORY_COLORS[b.category] }}>{b.name.slice(0, 1)}</span>
           <div>
             <h1>{b.name}</h1>
-            <div className="detail-meta"><span className={`status s-${b.status}`}>{b.status}</span><span className="cap">{b.plan} plan</span><span>Joined {shortDate(b.created_at)}</span></div>
+            <div className="detail-meta"><span className={`status s-${b.status}`}>{b.status}</span><span>{b.tier ? `${b.tier[0].toUpperCase() + b.tier.slice(1)} plan` : 'No plan picked yet'}</span>{b.founding_member ? <span>Founding member</span> : null}<span>Joined {shortDate(b.created_at)}</span></div>
           </div>
           <span style={{ flex: 1 }} />
+          <Link href={`/admin/businesses/${id}/results`} className="btn btn-ghost btn-sm"><Icon name="check" size={16} width={2.4} />Results report</Link>
           <Link href={`/admin/deals?edit=new&business=${id}`} className="btn btn-orange btn-sm"><Icon name="plus" size={16} color="#fff" width={2.4} />New deal for them</Link>
         </div>
       </div>
@@ -119,7 +120,13 @@ function Business() {
             </div>
             <label className="field">Short description<textarea value={form.description} onChange={set('description')} placeholder="What visitors should know about them" /></label>
             <div className="fields">
-              <div className="field">Plan<div className="seg">{['founding', 'standard', 'pro'].map((p) => <button type="button" key={p} className={form.plan === p ? 'on' : ''} onClick={() => setForm({ ...form, plan: p })}>{p[0].toUpperCase() + p.slice(1)}</button>)}</div></div>
+              <div className="field">Plan they’ll keep<div className="seg">{[[null, 'Not picked'], ['trailhead', 'Trailhead'], ['ridge', 'Ridge'], ['summit', 'Summit']].map(([v, l]) => <button type="button" key={l} className={form.tier === v ? 'on' : ''} onClick={() => setForm({ ...form, tier: v })}>{l}</button>)}</div><small>Owners pick this on their Your plan page. Set it here if they tell you by phone.</small></div>
+              <div className="field">Billing
+                <select value={form.billing_status} onChange={set('billing_status')}>
+                  {[['founding_free', 'Founding · free until May 1'], ['trial', 'Card on file, not charged yet'], ['active', 'Paying'], ['past_due', 'Payment failed'], ['canceled', 'Canceled'], ['none', 'No billing']].map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+                </select>
+                <small>Updates on its own once card payments are connected.</small>
+              </div>
               <div className="field">Instant posting
                 <div className="seg">
                   {[[null, 'Automatic'], [true, 'Always instant'], [false, 'Always review']].map(([v, l]) => <button type="button" key={l} className={form.auto_approve === v ? 'on' : ''} onClick={() => setForm({ ...form, auto_approve: v })}>{l}</button>)}
@@ -201,5 +208,7 @@ function clean(b) {
   const keys = ['name', 'category', 'address', 'phone', 'website', 'contact_name', 'contact_email', 'description', 'plan', 'status', 'admin_notes'];
   const out = Object.fromEntries(keys.map((k) => [k, b[k] ?? '']));
   out.auto_approve = b.auto_approve ?? null;
+  out.tier = b.tier ?? null;
+  out.billing_status = b.billing_status || 'founding_free';
   return out;
 }

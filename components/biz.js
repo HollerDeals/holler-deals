@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
 import { Icon, LogoMark } from '@/components/ui';
+import { DealsBadge } from '@/components/admin-alerts';
 
 // Loads the signed-in user, their profile and business. Sends signed-out users to the login page.
 export function useAccount({ requireBusiness = true } = {}) {
@@ -80,6 +81,7 @@ export function BizShell({ children, business, admin = false }) {
         ['/business', 'grid', 'Dashboard'],
         ['/business/deals/new', 'bolt', 'New flash deal'],
         ['/business/redeem', 'scan', 'Redeem coupons'],
+        ['/business/results', 'check', 'Your results'],
         ['/business/redemptions', 'clock', 'Redemptions'],
         ['/business/staff', 'users', 'Staff'],
         ['/business/profile', 'pin', 'Business profile'],
@@ -99,7 +101,7 @@ export function BizShell({ children, business, admin = false }) {
           <LogoMark size={30} />Holler <small>{admin ? 'Admin' : 'Business'}</small>
         </Link>
         {links.map(([href, icon, label]) => (
-          <Link key={href} href={href} className={`nav ${path === href || (href.split('/').length > 2 && path.startsWith(href + '/')) ? 'on' : ''}`}><Icon name={icon} size={18} />{label}</Link>
+          <Link key={href} href={href} className={`nav ${path === href || (href.split('/').length > 2 && path.startsWith(href + '/')) ? 'on' : ''}`}><Icon name={icon} size={18} />{label}{admin && href === '/admin/deals' ? <DealsBadge /> : null}</Link>
         ))}
         <button className="nav" onClick={signOut}><Icon name="out" size={18} />Sign out</button>
         <div className="spacer" style={{ flex: 1 }} />

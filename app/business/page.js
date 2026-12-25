@@ -89,6 +89,7 @@ export default function Dashboard() {
           <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
             <Link href="/business/redeem" className="btn btn-green btn-sm" style={{ height: 48 }}><Icon name="scan" color="#fff" size={18} />Redeem a coupon</Link>
             <Link href="/business/deals/new" className="btn btn-ghost btn-sm" style={{ height: 48 }}>Post a flash deal</Link>
+            <Link href="/business/results" className="btn btn-ghost btn-sm" style={{ height: 48 }}><Icon name="check" size={18} />Your results</Link>
             <Link href="/business/staff" className="btn btn-ghost btn-sm" style={{ height: 48 }}><Icon name="users" size={18} />Staff PINs</Link>
             <Link href="/business/counter-card" className="btn btn-ghost btn-sm" style={{ height: 48 }}><Icon name="scan" size={18} />Print a counter card</Link>
           </div>

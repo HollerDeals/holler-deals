@@ -5,6 +5,7 @@ import { supabase } from '@/lib/supabase';
 import { formatTime, money } from '@/lib/util';
 import { AdminPage, Empty, useToast } from '@/components/admin';
 import { Icon } from '@/components/ui';
+import { enrich, STAGES } from '@/lib/pipeline';
 
 export default function AdminOverview() {
   return <AdminPage title="Holler overview" sub={new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}>{() => <Overview />}</AdminPage>;
@@ -16,7 +17,7 @@ function Overview() {
   const [notes, setNotes] = useState({});
 
   const load = useCallback(async () => {
-    const [pending, businesses, deals, stats, partners, recent, balances] = await Promise.all([
+    const [pending, businesses, deals, stats, partners, recent, balances, look, pipe, reports] = await Promise.all([
       supabase.from('deals').select('*, businesses(name,category)').eq('status', 'pending_review').order('created_at'),
       supabase.from('businesses').select('id,status'),
       supabase.from('deals').select('id,status,ends_at'),
@@ -24,10 +25,14 @@ function Overview() {
       supabase.from('cabin_partners').select('id,is_active'),
       supabase.from('claims').select('code,created_at,redeemed_at,deals(title,deal_price_cents,businesses(name))').order('created_at', { ascending: false }).limit(8),
       supabase.rpc('credit_balances'),
+      supabase.from('deals').select('id,title,created_at,businesses(name)').eq('auto_approved', true).is('admin_checked_at', null).order('created_at', { ascending: false }).limit(5),
+      supabase.rpc('admin_pipeline'),
+      supabase.from('directory_reports').select('id', { count: 'exact', head: true }).eq('status', 'open'),
     ]);
     setData({
       pending: pending.data || [], businesses: businesses.data || [], deals: deals.data || [], stats: stats.data || [],
       partners: partners.data || [], recent: recent.data || [], balances: balances.data || [],
+      look: look.data || [], pipe: (pipe.data || []).map(enrich), reports: reports.count || 0,
     });
   }, []);
   useEffect(() => { load(); }, [load]);
@@ -58,6 +63,8 @@ function Overview() {
         <Kpi icon="pin" tint="#F1E8F5" color="#5B3A8C" label="Cabin QR scans · 30 days" value={scans} />
         <Kpi hero icon="dollar" label="Credit outstanding" value={money(credit) || '$0'} sub={`${data.businesses.length} businesses · ${data.partners.filter((p) => p.is_active).length} partners`} />
       </div>
+
+      <Today data={data} />
 
       {data.pending.length ? (<section className="card review-card">
         <div className="card-head">
@@ -133,5 +140,45 @@ function Kpi({ icon, tint, color, label, value, sub, hero }) {
       <b>{value}</b>
       {sub ? <small className="kpi-sub">{sub}</small> : null}
     </div>
+  );
+}
+
+// What needs Jay today, in the order to do it.
+function Today({ data }) {
+  const due = data.pipe.filter((r) => r.due);
+  const stuck = data.pipe.filter((r) => r.stuck && !r.due);
+  const people = [...due, ...stuck].slice(0, 4);
+  const stageName = Object.fromEntries(STAGES.map((s) => [s.key, s.name]));
+  const tiles = [
+    { n: data.pending.length, label: 'Deals waiting for approval', href: '/admin/deals?status=pending_review', icon: 'bolt', hot: data.pending.length > 0 },
+    { n: data.look.length, label: 'Instant deals to look over', href: '/admin/deals?status=needs_look', icon: 'check', hot: data.look.length > 0 },
+    { n: due.length, label: 'Follow-ups due', href: '/admin/pipeline', icon: 'clock', hot: due.length > 0 },
+    { n: stuck.length, label: 'Sign-ups that went quiet', href: '/admin/pipeline', icon: 'arrow', hot: stuck.length > 0 },
+    { n: data.reports, label: 'Place reports to check', href: '/admin/directory', icon: 'pin', hot: data.reports > 0 },
+  ];
+  const clear = tiles.every((t) => !t.n);
+  return (
+    <section className="card today-card">
+      <div className="card-head"><h2>{clear ? 'Nothing needs you right now' : 'Today’s list'}</h2>{clear ? <span className="today-clear"><Icon name="check" size={16} width={2.6} />All caught up</span> : null}</div>
+      <div className="today-tiles">
+        {tiles.map((t) => (
+          <Link key={t.label} href={t.href} className={`today-tile ${t.hot ? 'hot' : ''}`}>
+            <span className="tt-icon"><Icon name={t.icon} size={16} width={2.4} /></span>
+            <b>{t.n}</b><span>{t.label}</span>
+          </Link>
+        ))}
+      </div>
+      {people.length ? (
+        <ul className="today-people">
+          {people.map((r) => (
+            <li key={(r.business_id || r.owner_email) + r.stage}>
+              <span className={`tp-dot ${r.due ? 'due' : ''}`} />
+              <div><b>{r.business_name || r.owner_name || r.owner_email}</b><span>{r.due ? `Follow-up due${r.followup_note ? `: ${r.followup_note}` : ''}` : r.stuck} · {stageName[r.stage]}</span></div>
+              <Link href="/admin/pipeline" className="link-sm">Nudge</Link>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+    </section>
   );
 }

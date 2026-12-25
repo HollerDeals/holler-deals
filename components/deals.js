@@ -158,6 +158,7 @@ export function TileSkeleton() {
 // A grid of deal tiles with ticking countdowns, for pages rendered on the server.
 export function LiveTiles({ deals }) {
   const now = useNow(true);
+  useTrackViews(deals.map((d) => d.id));
   return <div className="tgrid">{deals.map((d, n) => <DealTile key={d.id} deal={d} index={n} now={now} />)}</div>;
 }
 
@@ -194,6 +195,32 @@ export function useClaimCounts(ids) {
     return () => { alive = false; };
   }, [key]);
   return counts;
+}
+
+// Counts each deal once per visitor per day as seen (impression) or opened, so owners can see their results.
+// Keeps a small list in the browser so reloads and repeat visits the same day don't count twice.
+export function useTrackViews(ids, kind = 'impression') {
+  const key = (ids || []).slice().sort().join(',');
+  useEffect(() => {
+    if (!key) return;
+    const t = setTimeout(() => {
+      const today = new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
+      const store = `holler_seen_${kind}`;
+      let seen = {};
+      try { seen = JSON.parse(localStorage.getItem(store) || '{}'); } catch {}
+      if (seen.day !== today) seen = { day: today, ids: [] };
+      const fresh = key.split(',').filter((id) => !seen.ids.includes(id));
+      if (!fresh.length) return;
+      import('@/lib/supabase').then(({ supabase }) => supabase.rpc('record_deal_views', { p_ids: fresh.slice(0, 60), p_kind: kind }))
+        .then(({ error }) => {
+          if (error) return;
+          seen.ids = [...seen.ids, ...fresh].slice(-300);
+          try { localStorage.setItem(store, JSON.stringify(seen)); } catch {}
+        })
+        .catch(() => {});
+    }, 1200);
+    return () => clearTimeout(t);
+  }, [key, kind]);
 }
 
 export function scarcityText(deal, count) {

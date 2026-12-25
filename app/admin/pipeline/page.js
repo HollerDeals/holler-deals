@@ -5,40 +5,7 @@ import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
 import { AdminPage, shortDate, useToast } from '@/components/admin';
 import { Icon } from '@/components/ui';
-
-const DAY = 86400000;
-const localDay = (d) => (d && /^\d{4}-\d{2}-\d{2}$/.test(d) ? new Date(`${d}T12:00:00`) : d);
-const daysSince = (ts) => (ts ? Math.floor((Date.now() - new Date(ts).getTime()) / DAY) : null);
-
-const STAGES = [
-  { key: 'account_only', name: 'Account only', hint: 'Made an account, never set up a business', next: 'Finish setting up', color: '#8A8F8B' },
-  { key: 'registered', name: 'Signed up', hint: 'Business created, no deal posted yet', next: 'Post a first deal', color: '#F59F00' },
-  { key: 'posted', name: 'Posted', hint: 'Has posted, no claims yet', next: 'Get a first claim', color: '#4C6EF5' },
-  { key: 'claimed', name: 'Claims', hint: 'Visitors claimed, none redeemed yet', next: 'Redeem a coupon', color: '#AE3EC9' },
-  { key: 'activated', name: 'Brought visitors', hint: 'At least one coupon redeemed', next: 'Pick a plan', color: '#E8326A' },
-  { key: 'committed', name: 'Plan picked', hint: 'Chose the plan they’ll keep', next: 'Add a card', color: '#1F9A5B' },
-];
-
-function stageOf(r) {
-  if (!r.business_id) return 'account_only';
-  if (r.tier) return 'committed';
-  if (r.redemptions > 0) return 'activated';
-  if (r.claims > 0) return 'claimed';
-  if (r.deals_posted > 0) return 'posted';
-  return 'registered';
-}
-
-// Why this business needs attention, if it does.
-function stuck(r) {
-  const age = daysSince(r.created_at);
-  const seen = daysSince(r.last_sign_in_at);
-  const lastDeal = daysSince(r.last_deal_at);
-  if (!r.business_id && age >= 2) return `Signed up ${age} days ago and never finished`;
-  if (r.business_id && !r.deals_posted && age >= 3) return `${age} days without a first deal`;
-  if (r.deals_posted && !r.live_now && lastDeal !== null && lastDeal >= 14) return `No new deal in ${lastDeal} days`;
-  if (seen !== null && seen >= 21) return `Hasn’t signed in for ${seen} days`;
-  return null;
-}
+import { STAGES, enrich, localDay, daysSince, DAY } from '@/lib/pipeline';
 
 const NUDGES = {
   account_only: (r) => ({ subject: 'Finish setting up Holler (2 minutes)', body: `Hi${r.owner_name ? ` ${r.owner_name.split(' ')[0]}` : ''},\n\nThanks for creating a Holler account. You’re one step away: add your business at https://hollerdeals.com/business/signup and post your first deal for your slowest hour.\n\nIt’s free for founding members through April 30, 2027. Happy to walk you through it by phone if that’s easier.\n\nJay\nHoller Deals · jay@hollerdeals.com` }),
@@ -94,13 +61,7 @@ function Pipeline() {
   }, []);
   useEffect(() => { load(); }, [load]);
 
-  const enriched = useMemo(() => (rows || []).map((r) => ({
-    ...r,
-    deals_posted: Number(r.deals_posted || 0), claims: Number(r.claims || 0), redemptions: Number(r.redemptions || 0), live_now: Number(r.live_now || 0),
-    stage: stageOf({ ...r, deals_posted: Number(r.deals_posted || 0), claims: Number(r.claims || 0), redemptions: Number(r.redemptions || 0) }),
-    stuck: stuck({ ...r, deals_posted: Number(r.deals_posted || 0), live_now: Number(r.live_now || 0) }),
-    due: r.next_followup_at && localDay(r.next_followup_at) <= new Date(),
-  })), [rows]);
+  const enriched = useMemo(() => (rows || []).map(enrich), [rows]);
 
   if (rows === null) return <div className="skeleton-block" />;
 

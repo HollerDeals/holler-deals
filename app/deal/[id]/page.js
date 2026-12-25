@@ -8,7 +8,7 @@ import { useParams, useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
 import { money, timeLeft, visitorToken, partnerSlug, endsSoon } from '@/lib/util';
 import { Icon, showWas } from '@/components/ui';
-import { CatIcon, catOf, clock, useNow, useClaimCounts, scarcityText } from '@/components/deals';
+import { CatIcon, catOf, clock, useNow, useClaimCounts, useTrackViews, scarcityText } from '@/components/deals';
 import { SiteFooter, TopNav } from '@/components/site';
 import { Mascot } from '@/components/mascot';
 
@@ -17,6 +17,7 @@ export default function DealPage() {
   const router = useRouter();
   const [deal, setDeal] = useState(undefined);
   const counts = useClaimCounts(id ? [id] : []);
+  useTrackViews(id ? [id] : [], 'open');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [copied, setCopied] = useState(false);

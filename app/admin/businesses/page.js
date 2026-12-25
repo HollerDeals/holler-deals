@@ -7,6 +7,8 @@ import { money, CATEGORY_COLORS } from '@/lib/util';
 import { AdminPage, CATEGORIES, Drawer, Empty, Filters, SearchBox, shortDate, useToast } from '@/components/admin';
 import { Icon } from '@/components/ui';
 
+const BILLING = { founding_free: 'Founding · free', trial: 'Card on file', active: 'Paying', past_due: 'Payment failed', canceled: 'Canceled', none: 'No billing' };
+
 export default function AdminBusinessesPage() {
   const [adding, setAdding] = useState(false);
   return (
@@ -44,9 +46,10 @@ function Businesses({ adding, setAdding }) {
 
   const filtered = useMemo(() => {
     const term = q.trim().toLowerCase();
-    return (rows || []).filter((b) => (status === 'all' || b.status === status) && (!term || `${b.name} ${b.address} ${b.contact_name} ${b.contact_email}`.toLowerCase().includes(term)));
+    return (rows || []).filter((b) => (status === 'all' || (status === 'no_plan' ? !b.tier : b.status === status)) && (!term || `${b.name} ${b.address} ${b.contact_name} ${b.contact_email}`.toLowerCase().includes(term)));
   }, [rows, status, q]);
   const count = (s) => (rows || []).filter((b) => b.status === s).length;
+  const unpicked = (rows || []).filter((b) => !b.tier).length;
 
   async function create() {
     if (!form.name.trim()) { toast('Give the business a name', 'error'); return; }
@@ -60,7 +63,7 @@ function Businesses({ adding, setAdding }) {
   return (
     <>
       <div className="toolbar">
-        <Filters value={status} onChange={setStatus} options={[['all', 'All', rows?.length], ['active', 'Active', count('active')], ['new', 'New', count('new')], ['paused', 'Paused', count('paused')]]} />
+        <Filters value={status} onChange={setStatus} options={[['all', 'All', rows?.length], ['active', 'Active', count('active')], ['new', 'New', count('new')], ['paused', 'Paused', count('paused')], ['no_plan', 'No plan picked', unpicked]]} />
         <SearchBox value={q} onChange={setQ} placeholder="Search name, address or contact" />
       </div>
       <section className="card flush">
@@ -77,7 +80,9 @@ function Businesses({ adding, setAdding }) {
                         <span><b>{b.name}</b><small>{b.category}{b.address ? ` · ${b.address}` : ''}</small></span>
                       </Link>
                     </td>
-                    <td className="cap">{b.plan}</td>
+                    <td>
+                      <span className="plan-cell"><b>{b.tier ? b.tier[0].toUpperCase() + b.tier.slice(1) : 'Not picked'}</b><small className={`bill b-${b.billing_status || 'none'}`}>{BILLING[b.billing_status] || b.plan}</small></span>
+                    </td>
                     <td><span className={`status s-${b.status}`}>{b.status}</span></td>
                     <td className="num">{extra.deals[b.id] || 0}</td>
                     <td className="num">{extra.redeemed[b.id] || 0}</td>

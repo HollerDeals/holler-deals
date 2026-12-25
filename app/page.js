@@ -7,7 +7,7 @@ import { makeMatcher } from '@/lib/search';
 import { Icon, PreviewBar, TabBar } from '@/components/ui';
 import { SkyScene } from '@/components/scene';
 import { HeroPhone, SiteFooter, TopNav } from '@/components/site';
-import { CAT, CatIcon, DealTile, milesBetween, dealSpot, useClaimCounts, scarcityText, FeatureCard, TileSkeleton, useNow } from '@/components/deals';
+import { CAT, CatIcon, DealTile, milesBetween, dealSpot, useClaimCounts, useTrackViews, scarcityText, FeatureCard, TileSkeleton, useNow } from '@/components/deals';
 import { Mascot, PawTrail } from '@/components/mascot';
 
 const CATS = ['All', 'Attraction', 'Restaurant', 'Show', 'Outdoors', 'Shop'];
@@ -96,6 +96,7 @@ export default function Home() {
   const indoorCount = (deals || []).filter((d) => d.is_indoor).length;
   const now = useNow(soon.length > 0);
   const counts = useClaimCounts((deals || []).map((d) => d.id));
+  useTrackViews((deals || []).map((d) => d.id));
   const filtering = q || cat !== 'All' || town || indoor || here;
 
   const nudge = (dir) => rail.current?.scrollBy({ left: dir * (rail.current.clientWidth * 0.8), behavior: 'smooth' });
