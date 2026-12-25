@@ -35,7 +35,7 @@ export default function DealPage() {
   useEffect(() => {
     supabase
       .from('deals')
-      .select('*, businesses(name,category,address,phone,website,description,photo_path)')
+      .select('*, businesses(name,category,address,phone,website,description,photo_path,gallery)')
       .eq('id', id)
       .maybeSingle()
       .then(({ data }) => {
@@ -140,6 +140,11 @@ export default function DealPage() {
             <div><span className="num">2</span>Show it at the counter before it expires.</div>
             <div><span className="num">3</span>Pay the deal price. No printing, no booklet.</div>
           </div>
+          {(b.gallery || []).length ? (
+            <div className="deal-gallery" aria-label={`Photos of ${b.name}`}>
+              {b.gallery.map((p, i) => <img key={p} src={photoUrl(p)} alt={`${b.name}, photo ${i + 1}`} loading="lazy" decoding="async" />)}
+            </div>
+          ) : null}
           {deal.fine_print ? <div className="fine"><b>Fine print</b>{deal.fine_print}</div> : null}
           {b.address ? (
             <a className="box place-link" href={`https://maps.google.com/?q=${encodeURIComponent(`${b.name}, ${b.address}`)}`} target="_blank" rel="noreferrer">

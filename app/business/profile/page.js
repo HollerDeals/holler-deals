@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
 import { BizShell, Loading, useAccount } from '@/components/biz';
 import { PhotoPicker } from '@/components/photo-picker';
+import { GalleryPicker } from '@/components/gallery-picker';
 
 const FIELDS = ['name', 'address', 'phone', 'website', 'description'];
 
@@ -46,6 +47,7 @@ export default function Profile() {
         </div>
         {msg ? <div className={msg.type}>{msg.text}</div> : null}
         <PhotoPicker businessId={acct.business.id} current={acct.business.photo_path} onMessage={setMsg} />
+        <GalleryPicker businessId={acct.business.id} current={acct.business.gallery} onMessage={setMsg} />
         <section className="card form">
           <label className="field">Business name<input value={form.name} onChange={set('name')} maxLength={80} /></label>
           <label className="field">Address<input value={form.address} onChange={set('address')} placeholder="2530 Parkway, Pigeon Forge, TN" /><small>Used for directions from every coupon</small></label>

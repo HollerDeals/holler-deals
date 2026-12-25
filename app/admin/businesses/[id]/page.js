@@ -7,6 +7,7 @@ import { formatTime, money, timeLeft, CATEGORY_COLORS } from '@/lib/util';
 import { AdminPage, CATEGORIES, Empty, STATUS_LABEL, shortDate, toCents, useToast } from '@/components/admin';
 import { Icon } from '@/components/ui';
 import { PhotoPicker } from '@/components/photo-picker';
+import { GalleryPicker } from '@/components/gallery-picker';
 
 export default function AdminBusinessPage() {
   return <AdminPage title="" sub="">{() => <Business />}</AdminPage>;
@@ -148,6 +149,7 @@ function Business() {
 
         <div style={{ flex: '2 1 320px', display: 'flex', flexDirection: 'column', gap: 20 }}>
           <PhotoPicker businessId={id} current={b.photo_path} onMessage={(m) => m && toast(m.text, m.type === 'error' ? 'error' : 'success')} />
+          <GalleryPicker businessId={id} current={b.gallery} onMessage={(m) => m && toast(m.text, m.type === 'error' ? 'error' : 'success')} />
           <section className="card credit-card">
             <div className="card-head"><h2>Credits</h2><b className="balance">{money(balance) || '$0'}</b></div>
             <form className="form" onSubmit={addCredit}>

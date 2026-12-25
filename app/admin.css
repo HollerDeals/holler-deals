@@ -554,3 +554,13 @@
 .rr-source small { color:#5B655F; font-size:.78rem; }
 .rs-n { font-size:.85rem; color:#5B655F; white-space:nowrap; }
 .rs-n b { color:#1B2420; font-size:1.05rem; }
+.gallery-card { display:flex; flex-direction:column; gap:12px; }
+.gc-head { display:flex; justify-content:space-between; gap:12px; align-items:flex-start; }
+.gc-head div { display:flex; flex-direction:column; gap:2px; }
+.gc-head span { color:#5B655F; font-size:.85rem; }
+.gc-head label { cursor:pointer; white-space:nowrap; }
+.gc-head .disabled { opacity:.6; pointer-events:none; }
+.gc-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(96px,1fr)); gap:8px; }
+.gc-item { position:relative; aspect-ratio:1; border-radius:12px; background:#F3F0EA center/cover no-repeat; }
+.gc-item button { position:absolute; top:6px; right:6px; width:26px; height:26px; border-radius:50%; border:0; background:rgba(20,15,30,.7); color:#fff; font-size:16px; line-height:1; cursor:pointer; }
+.gc-empty { margin:0; color:#8A8F8B; font-size:.85rem; }
