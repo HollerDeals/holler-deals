@@ -7,12 +7,14 @@ import { BizShell, Loading, useAccount } from '@/components/biz';
 import { Icon } from '@/components/ui';
 import { SlowNow } from '@/components/slow-now';
 import { SetupChecklist } from '@/components/setup-checklist';
+import { ShareKit } from '@/components/share-kit';
 
 const STATUS_LABEL = { scheduled: 'Scheduled', live: 'Live', pending_review: 'In review', draft: 'Draft', ended: 'Ended', rejected: 'Needs changes' };
 
 export default function Dashboard() {
   const acct = useAccount();
   const [data, setData] = useState(null);
+  const [sharing, setSharing] = useState(null);
 
   const load = useCallback(async () => {
     if (!acct.business) return;
@@ -72,7 +74,8 @@ export default function Dashboard() {
         </Link>
       ) : null}
 
-      <PostedBanner deals={data.deals} />
+      <PostedBanner deals={data.deals} onShare={setSharing} />
+      {sharing ? <ShareKit deal={sharing} businessName={acct.business.name} onClose={() => setSharing(null)} /> : null}
       <SetupChecklist business={acct.business} deals={data.deals} totalClaims={data.claims.length} mfaOn={acct.mfaOn} />
       <SlowNow business={acct.business} deals={data.deals} claimCount={claimCount} onPosted={load} />
 
@@ -134,6 +137,7 @@ export default function Dashboard() {
                       <td style={{ textAlign: 'right' }}>
                         {(d.status === 'live' || d.status === 'pending_review') && !expired ? (
                           <>
+                            {d.status === 'live' && !later ? <button className="btn btn-orange btn-sm" onClick={() => setSharing(d)}>Share</button> : null}
                             <button className="btn btn-ghost btn-sm" onClick={() => endDeal(d.id)}>End</button>
                             {d.series_id && data.deals.some((x) => x.series_id === d.series_id && x.id !== d.id && new Date(x.starts_at) > new Date() && x.status !== 'ended') ? <button className="btn btn-ghost btn-sm" onClick={() => stopSeries(d.series_id)}>Stop repeating</button> : null}
                           </>
@@ -170,7 +174,7 @@ export default function Dashboard() {
 }
 
 // After posting from the deal form: say plainly whether the deal is live or waiting for a quick check.
-function PostedBanner({ deals }) {
+function PostedBanner({ deals, onShare }) {
   const [show, setShow] = useState(false);
   useEffect(() => {
     if (new URLSearchParams(window.location.search).get('posted') === '1') {
@@ -196,6 +200,7 @@ function PostedBanner({ deals }) {
     <div className={`posted-banner ${live ? 'live' : 'review'}`} role="status">
       <Icon name={live ? 'check' : 'clock'} size={20} width={2.4} />
       <div><b>{live ? 'Your deal is live.' : 'Deal sent.'}</b> {live ? `Visitors in town can see “${latest.title}” right now.` : `Holler gives “${latest.title}” a quick check, usually within minutes, then it goes live.`}</div>
+      {live ? <button type="button" className="btn btn-orange btn-sm pb-share" onClick={() => onShare(latest)}>Share it</button> : null}
       <button type="button" onClick={() => setShow(false)} aria-label="Dismiss">×</button>
     </div>
   );

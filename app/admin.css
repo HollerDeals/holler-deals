@@ -564,3 +564,15 @@
 .gc-item { position:relative; aspect-ratio:1; border-radius:12px; background:#F3F0EA center/cover no-repeat; }
 .gc-item button { position:absolute; top:6px; right:6px; width:26px; height:26px; border-radius:50%; border:0; background:rgba(20,15,30,.7); color:#fff; font-size:16px; line-height:1; cursor:pointer; }
 .gc-empty { margin:0; color:#8A8F8B; font-size:.85rem; }
+.share-kit .drawer-body { display:flex; flex-direction:column; gap:14px; }
+.sk-link { display:flex; gap:8px; flex-wrap:wrap; }
+.sk-link input { flex:1; min-width:200px; height:40px; border-radius:12px; border:1px solid #E3DED4; padding:0 12px; font:inherit; font-size:.88rem; background:#FAF8F4; }
+.sk-post { padding:12px 14px; border-radius:14px; background:#F6F5F2; }
+.sk-post-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:4px; font-size:.85rem; }
+.sk-post-head button { border:0; background:none; cursor:pointer; font:inherit; font-weight:700; color:#6D28D9; }
+.sk-post p { margin:0; font-size:.9rem; line-height:1.45; color:#2A3330; word-break:break-word; }
+.sk-qr { display:flex; gap:14px; align-items:center; padding:12px; border-radius:14px; border:1px solid #EFEBE3; }
+.sk-qr img { border-radius:10px; flex:none; }
+.sk-qr div { display:flex; flex-direction:column; gap:6px; align-items:flex-start; }
+.sk-qr span { color:#5B655F; font-size:.85rem; }
+.pb-share { margin-left:auto; white-space:nowrap; }
