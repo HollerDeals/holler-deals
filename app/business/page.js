@@ -8,7 +8,7 @@ import { Icon } from '@/components/ui';
 import { SlowNow } from '@/components/slow-now';
 import { SetupChecklist } from '@/components/setup-checklist';
 
-const STATUS_LABEL = { live: 'Live', pending_review: 'In review', draft: 'Draft', ended: 'Ended', rejected: 'Needs changes' };
+const STATUS_LABEL = { scheduled: 'Scheduled', live: 'Live', pending_review: 'In review', draft: 'Draft', ended: 'Ended', rejected: 'Needs changes' };
 
 export default function Dashboard() {
   const acct = useAccount();
@@ -112,12 +112,13 @@ export default function Dashboard() {
               <tbody>
                 {data.deals.map((d) => {
                   const expired = new Date(d.ends_at) < new Date();
-                  const status = d.status === 'live' && expired ? 'ended' : d.status;
+                  const later = new Date(d.starts_at) > new Date();
+                  const status = d.status === 'live' && expired ? 'ended' : d.status === 'live' && later ? 'scheduled' : d.status;
                   return (
                     <tr key={d.id}>
                       <td><b>{d.title}</b>{d.review_note ? <div style={{ fontSize: 12, color: '#9A3412' }}>{d.review_note}</div> : null}</td>
                       <td><span className={`status s-${status}`}>{STATUS_LABEL[status]}</span></td>
-                      <td style={{ color: 'var(--muted)' }}>{expired ? formatTime(d.ends_at) : timeLeft(d.ends_at)}</td>
+                      <td style={{ color: 'var(--muted)' }}>{later ? `Starts ${formatTime(d.starts_at)}` : expired ? formatTime(d.ends_at) : timeLeft(d.ends_at)}</td>
                       <td style={{ textAlign: 'right', fontWeight: 600 }}>{claimCount(d.id)} / {d.coupon_limit}</td>
                       <td style={{ textAlign: 'right' }}>
                         {(d.status === 'live' || d.status === 'pending_review') && !expired ? (
@@ -166,6 +167,17 @@ function PostedBanner({ deals }) {
   if (!show || !deals?.length) return null;
   const latest = [...deals].sort((a, b) => new Date(b.created_at) - new Date(a.created_at))[0];
   const live = latest.status === 'live';
+  const later = new Date(latest.starts_at) > new Date();
+  const when = new Date(latest.starts_at).toLocaleString('en-US', { weekday: 'long', hour: 'numeric', minute: '2-digit' });
+  if (later) {
+    return (
+      <div className="posted-banner live" role="status">
+        <Icon name="clock" size={20} width={2.4} />
+        <div><b>Deal scheduled.</b> “{latest.title}” goes live {when}{live ? '.' : ', after Holler’s quick check.'}</div>
+        <button type="button" onClick={() => setShow(false)} aria-label="Dismiss">×</button>
+      </div>
+    );
+  }
   return (
     <div className={`posted-banner ${live ? 'live' : 'review'}`} role="status">
       <Icon name={live ? 'check' : 'clock'} size={20} width={2.4} />

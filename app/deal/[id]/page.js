@@ -67,6 +67,8 @@ export default function DealPage() {
     } catch {}
   }
 
+  const upcoming = !!deal && new Date(deal.starts_at) > new Date();
+  const startsLabel = deal ? new Date(deal.starts_at).toLocaleString('en-US', { weekday: 'short', hour: 'numeric', minute: '2-digit' }) : '';
   if (deal === undefined) return <div className="site"><div className="deal-loading"><div className="sk" style={{ height: 300, borderRadius: 0 }} /></div></div>;
   if (deal === null || deal.status !== 'live' || new Date(deal.ends_at) < new Date()) {
     return (
@@ -85,7 +87,7 @@ export default function DealPage() {
   const c = catOf(deal);
   const b = deal.businesses || {};
   const soon = endsSoon(deal.ends_at);
-  const left = soon ? `Ends in ${clock(deal.ends_at, now)}` : timeLeft(deal.ends_at);
+  const left = upcoming ? `Starts ${startsLabel}` : soon ? `Ends in ${clock(deal.ends_at, now)}` : timeLeft(deal.ends_at);
   const save = showWas(deal) ? deal.regular_price_cents - deal.deal_price_cents : 0;
 
   return (
@@ -165,7 +167,7 @@ export default function DealPage() {
             ) : <div className="claim-price"><span className="now">{deal.badge} {deal.badge_sub?.toLowerCase()}</span></div>}
             <div className={`claim-time ${soon ? 'urgent' : ''}`}>{soon ? <i className="live-dot" /> : <Icon name="clock" size={14} width={2.4} />}<span className="tnum">{left}</span></div>
             {error ? <div className="error">{error}</div> : null}
-            <button className="btn btn-hot claim-btn" onClick={claim} disabled={busy}>{busy ? 'Claiming…' : 'Claim this deal'}</button>
+            {upcoming ? <div className="claim-soon"><Icon name="clock" size={16} width={2.4} />Starts {startsLabel}. Come back then to claim it.</div> : <button className="btn btn-hot claim-btn" onClick={claim} disabled={busy}>{busy ? 'Claiming…' : 'Claim this deal'}</button>}
             <button className="btn btn-ghost btn-sm" onClick={share}>{copied ? 'Link copied' : 'Share with your group'}</button>
             <p className="claim-note">Free to claim · No account needed</p>
           </div>
@@ -179,8 +181,8 @@ export default function DealPage() {
             {save ? <div className="bb-save">Save {money(save)}</div> : null}
           </div>
         ) : null}
-        <button className="btn btn-hot" style={{ flex: 1 }} onClick={claim} disabled={busy}>
-          {busy ? 'Claiming…' : 'Claim this deal'}
+        <button className="btn btn-hot" style={{ flex: 1 }} onClick={claim} disabled={busy || upcoming}>
+          {upcoming ? `Starts ${startsLabel}` : busy ? 'Claiming…' : 'Claim this deal'}
         </button>
       </div>
       <div className="deal-footer"><SiteFooter /></div>

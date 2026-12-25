@@ -71,7 +71,7 @@ export default function Explore() {
     if (new URLSearchParams(window.location.search).get('view') === 'map') setView('map');
     supabase.from('directory').select('id,slug,name,town,category,subcategory,address,website,business_id,lat,lng').eq('is_active', true).order('name')
       .then(({ data, error }) => { if (error) setError('The directory could not load. Please refresh.'); setRows(data || []); });
-    supabase.from('deals').select('id,title,badge,badge_sub,business_id,ends_at').eq('status', 'live').gt('ends_at', new Date().toISOString()).order('ends_at')
+    supabase.from('deals').select('id,title,badge,badge_sub,business_id,ends_at').eq('status', 'live').lte('starts_at', new Date().toISOString()).gt('ends_at', new Date().toISOString()).order('ends_at')
       .then(({ data }) => {
         const by = {};
         (data || []).forEach((d) => { if (!by[d.business_id]) by[d.business_id] = d; });

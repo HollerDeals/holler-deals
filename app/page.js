@@ -45,6 +45,7 @@ export default function Home() {
   const [locMsg, setLocMsg] = useState('');
   const [hello, setHello] = useState('Hey there');
   const [raining, setRaining] = useState(false);
+  const [later, setLater] = useState([]); // deals scheduled to start in the next 12 hours
   const rail = useRef(null);
   const listTop = useRef(null);
 
@@ -75,6 +76,11 @@ export default function Home() {
         if (error) setError('Deals could not load. Please refresh.');
         setDeals(data || []);
       });
+    const nowIso = new Date().toISOString();
+    supabase.from('deals').select('id,title,badge,badge_sub,starts_at,businesses(name,category)')
+      .eq('status', 'live').gt('starts_at', nowIso).lt('starts_at', new Date(Date.now() + 12 * 3600000).toISOString())
+      .order('starts_at').limit(6)
+      .then(({ data }) => setLater(data || []));
   }, []);
 
   const filtered = useMemo(() => {
@@ -206,6 +212,21 @@ export default function Home() {
               <div><h2><CatIcon name="bolt" size={20} width={2.4} color="#E8326A" />Popular today</h2><p>What visitors are claiming most right now.</p></div>
             </div>
             <div className="tgrid">{popular.map((d, n) => <DealTile key={d.id} deal={d} index={n} now={now} hot={`${counts[d.id].today} claimed today`} />)}</div>
+          </section>
+        ) : null}
+
+        {later.length > 0 && !filtering ? (
+          <section>
+            <div className="shead"><div><h2><CatIcon name="bolt" size={20} width={2.4} color="#3B4CCA" />Coming up later</h2><p>Scheduled by local businesses. Come back when they start.</p></div></div>
+            <div className="later-row">
+              {later.map((d) => (
+                <Link key={d.id} href={`/deal/${d.id}`} className="later-card">
+                  <span className="later-time">{new Date(d.starts_at).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}</span>
+                  <span className="later-badge">{d.badge}<small>{d.badge_sub}</small></span>
+                  <span className="later-text"><b>{d.title}</b><small>{d.businesses?.name}</small></span>
+                </Link>
+              ))}
+            </div>
           </section>
         ) : null}
 

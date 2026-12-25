@@ -201,6 +201,8 @@ export default function ForBusiness() {
           </div>
         </section>
 
+        <EmptyHourCalc />
+
         <section className="band-dark" id="pricing">
           <SkyScene height={140} />
           <div className="wrap section plans-wrap">
@@ -274,5 +276,47 @@ export default function ForBusiness() {
       </main>
       <SiteFooter />
     </div>
+  );
+}
+
+function CalcRow({ label, value, set, min, max, step = 1, show }) {
+  return (
+    <label className="calc-row">
+      <span className="calc-label">{label}<b>{show(value)}</b></span>
+      <input type="range" min={min} max={max} step={step} value={value} onChange={(e) => set(Number(e.target.value))} />
+    </label>
+  );
+}
+
+// "What's a slow hour worth?" A simple estimate with the owner's own numbers, compared with the Ridge plan.
+function EmptyHourCalc() {
+  const [ticket, setTicket] = useState(35);
+  const [extra, setExtra] = useState(6);
+  const [days, setDays] = useState(12);
+  const [off, setOff] = useState(25);
+  const ridge = PLANS.find((p) => p.key === 'ridge');
+  const perVisit = ticket * (1 - off / 100);
+  const monthly = Math.round(perVisit * extra * days);
+  const multiple = monthly / ridge.price;
+  const fmt = (n) => `$${Math.round(n).toLocaleString('en-US')}`;
+  return (
+    <section className="wrap section calc-wrap" id="calculator">
+      <div className="calc-copy">
+        <div className="eyebrow">Your numbers</div>
+        <h2>What’s a slow hour worth to you?</h2>
+        <p>Move the sliders to match your business. This is only an estimate from the numbers you pick, not a promise, but it shows how few extra visitors it takes for Holler to pay for itself.</p>
+      </div>
+      <div className="calc-card">
+        <CalcRow label="Average spend per customer" value={ticket} set={setTicket} min={5} max={150} step={5} show={(v) => `$${v}`} />
+        <CalcRow label="Discount you’d offer" value={off} set={setOff} min={0} max={60} step={5} show={(v) => `${v}%`} />
+        <CalcRow label="Extra customers on a slow day" value={extra} set={setExtra} min={1} max={30} show={(v) => v} />
+        <CalcRow label="Slow days a month" value={days} set={setDays} min={1} max={30} show={(v) => v} />
+        <div className="calc-out">
+          <div><span>Extra sales a month</span><b>{fmt(monthly)}</b></div>
+          <div><span>Ridge plan</span><b>{fmt(ridge.price)}<small>/mo</small></b></div>
+        </div>
+        <p className="calc-verdict">{multiple >= 1 ? <>About <b>{multiple >= 10 ? Math.round(multiple) : multiple.toFixed(1)}×</b> what Ridge costs, and founding members pay nothing until May.</> : <>Below the Ridge price at these numbers. Trailhead at ${PLANS[0].price}/mo may fit better, and founding members pay nothing until May.</>}</p>
+      </div>
+    </section>
   );
 }

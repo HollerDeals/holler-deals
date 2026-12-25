@@ -53,6 +53,14 @@ function fromPast(x) {
   return base;
 }
 
+// The next whole hour (or now, with step 0) as a datetime-local value in the owner's time zone.
+function nextHour(step = 1) {
+  const d = new Date();
+  if (step) { d.setHours(d.getHours() + step, 0, 0, 0); }
+  const pad = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
 function buildDeal(f) {
   const regular = Math.round(parseFloat(f.regular || '0') * 100) || null;
   const amount = parseFloat(f.amount || '0') || 0;
@@ -69,7 +77,7 @@ export default function NewDeal() {
   const router = useRouter();
   const [trusted, setTrusted] = useState(false);
   useEffect(() => { supabase.rpc('my_business_trusted').then(({ data }) => setTrusted(Boolean(data))); }, []);
-  const [f, setF] = useState({ title: '', fine: '', type: 'pct', amount: '30', regular: '', freeWhat: '', hours: 3, limit: '25', indoor: false, alert: false, goodFor: [] });
+  const [f, setF] = useState({ title: '', fine: '', type: 'pct', amount: '30', regular: '', freeWhat: '', hours: 3, limit: '25', indoor: false, alert: false, goodFor: [], start: 'now', startAt: '' });
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const set = (k) => (e) => setF({ ...f, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value });
@@ -99,8 +107,14 @@ export default function NewDeal() {
     setBusy(true);
     setError('');
     const now = new Date();
-    let ends = new Date(now.getTime() + f.hours * 3600000);
-    if (f.hours === 0) { ends = new Date(now); ends.setHours(23, 59, 0, 0); }
+    let start = now;
+    if (f.start === 'later') {
+      start = f.startAt ? new Date(f.startAt) : null;
+      if (!start || Number.isNaN(start.getTime()) || start <= now) { setBusy(false); setError('Pick a start time later than now.'); return; }
+      if (start - now > 14 * 86400000) { setBusy(false); setError('Deals can be scheduled up to 2 weeks ahead.'); return; }
+    }
+    let ends = new Date(start.getTime() + f.hours * 3600000);
+    if (f.hours === 0) { ends = new Date(start); ends.setHours(23, 59, 0, 0); }
     const { error } = await supabase.from('deals').insert({
       business_id: acct.business.id,
       title: f.title.trim(),
@@ -111,7 +125,7 @@ export default function NewDeal() {
       deal_price_cents: d.price,
       is_indoor: f.indoor,
       good_for: f.goodFor,
-      starts_at: now.toISOString(),
+      starts_at: start.toISOString(),
       ends_at: ends.toISOString(),
       coupon_limit: parseInt(f.limit, 10) || 25,
       text_alert: f.alert,
@@ -154,6 +168,14 @@ export default function NewDeal() {
             {f.type !== 'free' && <label className="field">Regular price ($)<input inputMode="decimal" value={f.regular} onChange={set('regular')} placeholder="45.00" /></label>}
             <label className="field">Coupon limit<input inputMode="numeric" required value={f.limit} onChange={set('limit')} /></label>
           </div>
+          <div className="field">When it starts
+            <div className="seg">
+              <button type="button" className={f.start === 'now' ? 'on' : ''} onClick={() => setF({ ...f, start: 'now' })}>Right away</button>
+              <button type="button" className={f.start === 'later' ? 'on' : ''} onClick={() => setF({ ...f, start: 'later', startAt: f.startAt || nextHour() })}>Schedule it</button>
+            </div>
+            {f.start === 'later' ? <input type="datetime-local" value={f.startAt} min={nextHour(0)} onChange={set('startAt')} aria-label="Start time" style={{ marginTop: 8 }} /> : null}
+            {f.start === 'later' ? <small>Post it now while you’re thinking of it. Visitors see it at the start time.</small> : null}
+          </div>
           <div className="field">How long it runs
             <div className="seg">{DURATIONS.map(([h, l]) => <button type="button" key={h} className={f.hours === h ? 'on' : ''} onClick={() => setF({ ...f, hours: h })}>{l}</button>)}</div>
           </div>
@@ -169,7 +191,7 @@ export default function NewDeal() {
           <label className="check"><input type="checkbox" checked={f.indoor} onChange={set('indoor')} /><span><b>Indoor activity</b>Tagged Indoor so visitors can find rainy-day options</span></label>
           <label className="check"><input type="checkbox" checked={f.alert} onChange={set('alert')} /><span><b>Text nearby visitors</b>Coming soon. We’ll send the alert by hand during the preview.</span></label>
           {error ? <div className="error">{error}</div> : null}
-          <button className="btn btn-green" disabled={busy}>{busy ? 'Sending…' : trusted ? 'Post it live now' : 'Submit deal'}</button>
+          <button className="btn btn-green" disabled={busy}>{busy ? 'Sending…' : f.start === 'later' ? 'Schedule deal' : trusted ? 'Post it live now' : 'Submit deal'}</button>
         </form>
         <aside style={{ flex: '2 1 300px', display: 'flex', flexDirection: 'column', gap: 16 }}>
           <div className="card">
@@ -179,7 +201,7 @@ export default function NewDeal() {
               <div className="deal-mid">
                 <div className="biz">{acct.business?.name}</div>
                 <div className="deal-title">{f.title || 'Your headline here'}</div>
-                <div className="meta urgent">{f.hours ? `Ends in ${f.hours}h` : 'Ends tonight'} · {f.limit || 0} available</div>
+                <div className="meta urgent">{f.start === 'later' && f.startAt ? `Starts ${new Date(f.startAt).toLocaleString('en-US', { weekday: 'short', hour: 'numeric', minute: '2-digit' })} · ` : ''}{f.hours ? `Runs ${f.hours}h` : 'Until tonight'} · {f.limit || 0} available</div>
               </div>
               {d.price !== null ? <div className="price">{d.regular ? <span className="was">{money(d.regular)}</span> : null}<span className="now">{money(d.price)}</span></div> : null}
             </div>

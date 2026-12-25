@@ -278,3 +278,13 @@
 .place-fix { display: flex; gap: 8px; align-items: baseline; color: #6B6478; font-size: 13.5px; }
 .place-more { display: flex; flex-direction: column; gap: 8px; padding: 22px; border-radius: 22px; background: #fff; color: #4A4458; }
 .place-more b { font-family: var(--display); font-size: 20px; color: #1B1530; }
+.claim-soon { display:flex; align-items:center; gap:8px; padding:14px; border-radius:16px; background:#EEF2FF; color:#3B4CCA; font-weight:700; font-size:14.5px; }
+.later-row { display:grid; gap:10px; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); }
+.later-card { display:flex; align-items:center; gap:12px; padding:12px 14px; border-radius:18px; background:#fff; border:1px dashed #C9D0F5; text-decoration:none; color:inherit; }
+.later-card:hover { border-style:solid; }
+.later-time { font-family:var(--display); font-weight:800; font-size:15px; color:#3B4CCA; white-space:nowrap; min-width:64px; }
+.later-badge { display:flex; flex-direction:column; align-items:center; justify-content:center; width:52px; height:52px; border-radius:14px; background:#EEF2FF; color:#3B4CCA; font-weight:800; font-size:15px; line-height:1; flex:none; }
+.later-badge small { font-size:9px; letter-spacing:.06em; margin-top:2px; }
+.later-text { display:flex; flex-direction:column; min-width:0; }
+.later-text b { font-size:14.5px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.later-text small { color:#6B6478; font-size:12.5px; }
