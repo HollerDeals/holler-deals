@@ -12,6 +12,7 @@ import { CatIcon, catOf, clock, useNow, useClaimCounts, useTrackViews, scarcityT
 import { SiteFooter, TopNav } from '@/components/site';
 import { Mascot } from '@/components/mascot';
 import { photoUrl } from '@/lib/photos';
+import { isFollowing, toggleFollow } from '@/lib/follows';
 
 export default function DealPage() {
   const { id } = useParams();
@@ -24,6 +25,8 @@ export default function DealPage() {
   const [copied, setCopied] = useState(false);
   const [spot, setSpot] = useState(null);
   const [surprise, setSurprise] = useState(false);
+  const [following, setFollowing] = useState(false);
+  useEffect(() => { if (deal?.business_id) setFollowing(isFollowing(deal.business_id)); }, [deal?.business_id]);
   useEffect(() => { setSurprise(new URLSearchParams(window.location.search).get('surprise') === '1'); }, [id]);
   async function spinAgain() {
     const nowIso = new Date().toISOString();
@@ -120,7 +123,12 @@ export default function DealPage() {
             </div>
           ) : null}
           <div>
-            <div className="biz" style={{ fontSize: 13 }}>{b.name}</div>
+            <div className="biz-row">
+              <div className="biz" style={{ fontSize: 13 }}>{b.name}</div>
+              <button type="button" className={`follow-btn ${following ? 'on' : ''}`} aria-pressed={following} onClick={() => setFollowing(toggleFollow(deal.business_id, b.name))}>
+                {following ? '♥ Following' : '♡ Follow'}
+              </button>
+            </div>
             <h1 className="deal-h1">{deal.title}</h1>
           </div>
           <div className="tags">

@@ -9,6 +9,7 @@ import { SkyScene } from '@/components/scene';
 import { HeroPhone, SiteFooter, TopNav } from '@/components/site';
 import { CAT, CatIcon, DealTile, milesBetween, dealSpot, useClaimCounts, useTrackViews, scarcityText, FeatureCard, TileSkeleton, useNow } from '@/components/deals';
 import { Mascot, PawTrail } from '@/components/mascot';
+import { getFollows } from '@/lib/follows';
 
 const CATS = ['All', 'Attraction', 'Restaurant', 'Show', 'Outdoors', 'Shop'];
 const TOWNS = ['Pigeon Forge', 'Gatlinburg', 'Sevierville'];
@@ -45,7 +46,14 @@ export default function Home() {
   const [locMsg, setLocMsg] = useState('');
   const [hello, setHello] = useState('Hey there');
   const [raining, setRaining] = useState(false);
-  const [later, setLater] = useState([]); // deals scheduled to start in the next 12 hours
+  const [later, setLater] = useState([]);
+  const [follows, setFollows] = useState([]);
+  useEffect(() => {
+    const load = () => setFollows(getFollows().map((f) => f.id));
+    load();
+    window.addEventListener('holler:follows', load);
+    return () => window.removeEventListener('holler:follows', load);
+  }, []); // deals scheduled to start in the next 12 hours
   const rail = useRef(null);
   const listTop = useRef(null);
 
@@ -67,7 +75,7 @@ export default function Home() {
     setHello(greeting());
     supabase
       .from('deals')
-      .select('id,title,badge,badge_sub,regular_price_cents,deal_price_cents,is_indoor,good_for,starts_at,ends_at,coupon_limit,businesses(name,category,address,photo_path,directory(lat,lng))')
+      .select('id,title,badge,badge_sub,regular_price_cents,deal_price_cents,is_indoor,good_for,starts_at,ends_at,coupon_limit,business_id,businesses(name,category,address,photo_path,directory(lat,lng))')
       .eq('status', 'live')
       .gt('ends_at', new Date().toISOString())
       .lte('starts_at', new Date().toISOString())
@@ -118,6 +126,7 @@ export default function Home() {
   const counts = useClaimCounts((deals || []).map((d) => d.id));
   useTrackViews((deals || []).map((d) => d.id));
   const filtering = q || cat !== 'All' || town || indoor || mood || here;
+  const followed = (deals || []).filter((d) => follows.includes(d.business_id));
   const popular = filtered.filter((d) => (counts[d.id]?.today || 0) >= 3).sort((a, b) => counts[b.id].today - counts[a.id].today).slice(0, 4);
   const surprise = () => {
     const pool = filtered.length ? filtered : deals || [];
@@ -196,6 +205,13 @@ export default function Home() {
             <span className="rb-text"><b>It’s raining in the Smokies right now.</b> {indoorCount} indoor {indoorCount === 1 ? 'deal is' : 'deals are'} live. Stay dry and keep the day going.</span>
             <span className="rb-go">Show indoor deals →</span>
           </button>
+        ) : null}
+
+        {followed.length > 0 && !filtering ? (
+          <section>
+            <div className="shead"><div><h2><span className="heart-h" aria-hidden="true">♥</span>From places you follow</h2><p>Live now at places you’ve followed on this phone.</p></div></div>
+            <div className="tgrid">{followed.slice(0, 4).map((d, n) => <DealTile key={d.id} deal={d} index={n} now={now} />)}</div>
+          </section>
         ) : null}
 
         {fresh.length > 0 && !filtering ? (

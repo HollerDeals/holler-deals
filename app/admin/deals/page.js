@@ -60,7 +60,7 @@ function Deals() {
   const close = useCallback(() => router.replace('/admin/deals' + (status !== 'all' ? `?status=${status}` : '')), [router, status]);
 
   const now = new Date();
-  const effective = (d) => (d.status === 'live' && new Date(d.ends_at) < now ? 'ended' : d.status);
+  const effective = (d) => (d.status === 'live' && new Date(d.ends_at) < now ? 'ended' : d.status === 'live' && new Date(d.starts_at) > now ? 'scheduled' : d.status);
   const filtered = useMemo(() => {
     const term = q.trim().toLowerCase();
     return (deals || []).filter((d) => (status === 'all' || (status === 'needs_look' ? (d.auto_approved && !d.admin_checked_at) : effective(d) === status)) && (!term || `${d.title} ${d.businesses?.name}`.toLowerCase().includes(term)));
@@ -123,7 +123,7 @@ function Deals() {
   return (
     <>
       <div className="toolbar">
-        <Filters value={status} onChange={setStatus} options={[['all', 'All', deals?.length], ['needs_look', 'Needs a look', count('needs_look')], ...DEAL_STATUSES.map(([k, l]) => [k, l, count(k)])]} />
+        <Filters value={status} onChange={setStatus} options={[['all', 'All', deals?.length], ['needs_look', 'Needs a look', count('needs_look')], ...DEAL_STATUSES.map(([k, l]) => [k, l, count(k)]), ['scheduled', 'Scheduled', count('scheduled')]]} />
         <SearchBox value={q} onChange={setQ} placeholder="Search deals or businesses" />
       </div>
       <section className="card flush">
@@ -136,9 +136,9 @@ function Deals() {
                   const st = effective(d); const c = claims[d.id] || { claimed: 0, redeemed: 0 };
                   return (
                     <tr key={d.id} className="clickable" onClick={() => router.replace(`/admin/deals?edit=${d.id}`)} tabIndex={0} onKeyDown={(e) => e.key === 'Enter' && router.replace(`/admin/deals?edit=${d.id}`)}>
-                      <td><div className="cell-deal"><span className="mini-badge">{d.badge}</span><b>{d.title}</b>{needsLook(d) ? <span className="tag-look">Needs a look</span> : d.auto_approved ? <span className="tag-instant">Instant</span> : null}</div></td>
+                      <td><div className="cell-deal"><span className="mini-badge">{d.badge}</span><b>{d.title}</b>{needsLook(d) ? <span className="tag-look">Needs a look</span> : d.auto_approved ? <span className="tag-instant">Instant</span> : null}{d.series_id ? <span className="repeat-tag">Repeats</span> : null}</div></td>
                       <td>{d.businesses?.name}</td>
-                      <td><span className={`status s-${st}`}>{STATUS_LABEL[st]}</span></td>
+                      <td><span className={`status s-${st}`}>{st === 'scheduled' ? 'Scheduled' : STATUS_LABEL[st]}</span></td>
                       <td className="muted">{st === 'live' ? timeLeft(d.ends_at) : formatTime(d.ends_at)}</td>
                       <td className="num">{c.claimed} / {d.coupon_limit}</td>
                       <td className="num">{c.redeemed}</td>

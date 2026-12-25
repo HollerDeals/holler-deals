@@ -7,6 +7,7 @@ import { Icon, PreviewBar, TabBar } from '@/components/ui';
 import { SkyScene } from '@/components/scene';
 import { SiteFooter, TopNav } from '@/components/site';
 import { Mascot } from '@/components/mascot';
+import { getFollows, toggleFollow } from '@/lib/follows';
 
 export default function Saved() {
   const [claims, setClaims] = useState(null);
@@ -67,6 +68,7 @@ export default function Saved() {
             <div className="pass-grid">{past.map((c, i) => <SavedCard key={c.claim_id} c={c} i={i} status={c.redeemed_at ? 'used' : 'expired'} />)}</div>
           </section>
         )}
+        <FollowedPlaces />
       </main>
       <SiteFooter />
       <TabBar active="saved" />
@@ -92,5 +94,38 @@ function SavedCard({ c, i, status }) {
       </div>
       {ready ? <span className="pass-go" aria-hidden="true"><Icon name="arrow" size={18} color="#fff" width={2.4} /></span> : <span className="status s-ended">{status === 'used' ? 'Used' : 'Expired'}</span>}
     </Link>
+  );
+}
+
+// Places this visitor follows on this phone, with their live deal count and an unfollow button.
+function FollowedPlaces() {
+  const [list, setList] = useState([]);
+  const [live, setLive] = useState({});
+  useEffect(() => {
+    const f = getFollows();
+    setList(f);
+    if (!f.length) return;
+    const now = new Date().toISOString();
+    supabase.from('deals').select('id,business_id').eq('status', 'live').lte('starts_at', now).gt('ends_at', now).in('business_id', f.map((x) => x.id))
+      .then(({ data }) => {
+        const m = {};
+        (data || []).forEach((d) => { m[d.business_id] = m[d.business_id] || d.id; });
+        setLive(m);
+      });
+  }, []);
+  if (!list.length) return null;
+  return (
+    <section>
+      <div className="shead"><div><h2>Places you follow</h2><p>Their new deals show first on the home page, on this phone.</p></div></div>
+      <ul className="follow-list">
+        {list.map((f) => (
+          <li key={f.id}>
+            <b>{f.name}</b>
+            {live[f.id] ? <Link href={`/deal/${live[f.id]}`} className="fl-live"><i className="live-dot" />Deal live now</Link> : <span className="fl-none">No deal right now</span>}
+            <button type="button" onClick={() => { toggleFollow(f.id, f.name); setList(getFollows()); }}>Unfollow</button>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
