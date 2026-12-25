@@ -15,7 +15,8 @@ export function Mascot({ pose = 'wave', size = 120, alt, decorative = false, cla
   const width = Math.round((w / h) * size);
   return (
     <img
-      src={`/bear/bear-${pose}.webp`}
+      src={size <= 160 ? `/bear/bear-${pose}-sm.webp` : `/bear/bear-${pose}.webp`}
+      srcSet={size <= 160 ? `/bear/bear-${pose}-sm.webp 1x, /bear/bear-${pose}.webp 3x` : undefined}
       width={width}
       height={height}
       alt={decorative ? '' : alt || ALT[pose]}

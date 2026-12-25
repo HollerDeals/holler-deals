@@ -139,7 +139,8 @@ export default function Home() {
         <div className="wrap hero-inner">
           <HeroPhone />
           <span className="hero-eyebrow"><i className="live-dot" />{deals ? `${deals.length} deals live in the Smokies` : 'Checking what’s live…'}</span>
-          <h1><span className="hello-line">{hello}, y’all.</span> What are we doing <em>today?</em></h1>
+          <p className="hello-line" suppressHydrationWarning>{hello}, y’all.</p>
+          <h1>What are we doing <em>today?</em></h1>
           <p className="hero-lede">Flash deals from attractions, restaurants and shows in Pigeon Forge, Gatlinburg and Sevierville. Claim on your phone, show it at the counter.</p>
           <form className="hsearch" role="search" onSubmit={submit}>
             <CatIcon name="pin" size={20} color="#8A8F8B" width={2} />

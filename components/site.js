@@ -35,7 +35,7 @@ export function SiteFooter() {
           <path d="M0 70 C120 40 220 58 330 36 S520 18 640 44 S860 10 980 34 S1220 20 1320 40 S1420 30 1440 34 V120 H0Z" fill="#2A2147" opacity=".75" />
           <path d="M0 92 C140 70 260 88 400 72 S640 60 780 80 S1040 64 1180 78 S1380 70 1440 74 V120 H0Z" fill="#1C1633" />
         </svg>
-        <img src="/bear/bear-sleep.webp" alt="" width="150" height="90" loading="lazy" className="footer-bear" />
+        <img src="/bear/bear-sleep-sm.webp" alt="" width="150" height="90" loading="lazy" className="footer-bear" />
         <span className="footer-zzz"><i>z</i><i>z</i><i>z</i></span>
       </div>
       <div className="wrap footer-grid">
