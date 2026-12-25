@@ -8,6 +8,7 @@ import { money, visitorToken, formatTime } from '@/lib/util';
 import { Icon, LogoMark, showWas } from '@/components/ui';
 import { SkyScene } from '@/components/scene';
 import { Mascot } from '@/components/mascot';
+import { CouponExtras } from '@/components/coupon-extras';
 
 const CONFETTI = ['#FF7A3D', '#E0245E', '#FFD166', '#8B5CF6', '#14B8A6', '#FFFFFF'];
 
@@ -118,6 +119,7 @@ export default function CouponPage() {
             <div className="row"><span style={{ color: 'var(--muted)' }}>{redeemed ? 'Used' : 'Expires'}</span><b style={{ color: redeemed ? 'var(--ink)' : 'var(--orange-text)' }}>{formatTime(redeemed ? claim.redeemed_at : claim.ends_at)}</b></div>
           </div>
         </div>
+        <CouponExtras claim={claim} />
         <Link href="/saved" className="btn btn-hot" style={{ width: "100%" }}>See all saved deals</Link>
       </div>
     </div>
