@@ -533,7 +533,7 @@
 .rr-tips li { padding:12px 14px 12px 40px; border-radius:14px; background:#F6F2FF; position:relative; line-height:1.5; font-size:.92rem; color:#3A3447; }
 .rr-tips li::before { content:'🐾'; position:absolute; left:14px; top:12px; }
 .rr-tips li b { color:#1B1530; }
-.photo-card { display:grid; grid-template-columns:220px 1fr; gap:18px; align-items:center; }
+.photo-card { display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:18px; align-items:center; }
 @media (max-width:640px) { .photo-card { grid-template-columns:1fr; } }
 .photo-frame { aspect-ratio:16/10; border-radius:16px; background:#F3F0EA center/cover no-repeat; display:grid; place-items:center; color:#8A8F8B; font-size:.85rem; font-weight:600; border:1px dashed #DDD6CA; }
 .photo-frame[style] { border:0; }
