@@ -519,3 +519,4 @@
 .qs-chip.on b { color:#FFB38A; }
 .quick-start small { color:#7A6A5B; font-size:.78rem; }
 .seg-multi button[aria-pressed="true"] { background:#1B2420; color:#fff; }
+.claim-note { display:flex; align-items:center; gap:8px; max-width:520px; padding:10px 14px; border-radius:14px; background:#EAF7EF; color:#14532D; font-size:.9rem; }

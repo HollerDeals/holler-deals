@@ -15,6 +15,18 @@ function Signup() {
   const [busy, setBusy] = useState(false);
   const [checkEmail, setCheckEmail] = useState(false);
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
+  const placeSlug = useSearchParams().get('place');
+  const [claiming, setClaiming] = useState('');
+
+  // Coming from a place page's "Is this your business?" link: fill in what Holler already knows.
+  useEffect(() => {
+    if (!placeSlug) return;
+    supabase.from('directory').select('name,category,address').eq('slug', placeSlug).maybeSingle().then(({ data }) => {
+      if (!data) return;
+      setClaiming(data.name);
+      setF((cur) => ({ ...cur, name: cur.name || data.name, category: CATEGORIES.includes(data.category) ? data.category : cur.category, address: cur.address || data.address || '' }));
+    });
+  }, [placeSlug]);
 
   useEffect(() => {
     if (!businessOnly) return;
@@ -78,6 +90,7 @@ function Signup() {
       </section>
       <section style={{ flex: '1 1 420px', padding: '48px clamp(24px,4vw,64px)', display: 'flex', flexDirection: 'column', gap: 20, justifyContent: 'center' }}>
         <h2 style={{ fontSize: 28 }}>{businessOnly ? 'Tell us about your business' : 'Create your account'}</h2>
+        {claiming ? <div className="claim-note"><Icon name="check" size={16} width={2.6} />Claiming <b>{claiming}</b>. We filled in what we know, so just check it.</div> : null}
         <form className="form" onSubmit={submit} style={{ maxWidth: 520 }}>
           {!businessOnly && (
             <>

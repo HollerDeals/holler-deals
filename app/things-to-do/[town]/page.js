@@ -74,7 +74,7 @@ export default async function TownPage({ params }) {
   const now = new Date().toISOString();
   const [deals, places] = await Promise.all([
     rest(`deals?select=id,title,badge,badge_sub,regular_price_cents,deal_price_cents,is_indoor,starts_at,ends_at,businesses(name,category,address)&status=eq.live&starts_at=lte.${now}&ends_at=gt.${now}&order=ends_at.asc&limit=200`),
-    rest(`directory?select=id,name,category,subcategory,website&is_active=eq.true&town=eq.${encodeURIComponent(t.name)}&order=name.asc&limit=400`),
+    rest(`directory?select=id,slug,name,category,subcategory,website&is_active=eq.true&town=eq.${encodeURIComponent(t.name)}&order=name.asc&limit=400`),
   ]);
   const townDeals = deals.filter((d) => (d.businesses?.address || '').toLowerCase().includes(t.name.toLowerCase()));
   const indoorCount = townDeals.filter((d) => d.is_indoor).length;
@@ -138,7 +138,7 @@ export default async function TownPage({ params }) {
                   <ul>
                     {list.map((p) => (
                       <li key={p.id}>
-                        {p.website ? <a href={p.website} target="_blank" rel="noopener noreferrer nofollow">{p.name}</a> : <span>{p.name}</span>}
+                        {p.slug ? <Link href={`/places/${p.slug}`}>{p.name}</Link> : <span>{p.name}</span>}
                         {p.subcategory ? <small>{p.subcategory}</small> : null}
                       </li>
                     ))}

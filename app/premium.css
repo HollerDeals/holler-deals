@@ -203,7 +203,7 @@
 .tag2.tag-fresh { background: #E7F6EE; color: #157347; display: inline-flex; align-items: center; gap: 6px; }
 
 /* ---------- Town pages ---------- */
-.town-hero-inner { position: relative; z-index: 3; padding: 34px 0 54px; color: #fff; max-width: 820px; }
+.town-hero-inner { position: relative; z-index: 3; padding-top: 34px; padding-bottom: 54px; color: #fff; max-width: 820px; }
 .town-hero-inner h1 { font-family: var(--display); font-weight: 800; font-size: clamp(36px, 5.4vw, 68px); letter-spacing: -.045em; line-height: 1; margin: 10px 0 16px; text-wrap: balance; }
 .town-hero-inner p { color: #E6DEF6; font-size: 17px; line-height: 1.6; max-width: 60ch; }
 .crumbs { display: flex; gap: 8px; font-size: 13.5px; color: #CFC6EA; margin-bottom: 14px; }
@@ -259,3 +259,22 @@
 .surprise-strip { display:flex; align-items:center; gap:10px; padding:10px 12px; border-radius:16px; background:linear-gradient(90deg,#FFF1E4,#FDE6EE); font-size:.9rem; }
 .surprise-strip span { flex:1; line-height:1.35; }
 .surprise-strip button { border:0; background:#1B2420; color:#fff; font:inherit; font-weight:700; font-size:.85rem; padding:8px 14px; border-radius:999px; cursor:pointer; white-space:nowrap; }
+
+/* Place pages */
+.place-hero .town-hero-inner { padding-bottom: 44px; max-width: 1200px; }
+.place-hero .town-hero-inner h1 { max-width: 900px; }
+.place-addr { color: #E6DEF6; font-size: 16px; margin: -6px 0 16px; }
+.place-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.place-live { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px; background: rgba(255,255,255,.14); color: #fff; font-weight: 700; font-size: 14px; }
+.near-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+.near-list li { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 18px; background: #fff; box-shadow: 0 1px 2px rgba(30,20,50,.06); }
+.near-list a { flex: 1; min-width: 0; display: flex; flex-direction: column; text-decoration: none; color: inherit; }
+.near-list a b { font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.near-list a small { color: #6B6478; font-size: 12.5px; }
+.near-list li:hover { box-shadow: 0 6px 18px rgba(30,20,50,.10); }
+.near-mi { font-weight: 800; font-size: 13px; color: #5B3A8C; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.place-about { display: flex; flex-wrap: wrap; gap: 10px 24px; align-items: baseline; justify-content: space-between; padding: 18px 22px; border-radius: 20px; background: #fff; box-shadow: 0 1px 2px rgba(30,20,50,.06); }
+.place-about p { margin: 0; font-size: 16px; line-height: 1.6; color: #3A3447; max-width: 70ch; }
+.place-fix { display: flex; gap: 8px; align-items: baseline; color: #6B6478; font-size: 13.5px; }
+.place-more { display: flex; flex-direction: column; gap: 8px; padding: 22px; border-radius: 22px; background: #fff; color: #4A4458; }
+.place-more b { font-family: var(--display); font-size: 20px; color: #1B1530; }

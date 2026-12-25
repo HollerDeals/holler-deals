@@ -31,5 +31,14 @@ export default async function sitemap() {
   } catch {
     // Keep the main pages even if deals can't be fetched.
   }
+  try {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/directory?select=slug,updated_at&is_active=eq.true&slug=not.is.null&limit=1000`,
+      { headers: { apikey: KEY, Authorization: `Bearer ${KEY}` }, next: { revalidate: 3600 } });
+    if (res.ok) {
+      for (const p of await res.json()) pages.push({ url: `${BASE}/places/${p.slug}`, lastModified: p.updated_at ? new Date(p.updated_at) : now, changeFrequency: 'daily', priority: 0.6 });
+    }
+  } catch {
+    // Keep the rest of the list if places can't be fetched.
+  }
   return pages;
 }

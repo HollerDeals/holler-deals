@@ -44,6 +44,7 @@ function Place({ p, hasDeals }) {
         {p.address ? <span className="dc-addr">{p.address}</span> : null}
         <div className="dc-actions">
           {hasDeals ? <Link href="/" className="dc-deal"><i className="live-dot" />Deals live</Link> : null}
+          {p.slug ? <Link href={`/places/${p.slug}`}>Details</Link> : null}
           {p.website ? <a href={href(p.website)} target="_blank" rel="noopener noreferrer">Website<Icon name="arrow" size={13} width={2.4} /></a> : null}
           <a href={maps(p)} target="_blank" rel="noopener noreferrer">Directions</a>
         </div>
@@ -68,7 +69,7 @@ export default function Explore() {
 
   useEffect(() => {
     if (new URLSearchParams(window.location.search).get('view') === 'map') setView('map');
-    supabase.from('directory').select('id,name,town,category,subcategory,address,website,business_id,lat,lng').eq('is_active', true).order('name')
+    supabase.from('directory').select('id,slug,name,town,category,subcategory,address,website,business_id,lat,lng').eq('is_active', true).order('name')
       .then(({ data, error }) => { if (error) setError('The directory could not load. Please refresh.'); setRows(data || []); });
     supabase.from('deals').select('id,title,badge,badge_sub,business_id,ends_at').eq('status', 'live').gt('ends_at', new Date().toISOString()).order('ends_at')
       .then(({ data }) => {
@@ -179,6 +180,7 @@ export default function Explore() {
                   </Link>
                 ) : null}
                 <div className="dc-actions">
+                  {sel.slug ? <Link href={`/places/${sel.slug}`}>Details</Link> : null}
                   {sel.website ? <a href={href(sel.website)} target="_blank" rel="noopener noreferrer">Website<Icon name="arrow" size={13} width={2.4} /></a> : null}
                   <a href={maps(sel)} target="_blank" rel="noopener noreferrer">Directions</a>
                 </div>
