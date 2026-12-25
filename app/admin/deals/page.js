@@ -63,10 +63,11 @@ function Deals() {
   const effective = (d) => (d.status === 'live' && new Date(d.ends_at) < now ? 'ended' : d.status);
   const filtered = useMemo(() => {
     const term = q.trim().toLowerCase();
-    return (deals || []).filter((d) => (status === 'all' || effective(d) === status) && (!term || `${d.title} ${d.businesses?.name}`.toLowerCase().includes(term)));
+    return (deals || []).filter((d) => (status === 'all' || (status === 'needs_look' ? (d.auto_approved && !d.admin_checked_at) : effective(d) === status)) && (!term || `${d.title} ${d.businesses?.name}`.toLowerCase().includes(term)));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [deals, status, q]);
-  const count = (s) => (deals || []).filter((d) => effective(d) === s).length;
+  const needsLook = (d) => d.auto_approved && !d.admin_checked_at;
+  const count = (s) => (deals || []).filter((d) => (s === 'needs_look' ? needsLook(d) : effective(d) === s)).length;
 
   async function save() {
     if (!form.business_id || !form.title.trim() || !form.badge.trim()) { toast('Business, headline and badge are required', 'error'); return; }
@@ -99,12 +100,30 @@ function Deals() {
     toast('Deal deleted'); await load(); close();
   }
 
+  async function markChecked() {
+    setBusy(true);
+    const { error } = await supabase.rpc('mark_deal_checked', { p_deal_id: editId });
+    setBusy(false);
+    if (error) { toast(error.message, 'error'); return; }
+    toast('Marked as checked'); window.dispatchEvent(new Event('holler:needs-look')); await load(); close();
+  }
+
+  async function takeDown() {
+    const note = window.prompt('Tell the business what to change (shown on their dashboard):', 'Please update this deal before it goes back live.');
+    if (note === null) return;
+    setBusy(true);
+    const { error } = await supabase.rpc('review_deal', { p_deal_id: editId, p_approve: false, p_note: note || null });
+    setBusy(false);
+    if (error) { toast(error.message, 'error'); return; }
+    toast('Deal taken down and sent back to the business'); window.dispatchEvent(new Event('holler:needs-look')); await load(); close();
+  }
+
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value });
 
   return (
     <>
       <div className="toolbar">
-        <Filters value={status} onChange={setStatus} options={[['all', 'All', deals?.length], ...DEAL_STATUSES.map(([k, l]) => [k, l, count(k)])]} />
+        <Filters value={status} onChange={setStatus} options={[['all', 'All', deals?.length], ['needs_look', 'Needs a look', count('needs_look')], ...DEAL_STATUSES.map(([k, l]) => [k, l, count(k)])]} />
         <SearchBox value={q} onChange={setQ} placeholder="Search deals or businesses" />
       </div>
       <section className="card flush">
@@ -117,7 +136,7 @@ function Deals() {
                   const st = effective(d); const c = claims[d.id] || { claimed: 0, redeemed: 0 };
                   return (
                     <tr key={d.id} className="clickable" onClick={() => router.replace(`/admin/deals?edit=${d.id}`)} tabIndex={0} onKeyDown={(e) => e.key === 'Enter' && router.replace(`/admin/deals?edit=${d.id}`)}>
-                      <td><div className="cell-deal"><span className="mini-badge">{d.badge}</span><b>{d.title}</b></div></td>
+                      <td><div className="cell-deal"><span className="mini-badge">{d.badge}</span><b>{d.title}</b>{needsLook(d) ? <span className="tag-look">Needs a look</span> : d.auto_approved ? <span className="tag-instant">Instant</span> : null}</div></td>
                       <td>{d.businesses?.name}</td>
                       <td><span className={`status s-${st}`}>{STATUS_LABEL[st]}</span></td>
                       <td className="muted">{st === 'live' ? timeLeft(d.ends_at) : formatTime(d.ends_at)}</td>
@@ -144,6 +163,15 @@ function Deals() {
         ) : null}>
         {form ? (
           <div className="form">
+            {editId !== 'new' && form.auto_approved && !form.admin_checked_at ? (
+              <div className="look-banner">
+                <div><b>Went live instantly</b><span>{form.businesses?.name} is a trusted business, so this deal skipped the review line {form.approved_at ? formatTime(form.approved_at) : ''}. Give it a quick look.</span></div>
+                <div className="look-actions">
+                  <button type="button" className="btn btn-green btn-sm" onClick={markChecked} disabled={busy}>Looks good</button>
+                  <button type="button" className="btn btn-ghost btn-sm danger" onClick={takeDown} disabled={busy}>Take it down</button>
+                </div>
+              </div>
+            ) : null}
             {editId !== 'new' && claims[editId] ? <div className="info-strip">{claims[editId].claimed} claimed · {claims[editId].redeemed} redeemed</div> : null}
             <label className="field">Business
               <select value={form.business_id} onChange={set('business_id')}>

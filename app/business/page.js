@@ -6,6 +6,7 @@ import { money, timeLeft, formatTime } from '@/lib/util';
 import { BizShell, Loading, useAccount } from '@/components/biz';
 import { Icon } from '@/components/ui';
 import { SlowNow } from '@/components/slow-now';
+import { SetupChecklist } from '@/components/setup-checklist';
 
 const STATUS_LABEL = { live: 'Live', pending_review: 'In review', draft: 'Draft', ended: 'Ended', rejected: 'Needs changes' };
 
@@ -57,6 +58,8 @@ export default function Dashboard() {
         </Link>
       ) : null}
 
+      <PostedBanner deals={data.deals} />
+      <SetupChecklist business={acct.business} deals={data.deals} totalClaims={data.claims.length} mfaOn={acct.mfaOn} />
       <SlowNow business={acct.business} deals={data.deals} claimCount={claimCount} onPosted={load} />
 
       <div className="kpis">
@@ -141,5 +144,26 @@ export default function Dashboard() {
         )}
       </section>
     </BizShell>
+  );
+}
+
+// After posting from the deal form: say plainly whether the deal is live or waiting for a quick check.
+function PostedBanner({ deals }) {
+  const [show, setShow] = useState(false);
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get('posted') === '1') {
+      setShow(true);
+      window.history.replaceState(null, '', window.location.pathname);
+    }
+  }, []);
+  if (!show || !deals?.length) return null;
+  const latest = [...deals].sort((a, b) => new Date(b.created_at) - new Date(a.created_at))[0];
+  const live = latest.status === 'live';
+  return (
+    <div className={`posted-banner ${live ? 'live' : 'review'}`} role="status">
+      <Icon name={live ? 'check' : 'clock'} size={20} width={2.4} />
+      <div><b>{live ? 'Your deal is live.' : 'Deal sent.'}</b> {live ? `Visitors in town can see “${latest.title}” right now.` : `Holler gives “${latest.title}” a quick check, usually within minutes, then it goes live.`}</div>
+      <button type="button" onClick={() => setShow(false)} aria-label="Dismiss">×</button>
+    </div>
   );
 }

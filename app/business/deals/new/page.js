@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
@@ -29,6 +29,8 @@ function buildDeal(f) {
 export default function NewDeal() {
   const acct = useAccount();
   const router = useRouter();
+  const [trusted, setTrusted] = useState(false);
+  useEffect(() => { supabase.rpc('my_business_trusted').then(({ data }) => setTrusted(Boolean(data))); }, []);
   const [f, setF] = useState({ title: '', fine: '', type: 'pct', amount: '30', regular: '', freeWhat: '', hours: 3, limit: '25', indoor: false, alert: false });
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -69,7 +71,7 @@ export default function NewDeal() {
       <div>
         <Link href="/business" style={{ fontSize: 14, fontWeight: 600, textDecoration: 'none' }}>← Dashboard</Link>
         <h1 style={{ marginTop: 8 }}>New flash deal</h1>
-        <p className="sub">Holler reviews new deals quickly, then visitors see yours right away.</p>
+        <p className="sub">{trusted ? 'You’re a trusted business, so your deal goes live the moment you post it.' : 'Holler gives new deals a quick check, then visitors see yours right away. After 3 approved deals, yours go live instantly.'}</p>
       </div>
       <div className="grid2">
         <form className="card form" onSubmit={submit} style={{ flex: '3 1 420px' }}>

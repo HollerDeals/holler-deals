@@ -8,7 +8,7 @@ import { useParams, useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
 import { money, timeLeft, visitorToken, partnerSlug, endsSoon } from '@/lib/util';
 import { Icon, showWas } from '@/components/ui';
-import { CatIcon, catOf, clock, useNow } from '@/components/deals';
+import { CatIcon, catOf, clock, useNow, useClaimCounts, scarcityText } from '@/components/deals';
 import { SiteFooter, TopNav } from '@/components/site';
 import { Mascot } from '@/components/mascot';
 
@@ -16,6 +16,7 @@ export default function DealPage() {
   const { id } = useParams();
   const router = useRouter();
   const [deal, setDeal] = useState(undefined);
+  const counts = useClaimCounts(id ? [id] : []);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [copied, setCopied] = useState(false);
@@ -106,7 +107,7 @@ export default function DealPage() {
           <div className="tags">
             <span className="tag2 cat" style={{ '--a': c.a, '--b': c.b }}><CatIcon name={c.icon} size={14} color="#fff" width={2.2} />{c.label}</span>
             {deal.is_indoor ? <span className="tag2"><CatIcon name="umbrella" size={14} width={2.2} />Indoor</span> : null}
-            {deal.coupon_limit ? <span className="tag2">Only {deal.coupon_limit} coupons</span> : null}
+            {deal.coupon_limit ? <span className={`tag2 ${scarcityText(deal, counts[deal.id])?.startsWith('Only') ? 'tag-low' : ''}`}>{scarcityText(deal, counts[deal.id]) || `Only ${deal.coupon_limit} coupons`}</span> : null}
             {deal.starts_at && Date.now() - new Date(deal.starts_at).getTime() < 3 * 3600000 ? <span className="tag2 tag-fresh"><i className="live-dot" />Just posted</span> : null}
             {save ? <span className="tag2 save2">Save {money(save)}</span> : null}
           </div>

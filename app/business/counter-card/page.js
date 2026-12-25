@@ -7,6 +7,7 @@ import { LogoMark } from '@/components/ui';
 import { SkyScene } from '@/components/scene';
 import { Mascot } from '@/components/mascot';
 import { useAccount } from '@/components/biz';
+import { COUNTER_CARD_KEY } from '@/components/setup-checklist';
 
 export default function CounterCard() {
   const acct = useAccount();
@@ -26,7 +27,7 @@ export default function CounterCard() {
     <div className="print-root print-tent" data-theme="golden">
       <div className="print-bar no-print">
         <div><Link href="/business">← Dashboard</Link> · <b>Counter card</b> · Print on letter paper, cut along the edge, fold on the middle line, and stand it by your register.</div>
-        <button className="btn btn-orange btn-sm" onClick={() => window.print()}>Print</button>
+        <button className="btn btn-orange btn-sm" onClick={() => { try { localStorage.setItem(COUNTER_CARD_KEY, '1'); } catch { /* storage off */ } window.print(); }}>Print</button>
       </div>
       <div className="sheet">
         <Card qr={qr} name={name} flipped />

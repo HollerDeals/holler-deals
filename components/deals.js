@@ -93,7 +93,7 @@ function postedAgo(ts, now = Date.now()) {
   return `${h} hr${h > 1 ? 's' : ''} ago`;
 }
 
-export function DealTile({ deal, index = 0, now, fresh = false }) {
+export function DealTile({ deal, index = 0, now, fresh = false, miles = null, hot = null }) {
   const soon = endsSoon(deal.ends_at);
   const c = catOf(deal);
   return (
@@ -106,11 +106,11 @@ export function DealTile({ deal, index = 0, now, fresh = false }) {
         <Offer deal={deal} />
       </Art>
       <div className="tile-body">
-        <span className="t-biz">{deal.businesses?.name}</span>
+        <span className="t-biz">{deal.businesses?.name}{miles !== null ? <span className="t-dist"> · {miles < 0.1 ? 'right here' : `${miles < 10 ? miles.toFixed(1) : Math.round(miles)} mi`}</span> : null}</span>
         <span className="t-title">{deal.title}</span>
         <span className="t-foot">
           <Price deal={deal} />
-          {soon ? null : <span className="t-when">{timeLeft(deal.ends_at).replace('Ends in ', '')}</span>}
+          {hot ? <span className={`t-hot ${hot.startsWith('Only') || hot === 'All claimed' ? 'low' : ''}`}>{hot}</span> : soon ? null : <span className="t-when">{timeLeft(deal.ends_at).replace('Ends in ', '')}</span>}
         </span>
       </div>
     </Link>
@@ -159,4 +159,48 @@ export function TileSkeleton() {
 export function LiveTiles({ deals }) {
   const now = useNow(true);
   return <div className="tgrid">{deals.map((d, n) => <DealTile key={d.id} deal={d} index={n} now={now} />)}</div>;
+}
+
+// Miles between two points (as the crow flies).
+export function milesBetween(a, b) {
+  if (!a || !b || a.lat == null || b.lat == null) return null;
+  const R = 3958.8;
+  const toR = (x) => (x * Math.PI) / 180;
+  const dLat = toR(b.lat - a.lat);
+  const dLng = toR(b.lng - a.lng);
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(toR(a.lat)) * Math.cos(toR(b.lat)) * Math.sin(dLng / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+}
+
+export function dealSpot(d) {
+  const dir = d.businesses?.directory;
+  const row = Array.isArray(dir) ? dir.find((x) => x.lat != null) : dir;
+  return row && row.lat != null ? { lat: Number(row.lat), lng: Number(row.lng) } : null;
+}
+
+// Live coupon counts for a set of deals: { [id]: { claimed, today } }. Empty until the counts function exists.
+export function useClaimCounts(ids) {
+  const [counts, setCounts] = useState({});
+  const key = (ids || []).slice().sort().join(',');
+  useEffect(() => {
+    if (!key) return;
+    let alive = true;
+    import('@/lib/supabase').then(({ supabase }) => supabase.rpc('deal_claim_counts', { p_ids: key.split(',') }))
+      .then(({ data, error }) => {
+        if (!alive || error || !data) return;
+        setCounts(Object.fromEntries(data.map((r) => [r.deal_id, { claimed: Number(r.claimed), today: Number(r.claimed_today) }])));
+      })
+      .catch(() => {});
+    return () => { alive = false; };
+  }, [key]);
+  return counts;
+}
+
+export function scarcityText(deal, count) {
+  if (!count || !deal.coupon_limit) return null;
+  const left = deal.coupon_limit - count.claimed;
+  if (left <= 0) return 'All claimed';
+  if (left <= Math.max(3, Math.ceil(deal.coupon_limit * 0.3))) return `Only ${left} left`;
+  if (count.today >= 3) return `${count.today} claimed today`;
+  return null;
 }

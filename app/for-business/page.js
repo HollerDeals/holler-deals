@@ -1,6 +1,7 @@
 'use client';
 import { useState } from 'react';
 import Link from 'next/link';
+import { PLANS } from '@/lib/plans';
 import { Icon } from '@/components/ui';
 import { SkyScene } from '@/components/scene';
 import { SiteFooter, TopNav } from '@/components/site';
@@ -50,20 +51,6 @@ const FEATURES = [
   ['pin', 'Visitors already in town', 'Holler reaches travelers the moment they arrive in the Smokies, while they’re deciding what to do today.'],
 ];
 
-const PLANS = [
-  {
-    name: 'Trailhead', price: 99, for: 'Restaurants, shops and smaller attractions',
-    features: ['1 live deal at a time, as many as you like each month', 'Your photo on every deal', 'Dashboard and redeem screen', 'Monthly results report'],
-  },
-  {
-    name: 'Ridge', price: 139, popular: true, for: 'Most attractions, shows and busy restaurants',
-    features: ['Up to 3 live deals at once', 'Photo gallery and description', 'Scheduled and repeating deals', 'Listed ahead of businesses not on Holler', 'Results by hour and day'],
-  },
-  {
-    name: 'Summit', price: 249, for: 'Big attractions and businesses with more than one location',
-    features: ['Everything in Ridge', 'Unlimited live deals', 'Multiple locations and staff logins', 'Results by visitor type and where they found you', 'A monthly check-in call'],
-  },
-];
 
 const FAQ = [
   ['What does it cost?', 'Plans are $99, $139 or $249 a month, or two months free when you pay yearly. Founding members pay nothing through April 30, 2027, then 40% off for their first year. No per-coupon fees, no contract, cancel any time.'],

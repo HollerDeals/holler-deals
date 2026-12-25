@@ -7,7 +7,7 @@ import { makeMatcher } from '@/lib/search';
 import { Icon, PreviewBar, TabBar } from '@/components/ui';
 import { SkyScene } from '@/components/scene';
 import { HeroPhone, SiteFooter, TopNav } from '@/components/site';
-import { CAT, CatIcon, DealTile, FeatureCard, TileSkeleton, useNow } from '@/components/deals';
+import { CAT, CatIcon, DealTile, milesBetween, dealSpot, useClaimCounts, scarcityText, FeatureCard, TileSkeleton, useNow } from '@/components/deals';
 import { Mascot, PawTrail } from '@/components/mascot';
 
 const CATS = ['All', 'Attraction', 'Restaurant', 'Show', 'Outdoors', 'Shop'];
@@ -27,6 +27,9 @@ export default function Home() {
   const [cat, setCat] = useState('All');
   const [town, setTown] = useState('');
   const [indoor, setIndoor] = useState(false);
+  const [here, setHere] = useState(null); // visitor's location, only after they tap "Near me"
+  const [locating, setLocating] = useState(false);
+  const [locMsg, setLocMsg] = useState('');
   const [hello, setHello] = useState('Hey there');
   const [raining, setRaining] = useState(false);
   const rail = useRef(null);
@@ -50,7 +53,7 @@ export default function Home() {
     setHello(greeting());
     supabase
       .from('deals')
-      .select('id,title,badge,badge_sub,regular_price_cents,deal_price_cents,is_indoor,starts_at,ends_at,businesses(name,category,address)')
+      .select('id,title,badge,badge_sub,regular_price_cents,deal_price_cents,is_indoor,starts_at,ends_at,coupon_limit,businesses(name,category,address,directory(lat,lng))')
       .eq('status', 'live')
       .gt('ends_at', new Date().toISOString())
       .lte('starts_at', new Date().toISOString())
@@ -63,23 +66,40 @@ export default function Home() {
 
   const filtered = useMemo(() => {
     const match = makeMatcher(q);
-    return (deals || []).filter((d) => {
+    const list = (deals || []).filter((d) => {
       const b = d.businesses || {};
       if (cat !== 'All' && b.category !== cat) return false;
       if (town && !(b.address || '').toLowerCase().includes(town.toLowerCase())) return false;
       if (indoor && !d.is_indoor) return false;
       return match(`${d.title} ${d.badge || ''} ${b.name} ${b.category} ${CAT[b.category]?.label || ''} ${d.is_indoor ? 'indoor' : ''}`);
     });
-  }, [deals, q, cat, town, indoor]);
+    if (!here) return list;
+    return list
+      .map((d) => ({ d, mi: milesBetween(here, dealSpot(d)) }))
+      .sort((x, y) => (x.mi ?? 9999) - (y.mi ?? 9999))
+      .map(({ d, mi }) => ({ ...d, _miles: mi }));
+  }, [deals, q, cat, town, indoor, here]);
+
+  function nearMe() {
+    if (here) { setHere(null); setLocMsg(''); return; }
+    if (!navigator.geolocation) { setLocMsg('Your browser can’t share location. Try searching a town instead.'); return; }
+    setLocating(true); setLocMsg('');
+    navigator.geolocation.getCurrentPosition(
+      (pos) => { setHere({ lat: pos.coords.latitude, lng: pos.coords.longitude }); setLocating(false); },
+      () => { setLocating(false); setLocMsg('Location is off, so we can’t sort by distance. You can still pick a town.'); },
+      { enableHighAccuracy: false, timeout: 8000, maximumAge: 300000 },
+    );
+  }
 
   const soon = filtered.filter((d) => endsSoon(d.ends_at));
   const fresh = filtered.filter((d) => d.starts_at && Date.now() - new Date(d.starts_at).getTime() < 3 * 3600000).sort((a, b) => new Date(b.starts_at) - new Date(a.starts_at));
   const indoorCount = (deals || []).filter((d) => d.is_indoor).length;
   const now = useNow(soon.length > 0);
-  const filtering = q || cat !== 'All' || town || indoor;
+  const counts = useClaimCounts((deals || []).map((d) => d.id));
+  const filtering = q || cat !== 'All' || town || indoor || here;
 
   const nudge = (dir) => rail.current?.scrollBy({ left: dir * (rail.current.clientWidth * 0.8), behavior: 'smooth' });
-  const clearAll = () => { setQ(''); setCat('All'); setTown(''); setIndoor(false); };
+  const clearAll = () => { setQ(''); setCat('All'); setTown(''); setIndoor(false); setHere(null); setLocMsg(''); };
   const submit = (e) => { e.preventDefault(); listTop.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
 
   return (
@@ -119,11 +139,15 @@ export default function Home() {
           <button type="button" aria-pressed={indoor} className={`fpill rain ${indoor ? 'on' : ''}`} onClick={() => setIndoor(!indoor)}>
             <CatIcon name="umbrella" size={17} width={2} />Rainy day
           </button>
+          <button type="button" aria-pressed={!!here} className={`fpill near ${here ? 'on' : ''}`} onClick={nearMe} disabled={locating}>
+            <CatIcon name="pin" size={17} width={2} />{locating ? 'Finding you…' : 'Near me'}
+          </button>
         </div>
       </div>
 
       <main className="wrap home-main">
         {error ? <div className="error">{error}</div> : null}
+        {locMsg ? <div className="loc-msg" role="status">{locMsg}</div> : null}
 
         {deals === null ? (
           <section>
@@ -171,11 +195,11 @@ export default function Home() {
             <div className="shead">
               <div>
                 <h2>{filtering ? 'Your picks' : 'All deals'}</h2>
-                <p>{filtered.length} {filtered.length === 1 ? 'deal' : 'deals'}{town ? ` in ${town}` : ' across the Smokies'}{indoor ? ', all indoors' : ''}</p>
+                <p>{filtered.length} {filtered.length === 1 ? 'deal' : 'deals'}{town ? ` in ${town}` : ' across the Smokies'}{indoor ? ', all indoors' : ''}{here ? ', nearest first' : ''}</p>
               </div>
               {filtering ? <button type="button" className="linkbtn" onClick={clearAll}>Clear filters</button> : <Link href="/explore?view=map" className="linkbtn maplink"><CatIcon name="pin" size={16} width={2.2} />See them on the map</Link>}
             </div>
-            <div className="tgrid">{filtered.map((d, n) => <DealTile key={d.id} deal={d} index={n} now={now} />)}</div>
+            <div className="tgrid">{filtered.map((d, n) => <DealTile key={d.id} deal={d} index={n} now={now} miles={here ? (d._miles ?? null) : null} hot={scarcityText(d, counts[d.id])} />)}</div>
           </section>
         )}
 

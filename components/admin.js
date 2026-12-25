@@ -2,6 +2,7 @@
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { BizShell, Loading, useAccount } from '@/components/biz';
 import { Icon } from '@/components/ui';
+import { AdminAlerts } from '@/components/admin-alerts';
 
 export const CATEGORIES = ['Attraction', 'Restaurant', 'Show', 'Outdoors', 'Shop'];
 export const DEAL_STATUSES = [['live', 'Live'], ['pending_review', 'In review'], ['draft', 'Draft'], ['ended', 'Ended'], ['rejected', 'Needs changes']];
@@ -43,6 +44,7 @@ export function AdminPage({ children, title, sub, actions }) {
           {actions ? <div className="page-actions">{actions}</div> : null}
         </div>
         {children(acct)}
+        <AdminAlerts />
         {toast ? <div key={toast.id} className={`toast toast-${toast.kind}`} role="status">{toast.kind === 'error' ? <Icon name="shield" size={18} /> : <Icon name="check" size={18} width={2.6} />}{toast.text}</div> : null}
       </BizShell>
     </ToastCtx.Provider>

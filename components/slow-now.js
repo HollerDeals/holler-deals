@@ -1,6 +1,6 @@
 'use client';
 // "We're slow right now": one tap reposts one of your past deals for the next hour or two.
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
 import { money } from '@/lib/util';
@@ -28,6 +28,8 @@ export function SlowNow({ business, deals, claimCount, onPosted }) {
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(null);
   const [err, setErr] = useState('');
+  const [trusted, setTrusted] = useState(false);
+  useEffect(() => { supabase.rpc('my_business_trusted').then(({ data }) => setTrusted(Boolean(data))); }, []);
 
   const liveNow = deals.some((d) => (d.status === 'live' || d.status === 'pending_review') && new Date(d.ends_at) > new Date() && new Date(d.starts_at) <= new Date());
 
@@ -76,9 +78,9 @@ export function SlowNow({ business, deals, claimCount, onPosted }) {
       <section className="slow-now sent" role="status">
         <span className="sn-check"><Icon name="check" size={26} color="#fff" width={3} /></span>
         <div className="sn-copy">
-          <span className="sn-kicker">Sent</span>
+          <span className="sn-kicker">{trusted ? 'Live now' : 'Sent'}</span>
           <h2>{done.title}</h2>
-          <p>Running until {done.ends.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}. Holler gives it a quick check, then visitors in town see it right away. It shows as “In review” below until then.</p>
+          <p>Running until {done.ends.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}. {trusted ? 'It’s live now, so visitors in town can see it.' : 'Holler gives it a quick check, then visitors in town see it right away. It shows as “In review” below until then.'}</p>
         </div>
         <button className="btn btn-glass btn-sm" onClick={() => setDone(null)}>Done</button>
       </section>

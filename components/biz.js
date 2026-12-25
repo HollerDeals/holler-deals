@@ -69,6 +69,7 @@ export function BizShell({ children, business, admin = false }) {
         ['/admin', 'grid', 'Overview'],
         ['/admin/deals', 'bolt', 'Deals'],
         ['/admin/businesses', 'tag', 'Businesses'],
+        ['/admin/pipeline', 'arrow', 'Sign-up pipeline'],
         ['/admin/directory', 'search', 'Directory'],
         ['/admin/partners', 'pin', 'Rental partners'],
         ['/admin/coupons', 'scan', 'Coupons'],
@@ -81,6 +82,8 @@ export function BizShell({ children, business, admin = false }) {
         ['/business/redeem', 'scan', 'Redeem coupons'],
         ['/business/redemptions', 'clock', 'Redemptions'],
         ['/business/staff', 'users', 'Staff'],
+        ['/business/profile', 'pin', 'Business profile'],
+        ['/business/plan', 'dollar', 'Your plan'],
         ['/business/security', 'shield', 'Sign-in security'],
       ];
 

@@ -120,6 +120,12 @@ function Business() {
             <label className="field">Short description<textarea value={form.description} onChange={set('description')} placeholder="What visitors should know about them" /></label>
             <div className="fields">
               <div className="field">Plan<div className="seg">{['founding', 'standard', 'pro'].map((p) => <button type="button" key={p} className={form.plan === p ? 'on' : ''} onClick={() => setForm({ ...form, plan: p })}>{p[0].toUpperCase() + p.slice(1)}</button>)}</div></div>
+              <div className="field">Instant posting
+                <div className="seg">
+                  {[[null, 'Automatic'], [true, 'Always instant'], [false, 'Always review']].map(([v, l]) => <button type="button" key={l} className={form.auto_approve === v ? 'on' : ''} onClick={() => setForm({ ...form, auto_approve: v })}>{l}</button>)}
+                </div>
+                <small>Automatic: deals go live instantly once they have 3 approved deals and no rejection in 30 days. You still get an alert to review each one.</small>
+              </div>
               <div className="field">Status<div className="seg">{['active', 'new', 'paused'].map((p) => <button type="button" key={p} className={form.status === p ? 'on' : ''} onClick={() => setForm({ ...form, status: p })}>{p[0].toUpperCase() + p.slice(1)}</button>)}</div><small>Paused hides their deals from visitors</small></div>
             </div>
             <label className="field">Private admin notes<textarea value={form.admin_notes} onChange={set('admin_notes')} placeholder="Only admins see this" /></label>
@@ -193,5 +199,7 @@ function Business() {
 
 function clean(b) {
   const keys = ['name', 'category', 'address', 'phone', 'website', 'contact_name', 'contact_email', 'description', 'plan', 'status', 'admin_notes'];
-  return Object.fromEntries(keys.map((k) => [k, b[k] ?? '']));
+  const out = Object.fromEntries(keys.map((k) => [k, b[k] ?? '']));
+  out.auto_approve = b.auto_approve ?? null;
+  return out;
 }

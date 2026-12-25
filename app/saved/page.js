@@ -18,6 +18,10 @@ export default function Saved() {
   const now = new Date();
   const ready = (claims || []).filter((c) => !c.redeemed_at && new Date(c.ends_at) > now);
   const past = (claims || []).filter((c) => c.redeemed_at || new Date(c.ends_at) <= now);
+  // Money saved on coupons actually used at the counter.
+  const used = (claims || []).filter((c) => c.redeemed_at);
+  const saved = used.reduce((sum, c) => sum + (c.regular_price_cents && c.deal_price_cents !== null ? Math.max(0, c.regular_price_cents - c.deal_price_cents) : 0), 0);
+  const places = new Set(used.map((c) => c.business_name)).size;
 
   return (
     <div className="site">
@@ -33,6 +37,16 @@ export default function Saved() {
       </header>
       <main className="wrap home-main">
         {claims === null ? <div className="deal-grid">{[0, 1, 2].map((n) => <div key={n} className="deal skeleton"><div className="sk sk-badge" /><div className="deal-mid" style={{ gap: 8 }}><div className="sk" style={{ width: '60%', height: 12 }} /><div className="sk" style={{ width: '40%', height: 10 }} /></div></div>)}</div> : null}
+        {used.length > 0 ? (
+          <section className="savings" aria-label="Your Holler savings">
+            <div className="sv-main">
+              <small>You’ve saved</small>
+              <b>{saved > 0 ? `$${(saved / 100).toFixed(saved % 100 ? 2 : 0)}` : `${used.length} deal${used.length === 1 ? '' : 's'}`}</b>
+              <span>{used.length} coupon{used.length === 1 ? '' : 's'} used at {places} {places === 1 ? 'place' : 'places'} with Holler</span>
+            </div>
+            <Mascot pose="cheer" size={92} className="sv-bear" />
+          </section>
+        ) : null}
         {claims && claims.length === 0 ? (
           <div className="empty">
             <Mascot pose="sneak" size={140} style={{ margin: '0 auto 8px', display: 'block' }} />
