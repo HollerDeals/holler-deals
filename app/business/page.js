@@ -30,6 +30,11 @@ export default function Dashboard() {
 
   useEffect(() => { load(); }, [load]);
 
+  async function stopSeries(seriesId) {
+    await supabase.rpc('stop_series', { p_series: seriesId });
+    load();
+  }
+
   async function endDeal(id) {
     await supabase.from('deals').update({ status: 'ended' }).eq('id', id);
     load();
@@ -42,6 +47,12 @@ export default function Dashboard() {
   const liveDeals = data.deals.filter((d) => d.status === 'live' && new Date(d.ends_at) > new Date());
   const max = Math.max(1, ...data.stats.map((s) => Number(s.redeemed)));
   const claimCount = (id) => data.claims.filter((c) => c.deal_id === id).length;
+  // A repeating deal shows once: the next upcoming copy stands in for the rest.
+  const nowMs = Date.now();
+  const nextOf = {};
+  data.deals.forEach((x) => { if (x.series_id && new Date(x.starts_at) > nowMs && x.status !== 'ended') { const cur = nextOf[x.series_id]; if (!cur || new Date(x.starts_at) < new Date(cur.starts_at)) nextOf[x.series_id] = x; } });
+  const moreOf = (sid) => data.deals.filter((x) => x.series_id === sid && new Date(x.starts_at) > nowMs && x.status !== 'ended').length - 1;
+  const shown = data.deals.filter((x) => !(x.series_id && new Date(x.starts_at) > nowMs && x.status !== 'ended' && nextOf[x.series_id]?.id !== x.id));
 
   return (
     <BizShell business={acct.business}>
@@ -110,19 +121,22 @@ export default function Dashboard() {
             <table>
               <thead><tr><th>Deal</th><th>Status</th><th>Ends</th><th style={{ textAlign: 'right' }}>Claimed</th><th /></tr></thead>
               <tbody>
-                {data.deals.map((d) => {
+                {shown.map((d) => {
                   const expired = new Date(d.ends_at) < new Date();
                   const later = new Date(d.starts_at) > new Date();
                   const status = d.status === 'live' && expired ? 'ended' : d.status === 'live' && later ? 'scheduled' : d.status;
                   return (
                     <tr key={d.id}>
-                      <td><b>{d.title}</b>{d.review_note ? <div style={{ fontSize: 12, color: '#9A3412' }}>{d.review_note}</div> : null}</td>
+                      <td><b>{d.title}</b>{d.series_id ? <span className="repeat-tag">Repeats{nextOf[d.series_id]?.id === d.id && moreOf(d.series_id) > 0 ? ` · ${moreOf(d.series_id)} more scheduled` : ''}</span> : null}{d.review_note ? <div style={{ fontSize: 12, color: '#9A3412' }}>{d.review_note}</div> : null}</td>
                       <td><span className={`status s-${status}`}>{STATUS_LABEL[status]}</span></td>
                       <td style={{ color: 'var(--muted)' }}>{later ? `Starts ${formatTime(d.starts_at)}` : expired ? formatTime(d.ends_at) : timeLeft(d.ends_at)}</td>
                       <td style={{ textAlign: 'right', fontWeight: 600 }}>{claimCount(d.id)} / {d.coupon_limit}</td>
                       <td style={{ textAlign: 'right' }}>
                         {(d.status === 'live' || d.status === 'pending_review') && !expired ? (
-                          <button className="btn btn-ghost btn-sm" onClick={() => endDeal(d.id)}>End</button>
+                          <>
+                            <button className="btn btn-ghost btn-sm" onClick={() => endDeal(d.id)}>End</button>
+                            {d.series_id && data.deals.some((x) => x.series_id === d.series_id && x.id !== d.id && new Date(x.starts_at) > new Date() && x.status !== 'ended') ? <button className="btn btn-ghost btn-sm" onClick={() => stopSeries(d.series_id)}>Stop repeating</button> : null}
+                          </>
                         ) : status === 'ended' || status === 'rejected' ? (
                           <Link className="btn btn-ghost btn-sm" href={`/business/deals/new?from=${d.id}`}>{status === 'rejected' ? 'Fix and resend' : 'Run again'}</Link>
                         ) : null}

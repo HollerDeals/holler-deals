@@ -61,6 +61,21 @@ function nextHour(step = 1) {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
 
+const REPEATS = [['once', 'Just once'], ['daily', 'Every day for a week'], ['weekdays', 'Weekdays for 2 weeks'], ['weekends', 'Weekends for a month']];
+
+// Start times for a repeating deal: the same time of day on the chosen days (at most 10 copies).
+function repeatStarts(first, mode) {
+  if (mode === 'once') return [first];
+  const out = [first];
+  const span = mode === 'daily' ? 7 : mode === 'weekdays' ? 14 : 31;
+  for (let i = 1; i < span && out.length < 10; i += 1) {
+    const d = new Date(first); d.setDate(first.getDate() + i);
+    const day = d.getDay();
+    if (mode === 'daily' || (mode === 'weekdays' && day > 0 && day < 6) || (mode === 'weekends' && (day === 0 || day === 6))) out.push(d);
+  }
+  return out;
+}
+
 function buildDeal(f) {
   const regular = Math.round(parseFloat(f.regular || '0') * 100) || null;
   const amount = parseFloat(f.amount || '0') || 0;
@@ -77,7 +92,7 @@ export default function NewDeal() {
   const router = useRouter();
   const [trusted, setTrusted] = useState(false);
   useEffect(() => { supabase.rpc('my_business_trusted').then(({ data }) => setTrusted(Boolean(data))); }, []);
-  const [f, setF] = useState({ title: '', fine: '', type: 'pct', amount: '30', regular: '', freeWhat: '', hours: 3, limit: '25', indoor: false, alert: false, goodFor: [], start: 'now', startAt: '' });
+  const [f, setF] = useState({ title: '', fine: '', type: 'pct', amount: '30', regular: '', freeWhat: '', hours: 3, limit: '25', indoor: false, alert: false, goodFor: [], start: 'now', startAt: '', repeat: 'once' });
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const set = (k) => (e) => setF({ ...f, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value });
@@ -113,9 +128,14 @@ export default function NewDeal() {
       if (!start || Number.isNaN(start.getTime()) || start <= now) { setBusy(false); setError('Pick a start time later than now.'); return; }
       if (start - now > 14 * 86400000) { setBusy(false); setError('Deals can be scheduled up to 2 weeks ahead.'); return; }
     }
-    let ends = new Date(start.getTime() + f.hours * 3600000);
-    if (f.hours === 0) { ends = new Date(start); ends.setHours(23, 59, 0, 0); }
-    const { error } = await supabase.from('deals').insert({
+    const span = (st) => {
+      let en = new Date(st.getTime() + f.hours * 3600000);
+      if (f.hours === 0) { en = new Date(st); en.setHours(23, 59, 0, 0); }
+      return en;
+    };
+    const starts = repeatStarts(start, f.repeat);
+    const series = starts.length > 1 ? (crypto.randomUUID ? crypto.randomUUID() : null) : null;
+    const base = {
       business_id: acct.business.id,
       title: f.title.trim(),
       fine_print: f.fine.trim() || null,
@@ -125,12 +145,12 @@ export default function NewDeal() {
       deal_price_cents: d.price,
       is_indoor: f.indoor,
       good_for: f.goodFor,
-      starts_at: start.toISOString(),
-      ends_at: ends.toISOString(),
       coupon_limit: parseInt(f.limit, 10) || 25,
       text_alert: f.alert,
       status: 'pending_review',
-    });
+      series_id: series,
+    };
+    const { error } = await supabase.from('deals').insert(starts.map((st) => ({ ...base, starts_at: st.toISOString(), ends_at: span(st).toISOString() })));
     setBusy(false);
     if (error) { setError(error.message); return; }
     router.replace('/business?posted=1');
@@ -176,6 +196,10 @@ export default function NewDeal() {
             {f.start === 'later' ? <input type="datetime-local" value={f.startAt} min={nextHour(0)} onChange={set('startAt')} aria-label="Start time" style={{ marginTop: 8 }} /> : null}
             {f.start === 'later' ? <small>Post it now while you’re thinking of it. Visitors see it at the start time.</small> : null}
           </div>
+          <div className="field">Repeat
+            <div className="seg seg-wrap">{REPEATS.map(([k, l]) => <button type="button" key={k} className={f.repeat === k ? 'on' : ''} onClick={() => setF({ ...f, repeat: k })}>{l}</button>)}</div>
+            {f.repeat !== 'once' ? <small>Posts {repeatStarts(new Date(f.start === 'later' && f.startAt ? f.startAt : Date.now()), f.repeat).length} copies at the same time of day. You can stop the rest any time from your dashboard.</small> : null}
+          </div>
           <div className="field">How long it runs
             <div className="seg">{DURATIONS.map(([h, l]) => <button type="button" key={h} className={f.hours === h ? 'on' : ''} onClick={() => setF({ ...f, hours: h })}>{l}</button>)}</div>
           </div>
@@ -191,7 +215,7 @@ export default function NewDeal() {
           <label className="check"><input type="checkbox" checked={f.indoor} onChange={set('indoor')} /><span><b>Indoor activity</b>Tagged Indoor so visitors can find rainy-day options</span></label>
           <label className="check"><input type="checkbox" checked={f.alert} onChange={set('alert')} /><span><b>Text nearby visitors</b>Coming soon. We’ll send the alert by hand during the preview.</span></label>
           {error ? <div className="error">{error}</div> : null}
-          <button className="btn btn-green" disabled={busy}>{busy ? 'Sending…' : f.start === 'later' ? 'Schedule deal' : trusted ? 'Post it live now' : 'Submit deal'}</button>
+          <button className="btn btn-green" disabled={busy}>{busy ? 'Sending…' : f.repeat !== 'once' ? 'Schedule repeating deal' : f.start === 'later' ? 'Schedule deal' : trusted ? 'Post it live now' : 'Submit deal'}</button>
         </form>
         <aside style={{ flex: '2 1 300px', display: 'flex', flexDirection: 'column', gap: 16 }}>
           <div className="card">

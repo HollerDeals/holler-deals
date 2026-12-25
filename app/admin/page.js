@@ -38,6 +38,16 @@ function Overview() {
   }, []);
   useEffect(() => { load(); }, [load]);
 
+  async function approveSeries(d) {
+    const rest = data.pending.filter((x) => x.series_id && x.series_id === d.series_id);
+    for (const x of rest) {
+      const { error } = await supabase.rpc('review_deal', { p_deal_id: x.id, p_approve: true, p_note: null });
+      if (error) { toast(error.message, 'error'); load(); return; }
+    }
+    toast(`Approved all ${rest.length} copies of “${d.title}”`);
+    load();
+  }
+
   async function review(d, approve) {
     const note = approve ? null : (notes[d.id] || '').trim();
     if (!approve && !note) { toast('Add a note so the business knows what to change', 'error'); return; }
@@ -74,7 +84,7 @@ function Overview() {
         </div>
         {data.pending.length === 0 ? <Empty title="All caught up">New deals from businesses land here before visitors see them.</Empty> : (
           <div className="review-list">
-            {data.pending.map((d) => (
+            {data.pending.filter((d, i, all) => !d.series_id || all.findIndex((x) => x.series_id === d.series_id) === i).map((d) => (
               <article key={d.id} className="review-item">
                 <div className="review-badge" style={{ '--c': '#D81F5C' }}>{d.badge}<small>{d.badge_sub}</small></div>
                 <div className="review-main">
@@ -82,13 +92,15 @@ function Overview() {
                   <b>{d.title}</b>
                   <div className="review-meta">
                     {d.deal_price_cents !== null ? <span>{money(d.deal_price_cents)}{d.regular_price_cents ? ` (was ${money(d.regular_price_cents)})` : ''}</span> : null}
-                    <span>{d.coupon_limit} coupons</span><span>Ends {formatTime(d.ends_at)}</span>
+                    <span>{d.coupon_limit} coupons</span><span>{new Date(d.starts_at) > new Date() ? `Starts ${formatTime(d.starts_at)}` : `Ends ${formatTime(d.ends_at)}`}</span>{d.series_id ? <span>Repeats</span> : null}
                   </div>
                   {d.fine_print ? <p>{d.fine_print}</p> : null}
                   <input className="note-input" placeholder="Note for the business if it needs changes" value={notes[d.id] || ''} onChange={(e) => setNotes({ ...notes, [d.id]: e.target.value })} />
                 </div>
                 <div className="review-actions">
-                  <button className="btn btn-green btn-sm" onClick={() => review(d, true)}><Icon name="check" size={16} color="#fff" width={2.6} />Approve</button>
+                  {d.series_id && data.pending.filter((x) => x.series_id === d.series_id).length > 1
+                    ? <button className="btn btn-green btn-sm" onClick={() => approveSeries(d)}><Icon name="check" size={16} color="#fff" width={2.6} />Approve all {data.pending.filter((x) => x.series_id === d.series_id).length}</button>
+                    : <button className="btn btn-green btn-sm" onClick={() => review(d, true)}><Icon name="check" size={16} color="#fff" width={2.6} />Approve</button>}
                   <button className="btn btn-ghost btn-sm" onClick={() => review(d, false)}>Ask for changes</button>
                   <Link className="link-sm" href={`/admin/deals?edit=${d.id}`}>Edit first</Link>
                 </div>

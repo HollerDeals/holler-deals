@@ -51,15 +51,18 @@ export function AdminAlerts() {
         const id = payload.new?.id;
         if (!id || seen.current.has(id) || payload.new.status !== 'pending_review') return;
         seen.current.add(id);
+        // A repeating deal arrives as several copies at once: alert once for the series.
+        const sid = payload.new.series_id;
+        if (sid) { if (seen.current.has(sid)) return; seen.current.add(sid); }
         // Give the instant-approval check a moment, then read where the deal landed.
         setTimeout(async () => {
-          const { data: d } = await supabase.from('deals').select('id,title,status,auto_approved,businesses(name)').eq('id', id).maybeSingle();
+          const { data: d } = await supabase.from('deals').select('id,title,status,auto_approved,series_id,businesses(name)').eq('id', id).maybeSingle();
           if (!d) return;
           const instant = d.status === 'live' && d.auto_approved;
           const alert = {
             id: d.id,
             instant,
-            title: d.title,
+            title: d.series_id ? `${d.title} (repeating)` : d.title,
             biz: d.businesses?.name || 'A business',
             href: instant ? `/admin/deals?status=needs_look&edit=${d.id}` : `/admin/deals?status=pending_review&edit=${d.id}`,
           };

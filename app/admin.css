@@ -542,3 +542,5 @@
 .photo-acts { display:flex; gap:8px; margin-top:6px; }
 .photo-acts label { cursor:pointer; }
 .photo-acts .disabled { opacity:.6; pointer-events:none; }
+.seg-wrap { flex-wrap:wrap; }
+.repeat-tag { margin-left:8px; font-size:.7rem; font-weight:800; padding:2px 8px; border-radius:999px; background:#EEF2FF; color:#3B4CCA; vertical-align:2px; }
