@@ -141,6 +141,7 @@ function Overview() {
         </section>
       </div>
 
+      <FeedbackFeed />
     </>
   );
 }
@@ -193,6 +194,28 @@ function Today({ data }) {
           ))}
         </ul>
       ) : null}
+    </section>
+  );
+}
+
+// What visitors said after their visit, newest first. A thumbs down is worth a call to the owner.
+function FeedbackFeed() {
+  const [rows, setRows] = useState(null);
+  useEffect(() => { supabase.rpc('admin_recent_feedback', { p_limit: 8 }).then(({ data, error }) => setRows(error ? [] : data || [])); }, []);
+  if (!rows || !rows.length) return null;
+  const up = rows.filter((r) => r.liked).length;
+  return (
+    <section className="card fb-feed">
+      <div className="card-head"><h2>What visitors said</h2><span className="sub" style={{ margin: 0 }}>{up} of {rows.length} recent visits rated 👍</span></div>
+      <ul className="activity">
+        {rows.map((r, i) => (
+          <li key={i}>
+            <span className="fb-thumb" aria-label={r.liked ? 'Liked it' : 'Did not like it'}>{r.liked ? '👍' : '👎'}</span>
+            <div><b><Link href={`/admin/businesses/${r.business_id}`}>{r.business_name}</Link></b><span>{r.note ? `“${r.note}”` : r.deal_title}</span></div>
+            <time>{formatTime(r.created_at)}</time>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }

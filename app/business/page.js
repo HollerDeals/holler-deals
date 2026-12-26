@@ -109,6 +109,7 @@ export default function Dashboard() {
             <Link href="/business/deals/new" className="btn btn-ghost btn-sm" style={{ height: 48 }}>Post a flash deal</Link>
             <Link href="/business/results" className="btn btn-ghost btn-sm" style={{ height: 48 }}><Icon name="check" size={18} />Your results</Link>
             <Link href="/business/staff" className="btn btn-ghost btn-sm" style={{ height: 48 }}><Icon name="users" size={18} />Staff PINs</Link>
+            <Link href="/business/invite" className="btn btn-ghost btn-sm" style={{ height: 48 }}><Icon name="users" size={18} />Invite a business</Link>
             <Link href="/business/counter-card" className="btn btn-ghost btn-sm" style={{ height: 48 }}><Icon name="scan" size={18} />Print a counter card</Link>
           </div>
           <p style={{ fontSize: 13, color: '#3F4943', lineHeight: 1.45, marginBottom: 0 }}>Give each employee a PIN so they can redeem coupons without your login.</p>

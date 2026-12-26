@@ -1,0 +1,1 @@
+-- Revoked admin_place_views, business_feedback, my_referrals, set_my_referrer from anon (Dec 26, 2026).
