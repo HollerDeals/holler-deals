@@ -405,3 +405,9 @@
 .net-band b { font-family:var(--display); font-size:34px; letter-spacing:-.03em; color:#1B1530; font-variant-numeric:tabular-nums; }
 .net-band span { color:#4A4458; font-size:14.5px; }
 .invited-note { width: fit-content; align-self: flex-start; }
+.trust-grid { display:grid; gap:14px; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); }
+.trust-item { display:flex; gap:12px; align-items:flex-start; padding:20px; border-radius:20px; background:#fff; box-shadow:0 1px 2px rgba(40,20,70,.06); }
+.trust-item > svg { flex:none; margin-top:2px; padding:6px; box-sizing:content-box; border-radius:10px; background:#EAF7EF; }
+.trust-item div { display:flex; flex-direction:column; gap:4px; }
+.trust-item b { font-size:16.5px; color:#1B1530; }
+.trust-item span { color:#4A4458; font-size:14.5px; line-height:1.55; }

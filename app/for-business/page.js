@@ -63,6 +63,15 @@ const FAQ = [
   ['Can I stop a deal early?', 'Any time, with one tap from your dashboard.'],
 ];
 
+const TRUST = [
+  ['One-time codes', 'Every coupon works once, only at your business, and stops shortly after the deal ends. Screenshots can’t be reused.'],
+  ['Staff PINs and a full log', 'Each staff member redeems with their own PIN, and you see who redeemed every coupon, and when.'],
+  ['Two-step sign-in', 'Protect your account with an authenticator app, the same way your bank does.'],
+  ['You stay in control', 'Pause or end any deal in one tap, set coupon limits, and decide which hours to fill.'],
+  ['No commission, no contract', 'A flat monthly plan. Holler never takes a cut of your sales, and you can leave any time.'],
+  ['Visitor privacy', 'Visitors don’t need an account and we never sell personal information.'],
+];
+
 export default function ForBusiness() {
   const [open, setOpen] = useState(0);
   const [yearly, setYearly] = useState(false);
@@ -254,7 +263,17 @@ export default function ForBusiness() {
                 </div>
               ))}
             </div>
-            <p className="plans-note">Founding members pay nothing until April 30, 2027. A few Ridge and Summit tools are rolling out during the founding period.</p>
+            <p className="plans-note">Founding members pay nothing until April 30, 2027. Every tool listed is ready to use today.</p>
+          </div>
+        </section>
+
+        <section className="wrap section trust-wrap" aria-label="Security and trust">
+          <div className="section-head">
+            <div className="eyebrow">Safe and simple</div>
+            <h2>Serious protection, without the paperwork.</h2>
+          </div>
+          <div className="trust-grid">
+            {TRUST.map(([t, d]) => <div key={t} className="trust-item"><Icon name="check" size={18} width={2.6} color="#1F9A5B" /><div><b>{t}</b><span>{d}</span></div></div>)}
           </div>
         </section>
 
