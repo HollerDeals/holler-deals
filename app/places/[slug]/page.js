@@ -6,6 +6,7 @@ import { SkyScene } from '@/components/scene';
 import { SiteFooter, TopNav } from '@/components/site';
 import { LiveTiles } from '@/components/deals';
 import { ReportLink } from '@/components/report';
+import { PlaceView } from '@/components/place-view';
 
 export const revalidate = 600;
 export const dynamicParams = true;
@@ -70,6 +71,8 @@ export default async function PlacePage({ params }) {
   if (!p) notFound();
 
   const now = new Date().toISOString();
+  const viewsRes = await fetch(`${SUPABASE_URL}/rest/v1/rpc/place_views`, { method: 'POST', headers: { apikey: KEY, Authorization: `Bearer ${KEY}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_slug: p.slug, p_days: 30 }), next: { revalidate: 600 } }).catch(() => null);
+  const views = viewsRes?.ok ? Number(await viewsRes.json()) || 0 : 0;
   const [all, deals] = await Promise.all([
     rest('directory?select=id,slug,name,town,category,subcategory,lat,lng&is_active=eq.true&lat=not.is.null&limit=1000'),
     rest(`deals?select=id,title,badge,badge_sub,regular_price_cents,deal_price_cents,is_indoor,starts_at,ends_at,business_id,businesses(name,category,address,photo_path,directory(lat,lng))&status=eq.live&starts_at=lte.${now}&ends_at=gt.${now}&order=ends_at.asc&limit=200`),
@@ -171,7 +174,7 @@ export default async function PlacePage({ params }) {
           {!p.business_id ? (
             <div className="town-biz">
               <b>Is this your business?</b>
-              <span>Claim this listing for free. Post a deal when you’re slow and visitors nearby see it in minutes.</span>
+              <span>{views >= 5 ? <><b>{views} visitors</b> looked at this page in the last 30 days. </> : null}Claim this listing for free. Post a deal when you’re slow and visitors nearby see it in minutes.</span>
               <Link href={`/business/signup?place=${encodeURIComponent(p.slug)}`} className="btn btn-orange btn-sm">Claim {p.name}</Link>
             </div>
           ) : (
@@ -192,6 +195,7 @@ export default async function PlacePage({ params }) {
         </section>
       </main>
       <SiteFooter />
+      <PlaceView slug={p.slug} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />
     </div>
   );

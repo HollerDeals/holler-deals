@@ -51,6 +51,13 @@ export function useAccount({ requireBusiness = true } = {}) {
           const { error } = await supabase.rpc('request_listing_claim', { p_slug: claim });
           if (!error) { try { localStorage.removeItem('holler_claim_place'); } catch { /* storage off */ } }
         }
+        // Came from another owner's invite link: remember who brought them in.
+        let invite = null;
+        try { invite = localStorage.getItem('holler_invite'); } catch { /* storage off */ }
+        if (invite) {
+          const { error } = await supabase.rpc('set_my_referrer', { p_business: invite });
+          if (!error) { try { localStorage.removeItem('holler_invite'); } catch { /* storage off */ } }
+        }
       }
       if (cancelled) return;
       // Admins must turn on two-step sign-in before using the console.
@@ -94,6 +101,7 @@ export function BizShell({ children, business, admin = false }) {
         ['/business/redemptions', 'clock', 'Redemptions'],
         ['/business/staff', 'users', 'Staff'],
         ['/business/profile', 'pin', 'Business profile'],
+        ['/business/invite', 'users', 'Invite a business'],
         ['/business/plan', 'dollar', 'Your plan'],
         ['/business/security', 'shield', 'Sign-in security'],
       ];

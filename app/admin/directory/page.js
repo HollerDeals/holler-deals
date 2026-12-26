@@ -35,14 +35,17 @@ function Directory({ editing, setEditing }) {
   const [form, setForm] = useState(BLANK);
   const [reports, setReports] = useState([]);
   const [claims, setClaims] = useState([]);
+  const [views, setViews] = useState({});
 
   const load = useCallback(async () => {
-    const [d, b, rp, cl] = await Promise.all([
+    const [d, b, rp, cl, pv] = await Promise.all([
       supabase.from('directory').select('*').order('name'),
       supabase.from('businesses').select('id,name').order('name'),
       supabase.from('directory_reports').select('*').eq('status', 'open').order('created_at', { ascending: false }),
       supabase.from('directory_claims').select('id,created_at,directory(name,town,address),businesses(name,address,phone)').eq('status', 'pending').order('created_at'),
+      supabase.rpc('admin_place_views', { p_days: 30 }),
     ]);
+    setViews(Object.fromEntries((pv.data || []).map((x) => [x.directory_id, Number(x.views)])));
     setRows(d.data || []); setBiz(b.data || []); setReports(rp.data || []); setClaims(cl.data || []);
   }, []);
   useEffect(() => { load(); }, [load]);
@@ -55,9 +58,10 @@ function Directory({ editing, setEditing }) {
   const reportsFor = (id) => reports.filter((x) => x.directory_id === id);
   const list = useMemo(() => {
     const t = q.trim().toLowerCase();
-    return (rows || []).filter((r) => (view === 'all' || (view === 'check' ? r.needs_check : view === 'hidden' ? !r.is_active : view === 'linked' ? !!r.business_id : view === 'nomap' ? !Number.isFinite(r.lat) : view === 'reported' ? reportsFor(r.id).length > 0 : r.category === view))
+    const out = (rows || []).filter((r) => (view === 'all' || (view === 'prospects' ? !r.business_id && r.is_active && (views[r.id] || 0) > 0 : false) || (view === 'check' ? r.needs_check : view === 'hidden' ? !r.is_active : view === 'linked' ? !!r.business_id : view === 'nomap' ? !Number.isFinite(r.lat) : view === 'reported' ? reportsFor(r.id).length > 0 : r.category === view))
       && (!t || `${r.name} ${r.subcategory} ${r.town} ${r.address || ''}`.toLowerCase().includes(t)));
-  }, [rows, q, view, reports]); // eslint-disable-line react-hooks/exhaustive-deps
+    return view === 'prospects' ? out.sort((a, b) => (views[b.id] || 0) - (views[a.id] || 0)) : out;
+  }, [rows, q, view, reports, views]); // eslint-disable-line react-hooks/exhaustive-deps
   const REASON = { closed: 'Says it’s permanently closed', address: 'Says the address is wrong or it moved', website: 'Says the website is wrong', other: 'Something else' };
   async function resolveReports(id) {
     const { error } = await supabase.from('directory_reports').update({ status: 'resolved', resolved_at: new Date().toISOString() }).eq('directory_id', id).eq('status', 'open');
@@ -120,6 +124,7 @@ function Directory({ editing, setEditing }) {
       <div className="toolbar">
         <Filters value={view} onChange={setView} options={[
           ['all', 'All', rows?.length],
+          ['prospects', 'Most viewed, not on Holler', count((r) => !r.business_id && r.is_active && (views[r.id] || 0) > 0)],
           ...CATEGORIES.map((c) => [c, CAT_LABEL[c], count((r) => r.category === c)]),
           ['reported', 'Reported', new Set(reports.map((x) => x.directory_id)).size],
           ['check', 'To check', count((r) => r.needs_check)],
@@ -133,13 +138,14 @@ function Directory({ editing, setEditing }) {
         {rows === null ? <div className="skeleton-block" /> : list.length === 0 ? <Empty title="Nothing here">Try another filter or search.</Empty> : (
           <div className="table-wrap">
             <table className="admin-table">
-              <thead><tr><th>Place</th><th>Type</th><th>Town</th><th>Website</th><th>Status</th></tr></thead>
+              <thead><tr><th>Place</th><th>Type</th><th>Town</th><th className="num">Views (30 days)</th><th>Website</th><th>Status</th></tr></thead>
               <tbody>
                 {list.map((r) => (
                   <tr key={r.id} className="clickable" onClick={() => setEditing(r)}>
                     <td><div className="cell-biz"><span><b>{r.name}</b><small>{r.address || 'No address yet'}</small></span></div></td>
                     <td>{r.subcategory}<small style={{ display: 'block', color: 'var(--muted)' }}>{CAT_LABEL[r.category]}</small></td>
                     <td>{r.town}</td>
+                    <td className="num">{views[r.id] || '—'}</td>
                     <td>{r.website || '—'}</td>
                     <td>
                       {reportsFor(r.id).length ? <span className="status s-report" style={{ marginRight: 6 }}>{reportsFor(r.id).length} {reportsFor(r.id).length === 1 ? 'report' : 'reports'}</span> : null}

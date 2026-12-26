@@ -355,3 +355,4 @@
 .vf-note button { border:0; border-radius:12px; padding:0 14px; background:#E8326A; color:#fff; font:inherit; font-weight:800; cursor:pointer; }
 .vf-note button:disabled { opacity:.5; }
 .visit-fb small { color:#6B6478; }
+@media (min-width: 900px) { .m-only { display: none !important; } }

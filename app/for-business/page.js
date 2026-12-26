@@ -1,5 +1,6 @@
 'use client';
-import { useState } from 'react';
+import { supabase } from '@/lib/supabase';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { PLANS } from '@/lib/plans';
 import { Icon } from '@/components/ui';
@@ -65,6 +66,14 @@ const FAQ = [
 export default function ForBusiness() {
   const [open, setOpen] = useState(0);
   const [yearly, setYearly] = useState(false);
+  const [invited, setInvited] = useState(false);
+  const [net, setNet] = useState(null);
+  useEffect(() => {
+    // An owner's invite link: remember who sent it, so it's credited when this business signs up.
+    const inv = new URLSearchParams(window.location.search).get('invite');
+    if (inv && /^[0-9a-f-]{36}$/i.test(inv)) { try { localStorage.setItem('holler_invite', inv); } catch { /* storage off */ } setInvited(true); }
+    supabase.rpc('network_stats').then(({ data }) => setNet(data?.[0] || null));
+  }, []);
   return (
     <div className="site">
       <header className="page-hero biz-hero">
@@ -72,6 +81,7 @@ export default function ForBusiness() {
         <TopNav />
         <div className="wrap biz-hero-inner">
           <div className="biz-hero-copy">
+            {invited ? <div className="invited-note"><Icon name="users" size={15} />A local business owner sent you this</div> : null}
             <div className="eyebrow light">For Smoky Mountain businesses</div>
             <h1>Fill your slow hours with visitors already in town.</h1>
             <p>When it’s slow, post a deal from your phone and visitors already in town see it in minutes. Every coupon is digital, counted and can’t be copied, so you see exactly who it brought in.</p>
@@ -201,6 +211,7 @@ export default function ForBusiness() {
           </div>
         </section>
 
+        <NetworkBand net={net} />
         <EmptyHourCalc />
 
         <section className="band-dark" id="pricing">
@@ -317,6 +328,23 @@ function EmptyHourCalc() {
         </div>
         <p className="calc-verdict">{multiple >= 1 ? <>About <b>{multiple >= 10 ? Math.round(multiple) : multiple.toFixed(1)}×</b> what Ridge costs, and founding members pay nothing until May.</> : <>Below the Ridge price at these numbers. Trailhead at ${PLANS[0].price}/mo may fit better, and founding members pay nothing until May.</>}</p>
       </div>
+    </section>
+  );
+}
+
+// Real network numbers. Small ones are left out until they mean something.
+function NetworkBand({ net }) {
+  if (!net) return null;
+  const items = [
+    Number(net.places_listed) >= 50 ? [Number(net.places_listed), 'Smokies places listed on Holler'] : null,
+    Number(net.place_views) >= 100 ? [Number(net.place_views), 'place page views in the last 30 days'] : null,
+    Number(net.deals_seen) >= 200 ? [Number(net.deals_seen), 'times visitors saw a deal in the last 30 days'] : null,
+    Number(net.coupons_claimed) >= 50 ? [Number(net.coupons_claimed), 'coupons claimed in the last 30 days'] : null,
+  ].filter(Boolean);
+  if (!items.length) return null;
+  return (
+    <section className="wrap net-band" aria-label="Holler by the numbers">
+      {items.map(([n, label]) => <div key={label}><b>{n.toLocaleString('en-US')}</b><span>{label}</span></div>)}
     </section>
   );
 }

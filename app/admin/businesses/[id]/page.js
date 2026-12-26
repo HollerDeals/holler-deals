@@ -90,7 +90,7 @@ function Business() {
           <span className="avatar lg" style={{ background: CATEGORY_COLORS[b.category] }}>{b.name.slice(0, 1)}</span>
           <div>
             <h1>{b.name}</h1>
-            <div className="detail-meta"><span className={`status s-${b.status}`}>{b.status}</span><span>{b.tier ? `${b.tier[0].toUpperCase() + b.tier.slice(1)} plan` : 'No plan picked yet'}</span>{b.founding_member ? <span>Founding member</span> : null}<span>Joined {shortDate(b.created_at)}</span></div>
+            <div className="detail-meta"><span className={`status s-${b.status}`}>{b.status}</span><span>{b.tier ? `${b.tier[0].toUpperCase() + b.tier.slice(1)} plan` : 'No plan picked yet'}</span>{b.founding_member ? <span>Founding member</span> : null}{b.referred_by ? <ReferredBy id={b.referred_by} /> : null}<span>Joined {shortDate(b.created_at)}</span></div>
           </div>
           <span style={{ flex: 1 }} />
           <Link href={`/admin/businesses/${id}/results`} className="btn btn-ghost btn-sm"><Icon name="check" size={16} width={2.4} />Results report</Link>
@@ -217,4 +217,10 @@ function clean(b) {
   out.tier = b.tier ?? null;
   out.billing_status = b.billing_status || 'founding_free';
   return out;
+}
+
+function ReferredBy({ id }) {
+  const [name, setName] = useState('');
+  useEffect(() => { supabase.from('businesses').select('name').eq('id', id).maybeSingle().then(({ data }) => setName(data?.name || '')); }, [id]);
+  return name ? <span>Invited by <Link href={`/admin/businesses/${id}`}>{name}</Link></span> : null;
 }

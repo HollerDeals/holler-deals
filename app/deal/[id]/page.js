@@ -188,6 +188,11 @@ export default function DealPage() {
             <div><span className="num">2</span>Show it at the counter before it expires.</div>
             <div><span className="num">3</span>Pay the deal price. No printing, no booklet.</div>
           </div>
+          <div className="claim-row2 m-only">
+            <button className={`btn btn-ghost btn-sm ${inPlan ? 'on-plan' : ''}`} onClick={() => setInPlan(togglePlan(deal.id))} aria-pressed={inPlan}>{inPlan ? '✓ In our plan' : '+ Add to our plan'}</button>
+            <button className="btn btn-ghost btn-sm" onClick={share}>{copied ? 'Link copied' : 'Send to my group'}</button>
+          </div>
+          {inPlan ? <Link href="/plan" className="link-sm plan-link m-only">See our plan and send it to the group →</Link> : null}
           {(b.gallery || []).length ? (
             <div className="deal-gallery" aria-label={`Photos of ${b.name}`}>
               {b.gallery.map((p, i) => <img key={p} src={photoUrl(p)} alt={`${b.name}, photo ${i + 1}`} loading="lazy" decoding="async" />)}

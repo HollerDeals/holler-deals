@@ -399,3 +399,9 @@
 .calc-out b { font-family: var(--display); font-size: 30px; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
 .calc-out small { font-size: 14px; font-weight: 600; opacity: .7; }
 .calc-verdict { margin: 0; font-size: 15px; line-height: 1.5; color: #3A3447; }
+.invited-note { display:inline-flex; align-items:center; gap:8px; margin-bottom:12px; padding:7px 14px; border-radius:999px; background:rgba(255,255,255,.16); color:#fff; font-weight:700; font-size:14px; }
+.net-band { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:14px; margin-top:8px; }
+.net-band div { padding:20px; border-radius:22px; background:#fff; box-shadow:0 1px 2px rgba(40,20,70,.06); display:flex; flex-direction:column; gap:4px; }
+.net-band b { font-family:var(--display); font-size:34px; letter-spacing:-.03em; color:#1B1530; font-variant-numeric:tabular-nums; }
+.net-band span { color:#4A4458; font-size:14.5px; }
+.invited-note { width: fit-content; align-self: flex-start; }
