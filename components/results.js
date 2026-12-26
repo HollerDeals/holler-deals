@@ -34,6 +34,16 @@ export function ResultsReport({ business }) {
   const [hours, setHours] = useState([]);
   const [brk, setBrk] = useState([]);
   const [fb, setFb] = useState([]);
+  const [pageViews, setPageViews] = useState(null);
+  useEffect(() => {
+    if (!business?.id) return;
+    supabase.from('directory').select('slug').eq('business_id', business.id).then(async ({ data }) => {
+      const slugs = (data || []).map((x) => x.slug).filter(Boolean);
+      if (!slugs.length) { setPageViews(null); return; }
+      const counts = await Promise.all(slugs.map((sl) => supabase.rpc('place_views', { p_slug: sl, p_days: 30 }).then(({ data: n }) => Number(n) || 0)));
+      setPageViews(counts.reduce((a, b) => a + b, 0));
+    });
+  }, [business?.id]);
   const [err, setErr] = useState(null);
 
   useEffect(() => {
@@ -164,6 +174,12 @@ export function ResultsReport({ business }) {
               </section>
               <section className="rr-section">
                 <h3>Where visitors found you</h3>
+                {pageViews !== null ? (
+                  <div className="rr-source">
+                    <span><b>Your Holler place page</b><small>Visitors who looked you up, last 30 days</small></span>
+                    <span className="rs-n"><b>{pageViews}</b> views</span>
+                  </div>
+                ) : null}
                 {['holler', 'partner'].map((k) => {
                   const row = brk.find((x) => x.kind === 'source' && x.key === k);
                   return (

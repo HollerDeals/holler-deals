@@ -131,6 +131,7 @@ export default async function TypePage({ params }) {
       </main>
       <SiteFooter />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ n: 'Holler', u: 'https://hollerdeals.com/' }, { n: townName, u: `https://hollerdeals.com/things-to-do/${town}` }, { n: label, u: `https://hollerdeals.com/things-to-do/${town}/${type}` }].map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.n, item: c.u })) }).replace(/</g, '\\u003c') }} />
     </div>
   );
 }

@@ -197,6 +197,7 @@ export default async function PlacePage({ params }) {
       <SiteFooter />
       <PlaceView slug={p.slug} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ n: 'Holler', u: 'https://hollerdeals.com/' }, ...(townSlug ? [{ n: p.town, u: `https://hollerdeals.com/things-to-do/${townSlug}` }] : []), { n: p.name, u: `https://hollerdeals.com/places/${p.slug}` }].map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.n, item: c.u })) }).replace(/</g, '\\u003c') }} />
     </div>
   );
 }
