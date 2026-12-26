@@ -19,6 +19,8 @@ export default async function sitemap() {
     { url: `${BASE}/guides/rainy-day`, changeFrequency: 'daily', priority: 0.8 },
     { url: `${BASE}/guides/with-kids`, changeFrequency: 'daily', priority: 0.8 },
     { url: `${BASE}/guides/date-night`, changeFrequency: 'daily', priority: 0.8 },
+    { url: `${BASE}/about`, changeFrequency: 'monthly', priority: 0.5 },
+    { url: `${BASE}/help`, changeFrequency: 'monthly', priority: 0.5 },
     { url: `${BASE}/for-business`, changeFrequency: 'weekly', priority: 0.8 },
     { url: `${BASE}/overview`, changeFrequency: 'monthly', priority: 0.5 },
     { url: `${BASE}/privacy`, changeFrequency: 'yearly', priority: 0.2 },

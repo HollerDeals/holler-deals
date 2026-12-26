@@ -49,6 +49,8 @@ export function SiteFooter() {
           <Link href="/saved">My coupons</Link>
           <Link href="/explore">Explore the Smokies</Link>
           <Link href="/welcome">How Holler works</Link>
+          <Link href="/help">Help and contact</Link>
+          <Link href="/about">About Holler</Link>
         </div>
         <div>
           <h2>Things to do</h2>
