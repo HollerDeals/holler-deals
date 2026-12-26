@@ -33,6 +33,7 @@ export function ResultsReport({ business }) {
   const [rows, setRows] = useState(null);
   const [hours, setHours] = useState([]);
   const [brk, setBrk] = useState([]);
+  const [fb, setFb] = useState([]);
   const [err, setErr] = useState(null);
 
   useEffect(() => {
@@ -41,6 +42,7 @@ export function ResultsReport({ business }) {
     setRows(null); setErr(null);
     const args = { p_business_id: business.id, p_from: range.from, p_to: range.to };
     supabase.rpc('business_breakdown', args).then(({ data }) => { if (alive) setBrk(data || []); });
+    supabase.rpc('business_feedback', args).then(({ data }) => { if (alive) setFb(data || []); });
     Promise.all([supabase.rpc('business_results', args), supabase.rpc('business_redeem_hours', args)]).then(([r, h]) => {
       if (!alive) return;
       if (r.error) { setErr(r.error.message); setRows([]); return; }
@@ -194,6 +196,16 @@ export function ResultsReport({ business }) {
               </div>
             )}
           </section>
+
+          {fb.length ? (
+            <section className="rr-section">
+              <h3>What visitors said</h3>
+              <p className="rr-fb-sum"><b>{Math.round((fb.filter((x) => x.liked).length / fb.length) * 100)}%</b> loved their visit ({fb.length} {fb.length === 1 ? 'answer' : 'answers'} after redeeming)</p>
+              <ul className="rr-notes">
+                {fb.filter((x) => x.note).slice(0, 6).map((x, i) => <li key={i}><span>{x.liked ? '👍' : '👎'}</span>“{x.note}”<small>{x.deal_title}</small></li>)}
+              </ul>
+            </section>
+          ) : null}
 
           {tips.length ? (
             <section className="rr-section rr-tips">

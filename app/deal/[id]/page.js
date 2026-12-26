@@ -13,6 +13,7 @@ import { SiteFooter, TopNav } from '@/components/site';
 import { Mascot } from '@/components/mascot';
 import { photoUrl } from '@/lib/photos';
 import { isFollowing, toggleFollow } from '@/lib/follows';
+import { creditRefClaim, getPlan, togglePlan, shareLink } from '@/lib/growth';
 
 export default function DealPage() {
   const { id } = useParams();
@@ -29,6 +30,8 @@ export default function DealPage() {
   const [following, setFollowing] = useState(false);
   const [others, setOthers] = useState([]);
   const [endedBiz, setEndedBiz] = useState(null);
+  const [inPlan, setInPlan] = useState(false);
+  useEffect(() => { setInPlan(getPlan().includes(id)); }, [id]);
   const bizId = deal?.business_id || endedBiz?.id;
   const bizName = deal?.businesses?.name || endedBiz?.name;
   useEffect(() => { if (bizId) setFollowing(isFollowing(bizId)); }, [bizId]);
@@ -82,13 +85,14 @@ export default function DealPage() {
     });
     setBusy(false);
     if (error) { setError(error.message || 'Could not claim this deal.'); return; }
+    creditRefClaim();
     router.push(`/coupon/${data[0].code}?new=1`);
   }
 
   async function share() {
-    const url = window.location.href;
+    const url = shareLink(`/deal/${id}`);
     try {
-      if (navigator.share) { await navigator.share({ title: deal.title, text: `${deal.title} at ${deal.businesses?.name}`, url }); return; }
+      if (navigator.share) { await navigator.share({ title: deal.title, text: `Want to do this? ${deal.title} at ${deal.businesses?.name}. Grab your own coupon here:`, url }); return; }
       await navigator.clipboard.writeText(url); setCopied(true); setTimeout(() => setCopied(false), 2000);
     } catch {}
   }
@@ -232,7 +236,11 @@ export default function DealPage() {
             <div className={`claim-time ${soon ? 'urgent' : ''}`}>{soon ? <i className="live-dot" /> : <Icon name="clock" size={14} width={2.4} />}<span className="tnum">{left}</span></div>
             {error ? <div className="error">{error}</div> : null}
             {upcoming ? <div className="claim-soon"><Icon name="clock" size={16} width={2.4} />Starts {startsLabel}. Come back then to claim it.</div> : <button className="btn btn-hot claim-btn" onClick={claim} disabled={busy}>{busy ? 'Claiming…' : 'Claim this deal'}</button>}
-            <button className="btn btn-ghost btn-sm" onClick={share}>{copied ? 'Link copied' : 'Share with your group'}</button>
+            <div className="claim-row2">
+              <button className={`btn btn-ghost btn-sm ${inPlan ? 'on-plan' : ''}`} onClick={() => setInPlan(togglePlan(deal.id))} aria-pressed={inPlan}>{inPlan ? '✓ In our plan' : '+ Add to our plan'}</button>
+              <button className="btn btn-ghost btn-sm" onClick={share}>{copied ? 'Link copied' : 'Send to my group'}</button>
+            </div>
+            {inPlan ? <Link href="/plan" className="link-sm plan-link">See our plan and send it to the group →</Link> : null}
             <p className="claim-note">Free to claim · No account needed</p>
           </div>
         </aside>

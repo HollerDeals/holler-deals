@@ -584,3 +584,8 @@
 .ll-none { color:#8A8F8B; font-size:.85rem; margin:0 0 10px; }
 .ll-search { width:100%; height:40px; border-radius:12px; border:1px solid #E3DED4; padding:0 12px; font:inherit; font-size:.9rem; }
 .ll-matches { margin-top:8px !important; }
+.rr-fb-sum { margin:0 0 10px; color:#3A3447; }
+.rr-fb-sum b { font-size:1.6rem; color:#1F9A5B; margin-right:4px; }
+.rr-notes { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:8px; }
+.rr-notes li { display:flex; flex-wrap:wrap; gap:6px; align-items:baseline; padding:10px 12px; border-radius:12px; background:#F6F5F2; font-size:.9rem; }
+.rr-notes small { width:100%; color:#8A8F8B; font-size:.75rem; }

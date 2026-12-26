@@ -1,0 +1,1 @@
+-- claim_feedback + leave_feedback / my_feedback / business_feedback: one-tap thumbs after a redeemed coupon (applied Dec 26, 2026).

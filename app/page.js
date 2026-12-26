@@ -10,6 +10,7 @@ import { HeroPhone, SiteFooter, TopNav } from '@/components/site';
 import { CAT, CatIcon, DealTile, milesBetween, dealSpot, useClaimCounts, useTrackViews, scarcityText, FeatureCard, TileSkeleton, useNow } from '@/components/deals';
 import { Mascot, PawTrail } from '@/components/mascot';
 import { getFollows } from '@/lib/follows';
+import { getPlan } from '@/lib/growth';
 
 const CATS = ['All', 'Attraction', 'Restaurant', 'Show', 'Outdoors', 'Shop'];
 const TOWNS = ['Pigeon Forge', 'Gatlinburg', 'Sevierville'];
@@ -48,6 +49,13 @@ export default function Home() {
   const [raining, setRaining] = useState(false);
   const [later, setLater] = useState([]);
   const [follows, setFollows] = useState([]);
+  const [planCount, setPlanCount] = useState(0);
+  useEffect(() => {
+    const load = () => setPlanCount(getPlan().length);
+    load();
+    window.addEventListener('holler:plan', load);
+    return () => window.removeEventListener('holler:plan', load);
+  }, []);
   useEffect(() => {
     const load = () => setFollows(getFollows().map((f) => f.id));
     load();
@@ -333,6 +341,7 @@ export default function Home() {
         </Link>
       </main>
       <SiteFooter />
+      {planCount ? <Link href="/plan" className="plan-pill">Our plan <b>{planCount}</b></Link> : null}
       <TabBar active="deals" />
     </div>
   );

@@ -2,6 +2,7 @@
 // Site-wide finishing touches: sections ease in as you scroll, and cards catch a soft light under the cursor.
 import { useEffect } from 'react';
 import { usePathname } from 'next/navigation';
+import { captureRef } from '@/lib/growth';
 
 const REVEAL = [
   '.shead', '.section-head', '.how2-grid > li', '.steps3 > *', '.features > *', '.plan', '.faq-item',
@@ -12,6 +13,7 @@ const SPOT = '.how2-grid > li, .feature, .step3, .plan, .final-cta, .stat-band >
 
 export default function Polish() {
   const path = usePathname();
+  useEffect(() => { captureRef(); }, [path]);
 
   useEffect(() => {
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;

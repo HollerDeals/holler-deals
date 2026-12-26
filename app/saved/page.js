@@ -8,6 +8,7 @@ import { SkyScene } from '@/components/scene';
 import { SiteFooter, TopNav } from '@/components/site';
 import { Mascot } from '@/components/mascot';
 import { getFollows, toggleFollow } from '@/lib/follows';
+import { PassItOn } from '@/components/pass-it-on';
 
 export default function Saved() {
   const [claims, setClaims] = useState(null);
@@ -69,6 +70,7 @@ export default function Saved() {
           </section>
         )}
         <FollowedPlaces />
+        <PassItOn saved={saved} />
       </main>
       <SiteFooter />
       <TabBar active="saved" />

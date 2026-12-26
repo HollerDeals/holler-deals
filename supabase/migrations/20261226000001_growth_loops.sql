@@ -1,0 +1,5 @@
+-- Growth loops (applied Dec 26, 2026):
+-- place_daily_views + record_place_view / place_views / admin_place_views: how many visitors look at each listing.
+-- visitor_referrals + record_ref / ref_stats: visitor "pass it on" links, counting visits and claims they bring.
+-- businesses.referred_by + set_my_referrer / my_referrals: owners inviting other owners.
+-- network_stats(): 30-day network numbers for the for-business page.
