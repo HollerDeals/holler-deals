@@ -22,6 +22,16 @@ function greeting() {
   return 'Good evening';
 }
 
+// Curated lists on the home page: trip guides and town pages.
+const COLLECTIONS = [
+  { href: '/guides/rainy-day', title: 'Rainy day', sub: 'Indoor fun when the clouds roll in', icon: 'umbrella', a: '#3B4CCA', b: '#7C5CFF' },
+  { href: '/guides/with-kids', title: 'With kids', sub: 'Go-karts, mini golf, water parks', icon: 'kid', a: '#E8590C', b: '#F59F00' },
+  { href: '/guides/date-night', title: 'Date night', sub: 'Shows, wineries and dinner', icon: 'moon', a: '#8A2B6B', b: '#E8326A' },
+  { href: '/things-to-do/pigeon-forge', title: 'Pigeon Forge', sub: 'Everything on the Parkway', icon: 'pin', a: '#0F766E', b: '#22B8A0' },
+  { href: '/things-to-do/gatlinburg', title: 'Gatlinburg', sub: 'Downtown and the mountains', icon: 'pin', a: '#1D4ED8', b: '#38BDF8' },
+  { href: '/things-to-do/sevierville', title: 'Sevierville', sub: 'Zips, water parks and more', icon: 'pin', a: '#7C2D12', b: '#EA580C' },
+];
+
 // Who's coming: filters that match how families and couples actually plan a Smokies day.
 const MOODS = [
   { key: 'kids', label: 'With kids', icon: 'kid' },
@@ -296,6 +306,22 @@ export default function Home() {
             <button type="button" className="btn btn-orange btn-sm" onClick={clearAll}>Show all deals</button>
           </div>
         )}
+
+        {!filtering ? (
+          <section>
+            <div className="shead"><div><h2>Plan your day</h2><p>Hand-picked lists of places, with live deals on top.</p></div></div>
+            <div className="collections">
+              {COLLECTIONS.map((c) => (
+                <Link key={c.href} href={c.href} className="coll" style={{ '--a': c.a, '--b': c.b }}>
+                  <span className="coll-icon"><CatIcon name={c.icon} size={26} width={2} color="#fff" /></span>
+                  <b>{c.title}</b>
+                  <small>{c.sub}</small>
+                  <span className="coll-go" aria-hidden="true">→</span>
+                </Link>
+              ))}
+            </div>
+          </section>
+        ) : null}
 
         <section className="how2">
           <div className="shead has-bear"><div><h2>How Holler works</h2><p>No account, no app, no paper coupons.</p></div><Mascot pose="phone" size={130} decorative className="sec-bear how-bear" /></div>
